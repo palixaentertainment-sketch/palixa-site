@@ -4,22 +4,7 @@ import { useEffect } from 'react';
 import { usePathname } from 'next/navigation';
 import { supabase } from '@/lib/supabase';
 import { useAuth } from '@/lib/auth';
-
-function getSessionId() {
-  try {
-    const key = 'palixia_analytics_session';
-    let id = window.localStorage.getItem(key);
-    if (!id) {
-      id = typeof window.crypto?.randomUUID === 'function'
-        ? window.crypto.randomUUID()
-        : 'px-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2);
-      window.localStorage.setItem(key, id);
-    }
-    return id;
-  } catch {
-    return null;
-  }
-}
+import { getVisitorSessionId } from '@/lib/visitorSession';
 
 export default function VisitorTracker() {
   const pathname = usePathname();
@@ -27,7 +12,7 @@ export default function VisitorTracker() {
 
   useEffect(() => {
     if (!pathname || pathname.startsWith('/admin')) return;
-    const sessionId = getSessionId();
+    const sessionId = getVisitorSessionId();
     if (!sessionId) return;
 
     supabase.from('visitor_events').insert({
