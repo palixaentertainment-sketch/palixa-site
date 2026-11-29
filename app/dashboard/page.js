@@ -13,6 +13,7 @@ function Dashboard() {
   const { user, profile } = useAuth();
   const [books, setBooks] = useState(null);
   const [stats, setStats] = useState(null);
+  const [publishedWords, setPublishedWords] = useState(null);
   const [saves, setSaves] = useState({});
   const [commentCount, setCommentCount] = useState(0);
   const [failed, setFailed] = useState(false);
@@ -20,15 +21,17 @@ function Dashboard() {
   useEffect(() => {
     if (!user) return;
     (async () => {
-      const [b, s, sv] = await Promise.all([
+      const [b, s, sv, wordCount] = await Promise.all([
         supabase.from('books').select('id,title,cover_url,book_type,status,story_status,reads,read_adjustment,is_sample,like_count,chapters(id,status,like_count)').eq('author_id', user.id).order('updated_at', { ascending: false }),
         supabase.rpc('author_stats', { p_author: user.id }),
         supabase.rpc('book_saves'),
+        supabase.rpc('author_published_word_count'),
       ]);
       if (b.error) { setFailed(true); setBooks([]); return; }
       const loadedBooks = b.data || [];
       setBooks(loadedBooks);
       setStats(s.data || null);
+      if (!wordCount.error) setPublishedWords(Number(wordCount.data || 0));
       const m = {};
       (sv.data || []).forEach((r) => { m[r.book_id] = Number(r.saves); });
       setSaves(m);
@@ -46,6 +49,8 @@ function Dashboard() {
   const totalBookLikes = all.reduce((sum, book) => sum + (Number(book.like_count) || 0), 0);
   const totalChapterLikes = all.reduce((sum, book) => sum + (book.chapters || []).reduce((chapterSum, chapter) => chapterSum + (Number(chapter.like_count) || 0), 0), 0);
   const totalSaves = Object.values(saves).reduce((sum, count) => sum + (Number(count) || 0), 0);
+  const wordMilestones = [5000, 10000, 25000, 50000, 100000, 250000, 500000, 1000000];
+  const nextWordMilestone = publishedWords === null ? null : wordMilestones.find((milestone) => milestone > publishedWords) || null;
   const first = (profile.name || '').split(' ')[0] || profile.name;
 
   return (
@@ -64,6 +69,15 @@ function Dashboard() {
         <div className="stat"><span className="mono">Published</span><b>{published}</b></div>
         <div className="stat"><span className="mono">Followers</span><b>{stats ? fmtNum(stats.followers) : '0'}</b></div>
       </div>
+      <section className="card stack">
+        <div className="sechead"><h2 className="h2">Your Word Journey</h2><span className="badge">Published writing</span></div>
+        <div className="stats">
+          <div className="stat"><span className="mono">Total published words</span><b>{publishedWords === null ? '—' : fmtNum(publishedWords)}</b></div>
+          <div className="stat"><span className="mono">Next milestone</span><b>{publishedWords === null ? '—' : nextWordMilestone ? fmtNum(nextWordMilestone) : '1M+ reached'}</b></div>
+        </div>
+        <p className="fine">{publishedWords === null ? 'Word Journey is waiting for its database setup. Run the migration listed in the release notes.' : nextWordMilestone ? fmtNum(Math.max(0, nextWordMilestone - publishedWords)) + ' more published words to your next milestone.' : 'You have passed every current Word Journey milestone. Congratulations!'}</p>
+        <p className="fine">Only published chapters in published text books count. Drafts, unpublished books and comic pages are excluded.</p>
+      </section>
       <p className="fine">A read counts the first time a signed-in reader opens any chapter of your book.</p>
 
       <section className="card">
