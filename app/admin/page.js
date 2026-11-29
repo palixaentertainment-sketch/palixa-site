@@ -301,7 +301,9 @@ function AdminPanel() {
             <div className="stat"><span className="mono">Unique visitors</span><b>{Number(analytics.unique_visitors || 0).toLocaleString()}</b></div>
             <div className="stat"><span className="mono">Views today</span><b>{Number(analytics.views_today || 0).toLocaleString()}</b></div>
             <div className="stat"><span className="mono">Last 7 days</span><b>{Number(analytics.views_7_days || 0).toLocaleString()}</b></div>
-            <div className="stat"><span className="mono">People who have read</span><b>{Number(analytics.readers || 0).toLocaleString()}</b></div>
+            <div className="stat"><span className="mono">Registered readers</span><b>{Number(analytics.readers || 0).toLocaleString()}</b></div>
+            <div className="stat"><span className="mono">Guest reader sessions</span><b>{Number(analytics.guest_reader_sessions || 0).toLocaleString()}</b></div>
+            <div className="stat"><span className="mono">Guest chapter reads</span><b>{Number(analytics.guest_chapter_reads || 0).toLocaleString()}</b></div>
             <div className="stat"><span className="mono">Authors</span><b>{Number(analytics.authors || 0).toLocaleString()}</b></div>
             <div className="stat"><span className="mono">Book reads</span><b>{Number(analytics.total_reads || 0).toLocaleString()}</b></div>
           </div>
