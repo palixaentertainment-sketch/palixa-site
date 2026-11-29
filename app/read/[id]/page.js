@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { useParams } from 'next/navigation';
 import { supabase } from '@/lib/supabase';
 import { useAuth } from '@/lib/auth';
+import { getVisitorSessionId } from '@/lib/visitorSession';
 import { friendly } from '@/lib/errors';
 import LikeButton from '@/components/LikeButton';
 import Comments from '@/components/Comments';
@@ -18,7 +19,7 @@ function store(key, value) {
 
 export default function Reader() {
   const { id } = useParams();
-  const { user } = useAuth();
+  const { user, loading: authLoading } = useAuth();
   const [ch, setCh] = useState(undefined);
   const [book, setBook] = useState(null);
   const [sibs, setSibs] = useState([]);
@@ -101,9 +102,26 @@ export default function Reader() {
     if (ch) setChapterHtml(richTextToDisplayHtml(ch.content || ''));
   }, [ch]);
 
-  // Per-reader state: bookmark, resume position, and the read count.
+  // Per-reader state and read tracking. Wait for auth to resolve so a signed-in
+  // reader is never briefly counted as a guest during initial page load.
   useEffect(() => {
-    if (!user || !ch || !book) return;
+    if (!ch || !book || authLoading) return;
+
+    if (!user) {
+      if (ch.status === 'published' && book.status === 'published') {
+        const sessionId = getVisitorSessionId();
+        if (sessionId) {
+          supabase.rpc('record_guest_read', {
+            p_chapter: ch.id,
+            p_session_id: sessionId,
+          }).then(({ error }) => {
+            if (error) console.warn('Palixia guest read tracking unavailable:', error.message);
+          });
+        }
+      }
+      return;
+    }
+
     (async () => {
       const { data: bm } = await supabase.from('bookmarks').select('id').eq('user_id', user.id).eq('chapter_id', ch.id).maybeSingle();
       setMarked(Boolean(bm));
@@ -121,8 +139,13 @@ export default function Reader() {
         }, 250);
       }
     })();
-    if (ch.status === 'published' && book.status === 'published') supabase.rpc('record_read', { p_chapter: ch.id }).then(() => {});
-  }, [user, ch, book, sibs]);
+
+    if (ch.status === 'published' && book.status === 'published') {
+      supabase.rpc('record_read', { p_chapter: ch.id }).then(({ error }) => {
+        if (error) console.warn('Palixia registered read tracking unavailable:', error.message);
+      });
+    }
+  }, [user, ch, book, sibs, authLoading]);
 
   const index = ch ? sibs.findIndex((c) => c.id === ch.id) : -1;
   const total = sibs.length;
