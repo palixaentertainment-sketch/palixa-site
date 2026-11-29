@@ -2749,18 +2749,21 @@ html.palixia-standalone .get-app-trigger, html.palixia-standalone .get-app-mobil
 }
 
 
-/* Passage-level emoji reactions and discussion in the reader. */
+/* Passage-level reactions and discussion, styled like compact reader-side counters. */
 .reader .passage-reading { user-select:text; -webkit-user-select:text; }
 .passage-content > p, .passage-content > blockquote { margin:0 0 .45em; }
-.passage-inline-controls { display:flex; justify-content:flex-end; margin:-.15em 0 .9em; }
-.passage-action { display:inline-flex; align-items:center; gap:.35rem; padding:.18rem .48rem; border:1px solid transparent; border-radius:999px; color:var(--muted); font:500 .72rem/1.4 var(--body); opacity:.72; }
-.passage-action:hover,.passage-action:focus-visible { opacity:1; border-color:var(--line); background:var(--surface); color:var(--accent); }
+.passage-inline-controls { display:flex; justify-content:flex-end; align-items:center; gap:.35rem; margin:-.12em 0 .85em; min-height:1.45rem; }
+.passage-reaction-trigger,.passage-comment-trigger { display:inline-flex; align-items:center; justify-content:center; gap:.16rem; min-width:2.1rem; min-height:1.55rem; padding:.08rem .28rem; border:0; border-radius:7px; background:transparent; color:var(--muted); font:500 .72rem/1.2 var(--body); opacity:.76; cursor:pointer; }
+.passage-reaction-trigger > span:first-child,.passage-comment-trigger > span:first-child { font-size:.85rem; }
+.passage-count { min-width:.65rem; text-align:left; font-size:.68rem; }
+.passage-reaction-trigger:hover,.passage-comment-trigger:hover,.passage-reaction-trigger:focus-visible,.passage-comment-trigger:focus-visible { opacity:1; background:var(--soft); color:var(--accent); outline:none; }
+.passage-reaction-trigger.is-mine { opacity:1; background:var(--soft); color:var(--accent); }
 .passage-panel { margin:1rem 0 1.35rem; padding:1rem; border:1px solid var(--line); border-radius:13px; background:var(--surface); color:var(--fg); font-size:.9rem; line-height:1.5; }
 .passage-panel-head { display:flex; align-items:flex-start; justify-content:space-between; gap:.8rem; }
 .passage-panel-head blockquote { margin:.35rem 0 0; padding-left:.7rem; border-left:2px solid var(--lav); color:var(--muted); font-size:.84rem; }
 .passage-close { width:2rem; height:2rem; display:grid; place-items:center; border-radius:50%; background:var(--soft); font-size:1.25rem; flex:none; }
 .passage-reactions { display:flex; flex-wrap:wrap; gap:.4rem; margin:.8rem 0; }
-.passage-reactions button { display:inline-flex; align-items:center; gap:.25rem; min-width:2.5rem; min-height:2.35rem; justify-content:center; padding:.25rem .5rem; border:1px solid var(--line); border-radius:999px; background:var(--bg); font-size:1.05rem; }
+.passage-reactions button { display:inline-flex; align-items:center; gap:.25rem; min-width:2.5rem; min-height:2.35rem; justify-content:center; padding:.25rem .5rem; border:1px solid var(--line); border-radius:999px; background:var(--bg); font-size:1.05rem; cursor:pointer; }
 .passage-reactions button.is-mine { border-color:var(--accent); background:var(--soft); box-shadow:0 0 0 1px var(--accent) inset; }
 .passage-reactions button span { color:var(--muted); font-size:.72rem; }
 .passage-reactions button:disabled { opacity:.6; }
@@ -2770,14 +2773,17 @@ html.palixia-standalone .get-app-trigger, html.palixia-standalone .get-app-mobil
 .passage-comments small { display:block; margin-top:.25rem; color:var(--muted); font-size:.7rem; }
 .passage-comment-form { display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:end; gap:.5rem; margin-top:.7rem; }
 .passage-comment-form textarea { width:100%; min-width:0; resize:vertical; padding:.65rem .75rem; border:1px solid var(--line); border-radius:9px; background:var(--bg); color:var(--fg); font:inherit; font-size:.85rem; }
+.passage-notice { margin:.5rem 0; color:var(--muted); font-size:.8rem; }
+.passage-notice a { color:var(--accent); font-weight:700; }
 .passage-selection-pop { position:absolute; z-index:15; display:flex; align-items:center; gap:.2rem; padding:.25rem; border:1px solid var(--line); border-radius:999px; background:var(--bg); box-shadow:0 8px 28px rgba(30,15,55,.16); }
-.passage-selection-pop button { padding:.35rem .55rem; border-radius:999px; color:var(--fg); font-size:.78rem; }
-.passage-selection-pop button:first-child { color:var(--accent); font-weight:650; }
+.passage-selection-pop button { padding:.35rem .55rem; border-radius:999px; color:var(--fg); font-size:.78rem; cursor:pointer; }
+.passage-selection-pop button:first-child { color:var(--accent); font-weight:750; }
 :root[data-theme="dark"] .passage-panel { background:var(--surface); border-color:var(--line); }
 :root[data-theme="dark"] .passage-comments li,:root[data-theme="dark"] .passage-reactions button,:root[data-theme="dark"] .passage-comment-form textarea,:root[data-theme="dark"] .passage-selection-pop { background:var(--bg); color:var(--fg); }
 @media(max-width:520px) {
   .passage-panel { padding:.8rem; }
   .passage-comment-form { grid-template-columns:minmax(0,1fr); }
   .passage-comment-form .btn { justify-self:end; }
-  .passage-action { opacity:1; }
+  .passage-inline-controls { margin-top:-.1em; }
+  .passage-reaction-trigger,.passage-comment-trigger { opacity:1; min-height:1.7rem; }
 }
