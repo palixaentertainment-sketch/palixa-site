@@ -8,6 +8,7 @@ import { getVisitorSessionId } from '@/lib/visitorSession';
 import { friendly } from '@/lib/errors';
 import LikeButton from '@/components/LikeButton';
 import Comments from '@/components/Comments';
+import PassageInteractions from '@/components/PassageInteractions';
 import { cleanRichHtml, richTextToDisplayHtml } from '@/lib/richText';
 
 function load(key, fallback) {
@@ -368,14 +369,14 @@ export default function Reader() {
             ))}
           </div>
         ) : (
-          <article className="rtext" style={{ fontSize: size + 'rem', lineHeight: lineSpacing }}
+          <article className="rtext passage-reading" style={{ fontSize: size + 'rem', lineHeight: lineSpacing }}
             onCopy={(e) => e.preventDefault()}
             onCut={(e) => e.preventDefault()}
-            onContextMenu={(e) => e.preventDefault()}
-            onSelectStart={(e) => e.preventDefault()}>
+            onContextMenu={(e) => e.preventDefault()}>
             <h1>{ch.title}</h1>
-            {!chapterHtml && paragraphs.length === 0 && <p>This chapter has no text yet.</p>}
-            {chapterHtml ? <div className="rformatted" dangerouslySetInnerHTML={{ __html: cleanRichHtml(chapterHtml) }} /> : paragraphs.map((p, n) => <p key={n}>{p}</p>)}
+            {!chapterHtml && paragraphs.length === 0
+              ? <p>This chapter has no text yet.</p>
+              : <PassageInteractions chapterId={ch.id} contentHtml={chapterHtml || paragraphs.map((p) => '<p>' + p.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;') + '</p>').join('')} />}
           </article>
         )}
 
