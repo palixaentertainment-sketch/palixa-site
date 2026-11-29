@@ -293,7 +293,7 @@ function AdminPanel() {
 
       <section className="stack">
         <div className="sechead"><h2 className="h2">Traffic & reading analytics</h2><button className="btn ghost small" type="button" onClick={loadAnalytics} disabled={analyticsLoading}>{analyticsLoading ? 'Loading…' : 'Refresh analytics'}</button></div>
-        <p className="fine">Page views are counted from the moment visitor tracking is installed. Unique visitors are estimated using a random browser session ID, not a person's identity. Historical visits are not available.</p>
+        <p className="fine">Page views are counted from the moment visitor tracking is installed. Visitor and guest-reader counts use a random browser ID stored in local storage, not a person's identity; one browser may represent multiple people, and clearing browser storage creates a new ID. Chapter reads record published chapter opens, not verified completion. Historical visits are not available.</p>
         {analyticsError && <p className="msg-err" role="alert">{analyticsError}</p>}
         {analyticsLoading ? <p className="muted">Loading analytics…</p> : analytics && <>
           <div className="stats">
@@ -302,7 +302,7 @@ function AdminPanel() {
             <div className="stat"><span className="mono">Views today</span><b>{Number(analytics.views_today || 0).toLocaleString()}</b></div>
             <div className="stat"><span className="mono">Last 7 days</span><b>{Number(analytics.views_7_days || 0).toLocaleString()}</b></div>
             <div className="stat"><span className="mono">Registered readers</span><b>{Number(analytics.readers || 0).toLocaleString()}</b></div>
-            <div className="stat"><span className="mono">Guest reader sessions</span><b>{Number(analytics.guest_reader_sessions || 0).toLocaleString()}</b></div>
+            <div className="stat"><span className="mono">Guest reader browsers</span><b>{Number(analytics.guest_reader_sessions || 0).toLocaleString()}</b></div>
             <div className="stat"><span className="mono">Guest chapter reads</span><b>{Number(analytics.guest_chapter_reads || 0).toLocaleString()}</b></div>
             <div className="stat"><span className="mono">Authors</span><b>{Number(analytics.authors || 0).toLocaleString()}</b></div>
             <div className="stat"><span className="mono">Book reads</span><b>{Number(analytics.total_reads || 0).toLocaleString()}</b></div>
