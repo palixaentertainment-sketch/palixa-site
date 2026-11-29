@@ -1,4 +1,4 @@
--- Palixia passage-level reactions and comments.
+-- Palixia paragraph- and sentence-level reactions and comments.
 -- Run this migration in the Supabase SQL Editor before enabling the reader UI.
 
 create table if not exists public.passage_reactions (
@@ -6,9 +6,8 @@ create table if not exists public.passage_reactions (
   chapter_id uuid not null references public.chapters(id) on delete cascade,
   passage_key text not null check (char_length(passage_key) between 1 and 160),
   user_id uuid not null references auth.users(id) on delete cascade,
-  reaction text not null check (reaction in ('❤️','😂','😭','😮','😍','👏','😢','🔥')),
+  reaction text not null default '💜' check (reaction = '💜'),
   created_at timestamptz not null default now(),
-  updated_at timestamptz not null default now(),
   unique (chapter_id, passage_key, user_id)
 );
 
@@ -40,11 +39,6 @@ create policy "Readers can add their own passage reactions"
   on public.passage_reactions for insert to authenticated
   with check (auth.uid() = user_id);
 
-drop policy if exists "Readers can change their own passage reactions" on public.passage_reactions;
-create policy "Readers can change their own passage reactions"
-  on public.passage_reactions for update to authenticated
-  using (auth.uid() = user_id) with check (auth.uid() = user_id);
-
 drop policy if exists "Readers can remove their own passage reactions" on public.passage_reactions;
 create policy "Readers can remove their own passage reactions"
   on public.passage_reactions for delete to authenticated
@@ -65,5 +59,5 @@ create policy "Readers can delete their own passage comments"
   using (auth.uid() = user_id);
 
 grant select on public.passage_reactions, public.passage_comments to anon, authenticated;
-grant insert, update, delete on public.passage_reactions to authenticated;
+grant insert, delete on public.passage_reactions to authenticated;
 grant insert, delete on public.passage_comments to authenticated;
