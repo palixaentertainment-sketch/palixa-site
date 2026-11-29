@@ -19,7 +19,6 @@ function hashText(value) {
 export default function PassageInteractions({ chapterId, contentHtml }) {
   const { user } = useAuth();
   const rootRef = useRef(null);
-  const selectionRef = useRef(null);
   const [active, setActive] = useState(null);
   const [selection, setSelection] = useState(null);
   const [reactionRows, setReactionRows] = useState([]);
@@ -37,7 +36,7 @@ export default function PassageInteractions({ chapterId, contentHtml }) {
     if (!commentResult.error) setComments(commentResult.data || []);
   }, [chapterId]);
 
-  useEffect(() => { loadInteractions(); }, [loadInteractions]);
+  useEffect(() => { setActive(null); setSelection(null); setReactionRows([]); setComments([]); setNotice(''); loadInteractions(); }, [chapterId, loadInteractions]);
 
   useEffect(() => {
     const root = rootRef.current;
@@ -76,8 +75,7 @@ export default function PassageInteractions({ chapterId, contentHtml }) {
       if (!block || !root.contains(block)) return;
       const range = selected.getRangeAt(0);
       const rect = range.getBoundingClientRect();
-      selectionRef.current = { quote, key: block.dataset.passageKey };
-      setSelection({ quote, key: block.dataset.passageKey, top: Math.max(12, rect.bottom + window.scrollY + 8), left: Math.max(12, Math.min(window.innerWidth - 230, rect.left + window.scrollX)) });
+      setSelection({ quote, key: block.dataset.passageKey + '-s-' + hashText(quote), top: Math.max(12, rect.bottom + window.scrollY + 8), left: Math.max(12, Math.min(window.innerWidth - 230, rect.left + window.scrollX)) });
     }
     root.addEventListener('click', onClick);
     root.addEventListener('mouseup', onMouseUp);
