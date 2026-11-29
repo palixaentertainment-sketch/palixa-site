@@ -153,13 +153,16 @@ export default function Home() {
     } else {
       (async () => {
         try {
-          const [progressResult, savedResult, followsResult, finishedResult, candidatesResult] = await Promise.all([
+          const [progressResult, savedResult, followsResult, finishedResult, popularCandidatesResult, freshCandidatesResult] = await Promise.all([
             supabase.from('reading_progress').select('book_id,chapter_id,progress,updated_at')
-              .eq('user_id', user.id).lt('progress', 100).order('updated_at', { ascending: false }).limit(8),
+              .eq('user_id', user.id).lt('progress', 100).order('updated_at', { ascending: false }).limit(12),
             supabase.from('bookmarks').select('book_id').eq('user_id', user.id).is('chapter_id', null).limit(100),
             supabase.from('follows').select('author_id').eq('user_id', user.id).limit(100),
             supabase.from('reading_progress').select('book_id').eq('user_id', user.id).eq('progress', 100).limit(100),
-            supabase.from('book_cards').select(BOOK_CARD_FIELDS).order('reads', { ascending: false }).limit(30),
+            // Mix popular and recently added stories so newer books are not buried
+            // simply because they have not had time to collect reads.
+            supabase.from('book_cards').select(BOOK_CARD_FIELDS).order('reads', { ascending: false }).limit(60),
+            supabase.from('book_cards').select(BOOK_CARD_FIELDS).order('created_at', { ascending: false }).limit(60),
           ]);
           if (cancelled) return;
           if (progressResult.error || savedResult.error || followsResult.error) {
@@ -218,35 +221,92 @@ export default function Home() {
             console.warn('[Palixia home] Followed-author books could not load:', followedBooksResult.error);
           }
 
-          if (candidatesResult.error) {
-            console.warn('[Palixia home] Recommendation candidates could not load:', candidatesResult.error);
+          if (popularCandidatesResult.error && freshCandidatesResult.error) {
+            console.warn('[Palixia home] Recommendation candidates could not load:', popularCandidatesResult.error);
             setRecommended([]);
             return;
           }
+
+          // Combine both candidate pools and remove duplicates before ranking.
+          const candidateById = new Map();
+          for (const book of [
+            ...(popularCandidatesResult.data || []),
+            ...(freshCandidatesResult.data || []),
+          ]) {
+            if (book?.id) candidateById.set(book.id, book);
+          }
+
+          const progressByBook = new Map(progressRows.map((row) => [row.book_id, Number(row.progress) || 0]));
+          const savedBookIds = new Set(savedIds);
+          const finishedBookIds = new Set(finishedIds);
           const genreWeights = new Map();
           const tagWeights = new Map();
+
+          // Finished and actively read books are stronger preference signals than
+          // a casual bookmark, while bookmarks still contribute useful context.
           for (const book of historyBooks) {
-            if (book.genre_id) genreWeights.set(book.genre_id, (genreWeights.get(book.genre_id) || 0) + 2);
-            for (const tag of (book.tags || [])) {
+            const progress = progressByBook.get(book.id) || 0;
+            const weight = finishedBookIds.has(book.id)
+              ? 3.5
+              : progressByBook.has(book.id)
+                ? 1.5 + (progress / 100) * 2
+                : savedBookIds.has(book.id) ? 2 : 1;
+
+            if (book.genre_id) {
+              genreWeights.set(book.genre_id, (genreWeights.get(book.genre_id) || 0) + weight * 2);
+            }
+            for (const tag of (Array.isArray(book.tags) ? book.tags : [])) {
               const key = String(tag).toLowerCase().trim();
-              if (key) tagWeights.set(key, (tagWeights.get(key) || 0) + 1);
+              if (key) tagWeights.set(key, (tagWeights.get(key) || 0) + weight);
             }
           }
+
           const alreadyKnown = new Set(historyIds);
-          const candidates = (candidatesResult.data || []).filter((book) => !alreadyKnown.has(book.id));
+          const candidates = [...candidateById.values()].filter((book) => !alreadyKnown.has(book.id));
           const hasHistory = genreWeights.size > 0 || tagWeights.size > 0 || followedAuthors.size > 0;
+          const now = Date.now();
+
           const ranked = candidates.map((book) => {
             let score = 0;
             if (book.genre_id) score += genreWeights.get(book.genre_id) || 0;
-            for (const tag of (book.tags || [])) score += tagWeights.get(String(tag).toLowerCase().trim()) || 0;
-            if (followedAuthors.has(book.author_id)) score += 3;
+
+            const candidateTags = Array.isArray(book.tags) ? book.tags : [];
+            const matchingTags = new Set(candidateTags.map((tag) => String(tag).toLowerCase().trim()).filter(Boolean));
+            for (const tag of matchingTags) score += tagWeights.get(tag) || 0;
+
+            if (followedAuthors.has(book.author_id)) score += 5;
+
+            // A small recency boost helps fresh work surface without overpowering
+            // stronger genre/tag matches. Popularity is logarithmic, not dominant.
+            const createdAt = book.created_at ? new Date(book.created_at).getTime() : NaN;
+            const ageDays = Number.isFinite(createdAt)
+              ? Math.max(0, (now - createdAt) / 86400000)
+              : 365;
+            const freshnessBoost = Math.max(0, 2 - ageDays / 45);
+            const popularityBoost = Math.log1p(Math.max(0, Number(book.reads) || 0)) * 0.15;
+            score += freshnessBoost + popularityBoost;
+
             return { book, score };
           }).sort((left, right) => right.score - left.score || (right.book.reads || 0) - (left.book.reads || 0));
+
+          // Keep one author from taking over the whole shelf when their catalogue
+          // contains several highly ranked books.
+          const diversified = [];
+          const authorCounts = new Map();
+          for (const item of ranked) {
+            const authorId = item.book.author_id || 'unknown';
+            const count = authorCounts.get(authorId) || 0;
+            if (count >= 2) continue;
+            diversified.push(item.book);
+            authorCounts.set(authorId, count + 1);
+            if (diversified.length === 8) break;
+          }
+
           if (cancelled) return;
-          setRecommended(ranked.slice(0, 8).map((item) => item.book));
+          setRecommended(diversified);
           setRecommendationNote(hasHistory
-            ? 'Based on genres, tags and authors connected to your reading activity.'
-            : 'Popular stories to get you started. Your picks will become more personal as you read and save books.');
+            ? 'Matched to the genres, themes and authors connected to your reading, with room for newer stories.'
+            : 'A mix of popular and recently published stories. Your picks will become more personal as you read and save books.');
         } catch (error) {
           console.warn('[Palixia home] Personalized shelves could not load:', error);
         }
