@@ -63,6 +63,8 @@ function ReaderActivitySection() {
 function AdminPanel() {
   const { user } = useAuth();
   const [stats, setStats] = useState(null);
+  const [wordAuthors, setWordAuthors] = useState([]);
+  const [wordAuthorsError, setWordAuthorsError] = useState('');
   const [analytics, setAnalytics] = useState(null);
   const [analyticsLoading, setAnalyticsLoading] = useState(true);
   const [analyticsError, setAnalyticsError] = useState('');
@@ -162,6 +164,14 @@ function AdminPanel() {
       setBadges(Object.fromEntries((badgeRows.data || []).map((b) => [b.profile_id, b.badge_type])));
       setBooks(bookRows.data || []);
       setViewDrafts(Object.fromEntries((bookRows.data || []).map((b) => [b.id, String(Math.max(0, Number(b.reads || 0) + Number(b.read_adjustment || 0)))])));
+    }
+    const wordStatsResult = await supabase.rpc('admin_author_word_stats');
+    if (wordStatsResult.error) {
+      setWordAuthorsError('Word Journey needs its database migration. Run supabase/migrations/202611290001_palixia_word_journey.sql in Supabase SQL Editor, then refresh. Details: ' + wordStatsResult.error.message);
+      setWordAuthors([]);
+    } else {
+      setWordAuthorsError('');
+      setWordAuthors(wordStatsResult.data || []);
     }
     setLoading(false);
     await loadModeration();
@@ -303,6 +313,20 @@ function AdminPanel() {
       </section>
 
       <ReaderActivitySection />
+
+      <section className="stack">
+        <div className="sechead"><h2 className="h2">Palixia Word Journey</h2><button className="btn ghost small" type="button" onClick={load} disabled={loading}>{loading ? 'Loading…' : 'Refresh word totals'}</button></div>
+        <p className="fine">Published word totals across each author's published text books. Drafts, unpublished books and comic pages are excluded. Use this list to identify authors ready for milestone recognition.</p>
+        {wordAuthorsError && <p className="msg-err" role="alert">{wordAuthorsError}</p>}
+        {loading ? <p className="muted">Loading author word totals…</p> : !wordAuthorsError ? <div className="tablewrap"><table><thead><tr><th>Author</th><th className="num">Published words</th><th className="num">Published chapters</th><th className="num">Published books</th><th>Next milestone</th></tr></thead><tbody>
+          {wordAuthors.map((author) => {
+            const words = Number(author.total_words || 0);
+            const next = [5000, 10000, 25000, 50000, 100000, 250000, 500000, 1000000].find((milestone) => milestone > words);
+            return <tr key={author.author_id}><td><b>{author.author_name}</b><br/><span className="fine">@{author.username}</span></td><td className="num">{words.toLocaleString()}</td><td className="num">{Number(author.published_chapters || 0).toLocaleString()}</td><td className="num">{Number(author.published_books || 0).toLocaleString()}</td><td>{next ? next.toLocaleString() + ' words' : '1M+ reached'}</td></tr>;
+          })}
+          {wordAuthors.length === 0 && <tr><td colSpan="5">No published text chapters to count yet.</td></tr>}
+        </tbody></table></div> : null}
+      </section>
 
       <section className="stack">
         <div className="sechead"><h2 className="h2">User management</h2><button className="btn ghost small" type="button" onClick={load} disabled={loading}>{loading ? 'Loading…' : 'Refresh'}</button></div>
