@@ -1,6 +1,6 @@
 -- Palixia guest reading tracking.
 -- Run once in Supabase SQL Editor after deploying the matching website code.
--- Guest identifiers reuse the random browser session ID already used by visitor analytics.
+-- Guest identifiers reuse the random browser ID stored in local storage already used by visitor analytics.
 -- No IP addresses, names, emails, or other direct identifiers are collected.
 
 create table if not exists public.guest_chapter_reads (
