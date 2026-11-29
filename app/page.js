@@ -278,8 +278,9 @@ export default function Home() {
 
             // A small recency boost helps fresh work surface without overpowering
             // stronger genre/tag matches. Popularity is logarithmic, not dominant.
-            const ageDays = book.created_at
-              ? Math.max(0, (now - new Date(book.created_at).getTime()) / 86400000)
+            const createdAt = book.created_at ? new Date(book.created_at).getTime() : NaN;
+            const ageDays = Number.isFinite(createdAt)
+              ? Math.max(0, (now - createdAt) / 86400000)
               : 365;
             const freshnessBoost = Math.max(0, 2 - ageDays / 45);
             const popularityBoost = Math.log1p(Math.max(0, Number(book.reads) || 0)) * 0.15;
