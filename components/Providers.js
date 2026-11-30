@@ -1,4 +1,5 @@
 'use client';
+import { useEffect, useState } from 'react';
 import { usePathname } from 'next/navigation';
 import Link from 'next/link';
 import PublishLink from '@/components/PublishLink';
@@ -14,19 +15,31 @@ import NewsletterSignup from '@/components/NewsletterSignup';
 
 export default function Providers({ children }) {
   const pathname = usePathname() || '/';
+  const [appMode, setAppMode] = useState(false);
+
+  useEffect(() => {
+    const enabled = window.localStorage.getItem('palixia_app_mode') === '1'
+      || new URLSearchParams(window.location.search).get('app') === '1'
+      || document.documentElement.dataset.palixiaApp === 'true';
+    if (enabled) {
+      window.localStorage.setItem('palixia_app_mode', '1');
+      document.documentElement.dataset.palixiaApp = 'true';
+      setAppMode(true);
+    }
+  }, []);
   const reading = pathname.startsWith('/read/');
   const signingIn = pathname.startsWith('/login') || pathname.startsWith('/signup');
   return (
     <AuthProvider>
-      <InstallAppPrompt />
-      <CommunityAnnouncement />
+      {!appMode && <InstallAppPrompt />}
+      {!appMode && <CommunityAnnouncement />}
       {reading ? (
         children
       ) : (
         <>
           {signingIn ? <AuthHeader /> : <Header />}
           <main className="wrap page">{children}</main>
-          <footer className="foot">
+          {!appMode && <footer className="foot">
             {!signingIn && <NewsletterSignup />}
             <div className="foot-inner">
               <div className="foot-brand">
@@ -67,7 +80,7 @@ export default function Providers({ children }) {
             <div className="foot-bottom">
               <p className="fine">&copy; {new Date().getFullYear()} Palixia. All rights reserved.</p>
             </div>
-          </footer>
+          </footer>}
           <MobileNav />
         </>
       )}
