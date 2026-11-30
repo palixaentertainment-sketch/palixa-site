@@ -2749,8 +2749,9 @@ html.palixia-standalone .get-app-trigger, html.palixia-standalone .get-app-mobil
 }
 
 
-/* Native Palixia app mode: keep core site navigation and reader features,
-   while removing install prompts and website-only promotional furniture. */
+
+/* Native Android app presentation: remove web-only promotion and keep the
+   five core destinations visible in the compact mobile navigation. */
 html[data-palixia-app="true"] .get-app-trigger,
 html[data-palixia-app="true"] .get-app-mobile,
 html[data-palixia-app="true"] .fridays-site-announcement,
@@ -2758,6 +2759,19 @@ html[data-palixia-app="true"] .install-overlay,
 html[data-palixia-app="true"] .foot {
   display: none !important;
 }
+html[data-palixia-app="true"] .navlinks {
+  display: none !important;
+}
+html[data-palixia-app="true"] .bottomnav {
+  display: block !important;
+}
+html[data-palixia-app="true"] .bottomnav .wrap {
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+}
 html[data-palixia-app="true"] body {
-  padding-bottom: var(--nav-h);
+  padding-bottom: var(--nav-h) !important;
+}
+html[data-palixia-app="true"] .top .wrap {
+  gap: .65rem;
+  padding-block: .55rem;
 }
