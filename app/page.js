@@ -387,7 +387,7 @@ export default function Home() {
             <button type="button" className="benefit-arrow" aria-label="Next benefit" onClick={() => setBenefitIndex((i) => (i + 1) % publishBenefits.length)}>›</button>
           </div>
         </div>
-      </section>
+      </section>}
 
       <section className="creator-week">
         <div className="creator-week-copy">
