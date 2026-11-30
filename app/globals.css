@@ -2775,3 +2775,18 @@ html[data-palixia-app="true"] .top .wrap {
   gap: .65rem;
   padding-block: .55rem;
 }
+
+
+html[data-palixia-app="true"] .top .navlinks,
+html[data-palixia-app="true"] .top .hsearch,
+html[data-palixia-app="true"] .top .guestlinks,
+html[data-palixia-app="true"] .top .authlinks,
+html[data-palixia-app="true"] .top .get-app-trigger {
+  display: none !important;
+}
+html[data-palixia-app="true"] .top .wrap {
+  min-height: 56px;
+}
+html[data-palixia-app="true"] .topright {
+  gap: .5rem;
+}
