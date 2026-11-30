@@ -2747,3 +2747,17 @@ html.palixia-standalone .get-app-trigger, html.palixia-standalone .get-app-mobil
   .palixia-daily-challenge { align-items:flex-start; flex-wrap:wrap; }
   .palixia-daily-status { margin-left:3.5rem; }
 }
+
+
+/* Native Palixia app mode: keep core site navigation and reader features,
+   while removing install prompts and website-only promotional furniture. */
+html[data-palixia-app="true"] .get-app-trigger,
+html[data-palixia-app="true"] .get-app-mobile,
+html[data-palixia-app="true"] .fridays-site-announcement,
+html[data-palixia-app="true"] .install-overlay,
+html[data-palixia-app="true"] .foot {
+  display: none !important;
+}
+html[data-palixia-app="true"] body {
+  padding-bottom: var(--nav-h);
+}
