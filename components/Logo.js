@@ -6,7 +6,7 @@ export default function Logo({ size = 'header', href = '/' }) {
   const image = (
     <img
       className={'logo-img logo-' + size}
-      src="/brand/palixia-logo-clean.svg"
+      src="/brand/palixia-december.png"
       alt={href ? '' : BRAND_NAME}
       aria-hidden={href ? 'true' : undefined}
       width="160"
