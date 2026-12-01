@@ -6,12 +6,12 @@ export default function Logo({ size = 'header', href = '/' }) {
   const image = (
     <img
       className={'logo-img logo-' + size}
-      src="/brand/palixia-december.png"
+      src="/brand/palixia-logo-clean.svg"
       alt={href ? '' : BRAND_NAME}
       aria-hidden={href ? 'true' : undefined}
-      width="768"
-      height="768"
-      style={{ display: 'block', width: 'auto', height: size === 'header' ? '3.5rem' : size === 'auth' ? '5rem' : '2.8rem', objectFit: 'contain' }}
+      width="160"
+      height="64"
+      style={{ display: 'block', objectFit: 'contain' }}
     />
   );
   if (!href) return image;
