@@ -9,9 +9,9 @@ export default function Logo({ size = 'header', href = '/' }) {
       src="/brand/palixia-december.png"
       alt={href ? '' : BRAND_NAME}
       aria-hidden={href ? 'true' : undefined}
-      width="160"
-      height="64"
-      style={{ display: 'block', objectFit: 'contain' }}
+      width="768"
+      height="768"
+      style={{ display: 'block', width: 'auto', height: size === 'header' ? '3.5rem' : size === 'auth' ? '5rem' : '2.8rem', objectFit: 'contain' }}
     />
   );
   if (!href) return image;
