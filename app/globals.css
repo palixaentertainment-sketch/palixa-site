@@ -2962,3 +2962,27 @@ html.palixia-standalone .get-app-trigger, html.palixia-standalone .get-app-mobil
 /* Official Palixia logo on Wrapped share card */
 .wrapped-share-brand { display:flex; align-items:center; justify-content:flex-start; min-height:2.7rem; }
 .wrapped-share-brand img { display:block; width:clamp(6.5rem,35%,9rem); max-height:3.2rem; object-fit:contain; object-position:left center; }
+
+/* Final Wrapped mobile polish and consistent Palixia branding */
+.wrapped-brand { display:flex; align-items:center; justify-content:center; min-width:7rem; }
+.wrapped-brand img { display:block; width:7.5rem; max-height:3rem; object-fit:contain; }
+.wrapped-mark { display:block; width:8rem; max-height:4rem; object-fit:contain; margin:0 auto; }
+.wrapped-intro-logo { display:flex; align-items:center; justify-content:center; width:100%; min-height:6.5rem; margin:1.2rem auto .7rem; }
+.wrapped-intro-logo img { display:block; width:min(58%,13rem); max-height:6rem; object-fit:contain; }
+.wrapped-finish-logo { display:flex; align-items:center; justify-content:center; width:8rem; height:5rem; margin:1.4rem auto .2rem; }
+.wrapped-finish-logo img { display:block; width:100%; max-height:100%; object-fit:contain; }
+.wrapped-most-read-heading { width:100%; max-width:100% !important; font-size:clamp(2.1rem,7vw,4.2rem) !important; line-height:1.02 !important; overflow-wrap:normal; }
+.wrapped-discovery-grid { gap:.65rem; margin-top:1rem; }
+.wrapped-discovery-book img,.wrapped-cover-placeholder { max-height:8.5rem; }
+.wrapped-share-brand img { width:clamp(7rem,42%,10rem); max-height:3.5rem; }
+@media(max-width:42rem) {
+  .wrapped-stage { padding:1rem .85rem; }
+  .wrapped-most-read-heading { font-size:clamp(2rem,9vw,3rem) !important; letter-spacing:-.045em; }
+  .wrapped-most-read-card { padding:1rem .75rem 1.1rem; }
+  .wrapped-most-read-cover { width:min(54vw,11rem); }
+  .wrapped-discovery-grid { grid-template-columns:repeat(3,minmax(0,1fr)); gap:.45rem; }
+  .wrapped-discovery-book img,.wrapped-cover-placeholder { max-height:7.2rem; }
+  .wrapped-discovery-book span { font-size:.62rem; }
+  .wrapped-brand { min-width:5.5rem; }
+  .wrapped-brand img { width:6.5rem; }
+}
