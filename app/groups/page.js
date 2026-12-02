@@ -6,6 +6,7 @@ import { supabase, configured } from '@/lib/supabase';
 import { useAuth } from '@/lib/auth';
 import Guard from '@/components/Guard';
 import Avatar from '@/components/Avatar';
+import './groups-redesign.css';
 
 export default function GroupsPage() {
   const { user, profile } = useAuth();
@@ -107,7 +108,7 @@ export default function GroupsPage() {
   const joined = myGroups.some((g) => g.id === activeGroup?.id);
   const canCreateBookGroup = profile && ['author', 'admin'].includes(profile.role);
 
-  return <Guard><main className="wrap page">
+  return <Guard><main className="wrap page groups-redesign">
     <div className="row between" style={{ alignItems: 'flex-start' }}>
       <div><p className="mono">PALIXIA COMMUNITY</p><h1 className="h1">Reading groups</h1><p className="muted" style={{ marginTop: 8 }}>Find your people, talk about books, and build a reading room together.</p></div>
       <button className="btn" type="button" onClick={() => setShowCreate((v) => !v)}>{showCreate ? 'Cancel' : '+ Create group'}</button>
