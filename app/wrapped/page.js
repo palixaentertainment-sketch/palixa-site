@@ -224,11 +224,13 @@ function WrappedExperience() {
       ctx.beginPath(); ctx.arc(950, 130, 280, 0, Math.PI * 2); ctx.fill();
       ctx.beginPath(); ctx.arc(60, 1240, 300, 0, Math.PI * 2); ctx.fill();
 
+      const palixiaLogo = new Image();
+      palixiaLogo.src = '/brand/palixia-logo-clean.svg';
+      await palixiaLogo.decode();
+      ctx.drawImage(palixiaLogo, 78, 38, 230, 116);
       ctx.fillStyle = '#eadfff';
-      ctx.font = '700 34px Arial';
-      ctx.fillText('✦  PALIXIA', 78, 92);
       ctx.font = '600 23px Arial';
-      ctx.fillText('YOUR YEAR IN STORIES  ·  2026', 78, 148);
+      ctx.fillText('YOUR YEAR IN STORIES  ·  2026', 78, 178);
 
       ctx.fillStyle = '#ffffff';
       ctx.font = '700 76px Georgia';
@@ -519,7 +521,7 @@ function WrappedExperience() {
             <p className="wrapped-overline">THIS WAS YOUR YEAR IN STORIES</p>
             <h2>{hasActivity ? 'A reader with' : 'Every reader starts'}<br /><em>{hasActivity ? 'a story to tell.' : 'somewhere.'}</em></h2>
             <div className="wrapped-share-card">
-              <div className="wrapped-share-brand">✦ PALIXIA</div>
+              <div className="wrapped-share-brand"><img src="/brand/palixia-logo-clean.svg" alt="Palixia" /></div>
               <div className="wrapped-share-name">{firstName}'s {YEAR}</div>
               <div className="wrapped-share-stats">
                 <span><b>{number(reader.books.length)}</b> books</span>
