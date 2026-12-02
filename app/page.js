@@ -19,6 +19,12 @@ const BOOK_CARD_FIELDS = 'id,author_id,title,description,cover_url,book_type,tag
 
 export default function Home() {
   const { user } = useAuth();
+  const [appMode, setAppMode] = useState(false);
+
+  useEffect(() => {
+    setAppMode(document.documentElement.dataset.palixiaApp === 'true'
+      || window.localStorage.getItem('palixia_app_mode') === '1');
+  }, []);
   const [data, setData] = useState(null);
   const [featuredStories, setFeaturedStories] = useState([]);
   const [freshStories, setFreshStories] = useState([]);
@@ -341,9 +347,9 @@ export default function Home() {
 
       <PalixiaDaily />
 
-      <HomepagePromotionalBanners />
+      {!appMode && <HomepagePromotionalBanners />}
 
-      <PalixiaFridaysBanner />
+      {!appMode && <PalixiaFridaysBanner />}
 
       {comingSoonBooks.length > 0 && (
         <section>
@@ -362,7 +368,7 @@ export default function Home() {
         </section>
       )}
 
-      <section className="publish-benefits">
+      {!appMode && <section className="publish-benefits">
         <div className="publish-benefits-intro">
           <span className="home-eyebrow">FOR THE STORYTELLERS</span>
           <h2 className="h2">Why publish on Palixia?</h2>
@@ -381,7 +387,7 @@ export default function Home() {
             <button type="button" className="benefit-arrow" aria-label="Next benefit" onClick={() => setBenefitIndex((i) => (i + 1) % publishBenefits.length)}>›</button>
           </div>
         </div>
-      </section>
+      </section>}
 
       <section className="creator-week">
         <div className="creator-week-copy">
@@ -499,7 +505,7 @@ export default function Home() {
 
 
 
-      <section className="home-cta"><div><span className="home-eyebrow">MADE FOR STORYTELLERS</span><h2>Have a story to share?</h2><p>Publish for free and let readers around the world discover your work.</p></div><PublishLink className="btn">Start publishing</PublishLink></section>
+      {!appMode && <section className="home-cta"><div><span className="home-eyebrow">MADE FOR STORYTELLERS</span><h2>Have a story to share?</h2><p>Publish for free and let readers around the world discover your work.</p></div><PublishLink className="btn">Start publishing</PublishLink></section>}
     </>
   );
 }
