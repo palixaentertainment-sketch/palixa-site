@@ -178,6 +178,7 @@ function WrappedExperience() {
     { key: 'personality', label: 'Your story personality' },
     { key: 'era', label: 'Your reading era' },
     { key: 'discoveries', label: 'Stories discovered' },
+    { key: 'featured', label: 'Your most-read book' },
     { key: 'authors', label: 'Authors you read most' },
     { key: 'share', label: 'Your year in one frame' },
   ];
@@ -434,22 +435,9 @@ function WrappedExperience() {
             <span className="wrapped-kicker">06 / STORIES YOU DISCOVERED</span>
             <p className="wrapped-overline">THE WORLDS YOU STEPPED INTO</p>
             <h2>Look where<br /><em>stories took you.</em></h2>
-            {reader.featuredBook && (
-              <div className="wrapped-featured-book" style={{display:'flex',alignItems:'center',gap:'12px',width:'100%',maxWidth:'100%',boxSizing:'border-box',margin:'14px 0 8px',padding:'10px',borderRadius:'12px',overflow:'hidden'}}>
-                <div className="wrapped-featured-cover" style={{flex:'0 0 64px',width:'64px',height:'88px',minWidth:'64px',maxWidth:'64px',overflow:'hidden',borderRadius:'5px'}}>
-                  {reader.featuredBook.cover_url
-                    ? <img src={reader.featuredBook.cover_url} alt={reader.featuredBook.title + ' cover'} style={{display:'block',width:'64px',height:'88px',maxWidth:'64px',objectFit:'cover'}} />
-                    : <span>✦</span>}
-                </div>
-                <div className="wrapped-featured-copy" style={{display:'grid',gap:'5px',minWidth:0,flex:'1 1 auto'}}>
-                  <small>ONE BOOK FROM YOUR READING YEAR</small>
-                  <strong>{reader.featuredBook.title}</strong>
-                </div>
-              </div>
-            )}
-            {reader.books.length ? (
+            {reader.books.filter((book) => book.id !== reader.featuredBook?.id).length ? (
               <div className="wrapped-discovery-grid">
-                {reader.books.slice(0, 6).map((book) => (
+                {reader.books.filter((book) => book.id !== reader.featuredBook?.id).slice(0, 6).map((book) => (
                   <div className="wrapped-discovery-book" key={book.id}>
                     {book.cover_url
                       ? <img src={book.cover_url} alt={book.title + ' cover'} />
@@ -461,13 +449,43 @@ function WrappedExperience() {
             ) : (
               <div className="wrapped-empty-book"><span>✧</span><h2>Your bookshelf is waiting.</h2><p>When you explore books on Palixia, you'll find them gathered here.</p><Link href="/discover" className="wrapped-text-link">Discover your next story →</Link></div>
             )}
-            {reader.books.length > 6 && <p className="wrapped-note">And {number(reader.books.length - 6)} more stories along the way.</p>}
+            {reader.books.filter((book) => book.id !== reader.featuredBook?.id).length > 6 && <p className="wrapped-note">And {number(reader.books.filter((book) => book.id !== reader.featuredBook?.id).length - 6)} more stories along the way.</p>}
+          </article>
+        )}
+
+        {current === 'featured' && (
+          <article className="wrapped-panel wrapped-most-read-slide">
+            <span className="wrapped-kicker">07 / YOUR MOST-READ BOOK</span>
+            <p className="wrapped-overline">THE STORY THAT STAYED WITH YOU</p>
+            <h2>Your reading year<br /><em>had a favourite.</em></h2>
+            {reader.featuredBook ? (
+              <div className="wrapped-most-read-card">
+                <div className="wrapped-most-read-halo" aria-hidden="true">✦</div>
+                <div className="wrapped-most-read-cover">
+                  {reader.featuredBook.cover_url
+                    ? <img src={reader.featuredBook.cover_url} alt={reader.featuredBook.title + ' cover'} />
+                    : <span>✦</span>}
+                </div>
+                <div className="wrapped-most-read-caption">
+                  <span>YOUR MOST-READ BOOK OF 2026</span>
+                  <h3>{reader.featuredBook.title}</h3>
+                  <p>Out of all the stories you explored, this is the one that appeared most in your reading activity.</p>
+                </div>
+              </div>
+            ) : (
+              <div className="wrapped-empty-book">
+                <span>✧</span>
+                <h2>Your next favourite is waiting.</h2>
+                <p>Keep exploring stories on Palixia and your reading highlights will grow.</p>
+                <Link href="/discover" className="wrapped-text-link">Discover a story →</Link>
+              </div>
+            )}
           </article>
         )}
 
         {current === 'authors' && (
           <article className="wrapped-panel wrapped-authors-slide">
-            <span className="wrapped-kicker">07 / THE AUTHORS BEHIND YOUR YEAR</span>
+            <span className="wrapped-kicker">08 / THE AUTHORS BEHIND YOUR YEAR</span>
             <p className="wrapped-overline">THE WRITERS WHOSE STORIES YOU SPENT TIME WITH</p>
             <h2>Authors you read<br /><em>most this year.</em></h2>
             {reader.mostReadAuthors.length ? (
