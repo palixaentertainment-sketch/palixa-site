@@ -178,6 +178,7 @@ function WrappedExperience() {
     { key: 'personality', label: 'Your story personality' },
     { key: 'era', label: 'Your reading era' },
     { key: 'discoveries', label: 'Stories discovered' },
+    { key: 'authors', label: 'Authors you read most' },
     { key: 'share', label: 'Your year in one frame' },
   ];
 
@@ -407,12 +408,6 @@ function WrappedExperience() {
                 </div>
               </div>
             )}
-            {reader.mostReadAuthors.length > 0 && (
-              <div className="wrapped-authors-line" style={{display:'block',margin:'10px 0 4px',fontSize:'.78rem',lineHeight:1.6,overflowWrap:'anywhere'}}>
-                <span style={{display:'block',marginBottom:'3px'}}>AUTHORS YOU READ MOST</span>
-                {reader.mostReadAuthors.map((author) => author.name).join(' · ')}
-              </div>
-            )}
             {reader.books.length ? (
               <div className="wrapped-discovery-grid">
                 {reader.books.slice(0, 6).map((book) => (
@@ -428,6 +423,35 @@ function WrappedExperience() {
               <div className="wrapped-empty-book"><span>✧</span><h2>Your bookshelf is waiting.</h2><p>When you explore books on Palixia, you'll find them gathered here.</p><Link href="/discover" className="wrapped-text-link">Discover your next story →</Link></div>
             )}
             {reader.books.length > 6 && <p className="wrapped-note">And {number(reader.books.length - 6)} more stories along the way.</p>}
+          </article>
+        )}
+
+        {current === 'authors' && (
+          <article className="wrapped-panel wrapped-authors-slide">
+            <span className="wrapped-kicker">07 / THE AUTHORS BEHIND YOUR YEAR</span>
+            <p className="wrapped-overline">THE WRITERS WHOSE STORIES YOU SPENT TIME WITH</p>
+            <h2>Authors you read<br /><em>most this year.</em></h2>
+            {reader.mostReadAuthors.length ? (
+              <div className="wrapped-author-ranking">
+                {reader.mostReadAuthors.map((author, index) => (
+                  <div className="wrapped-author-rank" key={author.name}>
+                    <span className="wrapped-author-number">0{index + 1}</span>
+                    <div className="wrapped-author-details">
+                      <strong>{author.name}</strong>
+                      <small>{number(author.count)} recorded reading activities</small>
+                    </div>
+                    <span className="wrapped-author-star" aria-hidden="true">{index === 0 ? '✦' : '✧'}</span>
+                  </div>
+                ))}
+              </div>
+            ) : (
+              <div className="wrapped-empty-book">
+                <span>✧</span>
+                <h2>Your authors will appear here.</h2>
+                <p>As you read more stories on Palixia, the authors you spend the most time reading will be gathered here.</p>
+              </div>
+            )}
+            <p className="wrapped-small-note">Ranked using recorded reading activity from books by other Palixia authors.</p>
           </article>
         )}
 
