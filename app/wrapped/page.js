@@ -232,7 +232,7 @@ function WrappedExperience() {
       ctx.font = '600 23px Arial';
       ctx.fillText('YOUR YEAR IN STORIES  ·  ' + YEAR, 78, 178);
 
-      const canvasHeading = ['palixia', 'reader'].includes(displayName.trim().toLowerCase()) ? 'My' : firstName + "'s";
+      const canvasHeading = hasPersonalName ? firstName + "'s" : 'My';
       ctx.fillStyle = '#ffffff';
       ctx.font = '700 76px Georgia';
       ctx.fillText(canvasHeading, 78, 270);
@@ -334,9 +334,24 @@ function WrappedExperience() {
   }
 
   const current = slides[slide].key;
-  const displayName = profile?.name || profile?.username || 'Reader';
-  const firstName = displayName.split(' ')[0];
-  const shareName = ['palixia', 'reader'].includes(displayName.trim().toLowerCase()) ? 'My Reading Year' : firstName + "'s Reading Year";
+  const metadata = user?.user_metadata || {};
+  const displayName = (
+    profile?.name ||
+    profile?.full_name ||
+    profile?.display_name ||
+    profile?.first_name ||
+    metadata.full_name ||
+    metadata.name ||
+    metadata.display_name ||
+    metadata.first_name ||
+    profile?.username ||
+    metadata.username ||
+    user?.email?.split('@')[0] ||
+    'Reader'
+  ).toString().trim();
+  const firstName = displayName.split(/[\\s._-]+/)[0];
+  const hasPersonalName = !['palixia', 'reader', 'user', ''].includes(displayName.toLowerCase());
+  const shareName = hasPersonalName ? firstName + "'s Reading Year" : 'My Reading Year';
   const maxMonth = Math.max(1, ...reader.monthly);
   const hasActivity = reader.books.length > 0 || reader.chapters > 0;
 
