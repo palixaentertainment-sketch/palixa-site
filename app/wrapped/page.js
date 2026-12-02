@@ -398,10 +398,6 @@ function WrappedExperience() {
     }
   }
 
-  if (profile?.role !== 'admin' || (typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('preview') !== '1')) {
-    return <main className="wrapped-shell"><div className="wrapped-loading"><img className="wrapped-mark" src="/brand/palixia-logo-clean.svg" alt="Palixia" /><h1>Palixia Wrapped is being prepared.</h1><p>This private preview is currently available to the Palixia team only.</p><Link href="/" className="wrapped-text-link">Return to Palixia</Link></div></main>;
-  }
-
   if (loading) {
     return <main className="wrapped-shell"><div className="wrapped-loading"><span className="wrapped-mark">✦</span><p>Gathering your year in stories…</p></div></main>;
   }
@@ -431,7 +427,7 @@ function WrappedExperience() {
   return (
     <main className="wrapped-shell">
       <header className="wrapped-topbar">
-        <span className="wrapped-year">ADMIN TEST PREVIEW · SAMPLE STATS</span>
+        <span className="wrapped-year">{isAdminPreview ? 'ADMIN TEST PREVIEW · SAMPLE STATS' : 'PALIXIA WRAPPED · ' + YEAR}</span>
         <Link href="/" className="wrapped-brand"><img src="/brand/palixia-logo-clean.svg" alt="Palixia" /></Link>
         <span className="wrapped-year">YOUR YEAR IN STORIES · {YEAR}</span>
         <Link href="/profile" className="wrapped-exit">Close</Link>
