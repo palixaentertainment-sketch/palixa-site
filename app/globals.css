@@ -2916,3 +2916,15 @@ html.palixia-standalone .get-app-trigger, html.palixia-standalone .get-app-mobil
 @media print {
   .wrapped-share-card { width:100%; max-width:6.5in; margin:0 auto; box-shadow:none; print-color-adjust:exact; -webkit-print-color-adjust:exact; }
 }
+
+/* Wrapped: featured read and most-read authors */
+.wrapped-featured-book { display:flex; align-items:center; gap:.9rem; margin:1rem 0 .2rem; padding:.7rem; border:1px solid #e6d9f7; border-radius:13px; background:linear-gradient(110deg,rgba(239,229,252,.9),rgba(255,255,255,.78)); }
+.wrapped-featured-cover { flex:0 0 3.6rem; width:3.6rem; aspect-ratio:3/4; overflow:hidden; display:grid; place-items:center; border-radius:5px; background:linear-gradient(145deg,#d8c4f1,#f7f1ff); color:#7c3aed; box-shadow:0 5px 12px rgba(45,20,70,.15); }
+.wrapped-featured-cover img { width:100%; height:100%; object-fit:cover; }
+.wrapped-featured-copy { display:grid; gap:.3rem; min-width:0; }
+.wrapped-featured-copy small,.wrapped-authors-line span { color:#8056a8; font:.58rem var(--mono); letter-spacing:.09em; }
+.wrapped-featured-copy strong { color:#45245f; font-family:var(--read); font-size:1rem; line-height:1.25; }
+.wrapped-authors-line { margin:.75rem 0 0; color:#5c486e; font-size:.73rem; line-height:1.55; }
+.wrapped-authors-line span { display:block; margin-bottom:.2rem; }
+:root[data-theme="dark"] .wrapped-featured-book { background:linear-gradient(110deg,#302044,#241733); border-color:#49365e; }
+:root[data-theme="dark"] .wrapped-featured-copy strong,:root[data-theme="dark"] .wrapped-authors-line { color:#e8dafa; }
