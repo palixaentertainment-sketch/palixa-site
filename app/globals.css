@@ -2958,3 +2958,7 @@ html.palixia-standalone .get-app-trigger, html.palixia-standalone .get-app-mobil
 .wrapped-most-read-caption > span { color:#b99bda; font:.62rem var(--mono); letter-spacing:.13em; }
 .wrapped-most-read-caption h3 { margin:.5rem 0; color:var(--text); font-family:var(--read); font-size:clamp(1.35rem,5vw,2rem); line-height:1.15; }
 .wrapped-most-read-caption p { max-width:27rem; margin:.35rem auto 0; color:var(--muted); font-size:.8rem; line-height:1.6; }
+
+/* Official Palixia logo on Wrapped share card */
+.wrapped-share-brand { display:flex; align-items:center; justify-content:flex-start; min-height:2.7rem; }
+.wrapped-share-brand img { display:block; width:clamp(6.5rem,35%,9rem); max-height:3.2rem; object-fit:contain; object-position:left center; }
