@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
 import { supabase } from '@/lib/supabase';
 import { useAuth } from '@/lib/auth';
@@ -43,6 +43,8 @@ function WrappedExperience() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [slide, setSlide] = useState(0);
+  const [saving, setSaving] = useState(false);
+  const touchStartX = useRef(null);
   const [reader, setReader] = useState({
     books: [], chapters: 0, activeDays: 0, totalEntries: 0,
     monthly: Array(12).fill(0), busiestMonth: null, busiestDay: null,
@@ -133,6 +135,103 @@ function WrappedExperience() {
   function next() { setSlide((current) => Math.min(slides.length - 1, current + 1)); }
   function previous() { setSlide((current) => Math.max(0, current - 1)); }
 
+  useEffect(() => {
+    function onKeyDown(event) {
+      if (event.key === 'ArrowRight') next();
+      if (event.key === 'ArrowLeft') previous();
+    }
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, []);
+
+  function handleTouchStart(event) {
+    touchStartX.current = event.changedTouches?.[0]?.clientX ?? null;
+  }
+
+  function handleTouchEnd(event) {
+    if (touchStartX.current === null) return;
+    const delta = (event.changedTouches?.[0]?.clientX ?? touchStartX.current) - touchStartX.current;
+    touchStartX.current = null;
+    if (Math.abs(delta) > 55) (delta < 0 ? next : previous)();
+  }
+
+  async function saveWrappedCard() {
+    if (saving) return;
+    setSaving(true);
+    try {
+      const canvas = document.createElement('canvas');
+      canvas.width = 1080;
+      canvas.height = 1350;
+      const ctx = canvas.getContext('2d');
+      const gradient = ctx.createLinearGradient(0, 0, 1080, 1350);
+      gradient.addColorStop(0, '#241044');
+      gradient.addColorStop(0.55, '#6034a0');
+      gradient.addColorStop(1, '#b89be9');
+      ctx.fillStyle = gradient;
+      ctx.fillRect(0, 0, 1080, 1350);
+      ctx.fillStyle = 'rgba(255,255,255,.08)';
+      ctx.beginPath(); ctx.arc(920, 170, 270, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.arc(80, 1190, 330, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#eadfff';
+      ctx.font = '600 34px Arial';
+      ctx.fillText('✦  PALIXIA', 90, 112);
+      ctx.font = '500 25px Arial';
+      ctx.fillText('YOUR YEAR IN STORIES · 2026', 90, 190);
+      ctx.fillStyle = '#ffffff';
+      ctx.font = '700 78px Georgia';
+      ctx.fillText(firstName + "'s reading year", 90, 340);
+      ctx.font = 'italic 58px Georgia';
+      ctx.fillStyle = '#eadfff';
+      ctx.fillText('in stories.', 90, 420);
+      const stats = [
+        [number(reader.books.length), 'BOOKS'],
+        [number(reader.chapters), 'CHAPTERS'],
+        [number(reader.activeDays), 'ACTIVE DAYS']
+      ];
+      stats.forEach(([value, label], index) => {
+        const y = 590 + index * 170;
+        ctx.fillStyle = 'rgba(255,255,255,.13)';
+        ctx.fillRect(90, y - 72, 900, 125);
+        ctx.fillStyle = '#ffffff';
+        ctx.font = '700 54px Arial';
+        ctx.fillText(value, 125, y);
+        ctx.fillStyle = '#eadfff';
+        ctx.font = '600 22px Arial';
+        ctx.fillText(label, 430, y - 5);
+      });
+      ctx.fillStyle = '#ffffff';
+      ctx.font = 'italic 42px Georgia';
+      ctx.fillText(personality.name, 90, 1190);
+      ctx.fillStyle = '#eadfff';
+      ctx.font = '500 22px Arial';
+      ctx.fillText('READ  ·  PUBLISH  ·  CONNECT', 90, 1280);
+      const blob = await new Promise((resolve) => canvas.toBlob(resolve, 'image/png'));
+      if (!blob) throw new Error('Could not create the image.');
+      const imageFile = new File([blob], 'palixia-wrapped-2026.png', { type: 'image/png' });
+      if (navigator.canShare?.({ files: [imageFile] }) && navigator.share) {
+        try {
+          await navigator.share({ title: 'My Palixia Wrapped 2026', files: [imageFile] });
+          return;
+        } catch (shareError) {
+          if (shareError?.name === 'AbortError') return;
+        }
+      }
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = 'palixia-wrapped-2026.png';
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      URL.revokeObjectURL(url);
+    } catch (saveError) {
+      console.error('[Palixia Wrapped] Could not save share card:', saveError);
+      window.alert('We could not create your share image. Please try again.');
+    } finally {
+      setSaving(false);
+    }
+  }
+
   if (loading) {
     return <main className="wrapped-shell"><div className="wrapped-loading"><span className="wrapped-mark">✦</span><p>Gathering your year in stories…</p></div></main>;
   }
@@ -151,7 +250,7 @@ function WrappedExperience() {
         <Link href="/profile" className="wrapped-exit">Close</Link>
       </header>
 
-      <section className="wrapped-stage" aria-label="Your Palixia Wrapped">
+      <section className="wrapped-stage" aria-label="Your Palixia Wrapped" onTouchStart={handleTouchStart} onTouchEnd={handleTouchEnd}>
         <div className="wrapped-progress" aria-label={'Slide ' + (slide + 1) + ' of ' + slides.length}>
           {slides.map((item, index) => <span key={item.key} className={index <= slide ? 'active' : ''} />)}
         </div>
@@ -276,7 +375,7 @@ function WrappedExperience() {
               <div className="wrapped-share-personality">{personality.symbol} {personality.name}</div>
               <small>READ · PUBLISH · CONNECT</small>
             </div>
-            <button className="wrapped-primary" onClick={() => window.print()}>Save my Wrapped <span>↓</span></button>
+            <button className="wrapped-primary" onClick={saveWrappedCard} disabled={saving}>{saving ? "Preparing your card…" : "Save my Wrapped"} <span>↓</span></button>
             <p className="wrapped-footnote">THANK YOU FOR BEING PART OF PALIXIA 💜</p>
           </article>
         )}
