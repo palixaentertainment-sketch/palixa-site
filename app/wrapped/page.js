@@ -232,7 +232,7 @@ function WrappedExperience() {
       ctx.font = '600 23px Arial';
       ctx.fillText('YOUR YEAR IN STORIES  ·  ' + YEAR, 78, 178);
 
-      const canvasHeading = displayName.trim().toLowerCase() === 'palixia' ? 'Your' : firstName + "'s";
+      const canvasHeading = ['palixia', 'reader'].includes(displayName.trim().toLowerCase()) ? 'My' : firstName + "'s";
       ctx.fillStyle = '#ffffff';
       ctx.font = '700 76px Georgia';
       ctx.fillText(canvasHeading, 78, 270);
@@ -312,7 +312,7 @@ function WrappedExperience() {
       const url = URL.createObjectURL(blob);
       const link = document.createElement('a');
       link.href = url;
-      link.download = 'palixia-wrapped-2026.png';
+      link.download = 'palixia-wrapped-' + YEAR + '.png';
       document.body.appendChild(link);
       link.click();
       link.remove();
@@ -336,7 +336,7 @@ function WrappedExperience() {
   const current = slides[slide].key;
   const displayName = profile?.name || profile?.username || 'Reader';
   const firstName = displayName.split(' ')[0];
-  const shareName = displayName.trim().toLowerCase() === 'palixia' ? 'Your Reading Year' : firstName + "'s Reading Year";
+  const shareName = ['palixia', 'reader'].includes(displayName.trim().toLowerCase()) ? 'My Reading Year' : firstName + "'s Reading Year";
   const maxMonth = Math.max(1, ...reader.monthly);
   const hasActivity = reader.books.length > 0 || reader.chapters > 0;
 
@@ -519,7 +519,6 @@ function WrappedExperience() {
         {current === 'share' && (
           <article className="wrapped-panel wrapped-finish">
             <span className="wrapped-kicker">YOUR PALIXIA WRAPPED · {YEAR}</span>
-            <div className="wrapped-finish-logo"><img src="/brand/palixia-logo-clean.svg" alt="Palixia" /></div>
             <p className="wrapped-overline">THIS WAS YOUR YEAR IN STORIES</p>
             <h2>{hasActivity ? 'A reader with' : 'Every reader starts'}<br /><em>{hasActivity ? 'a story to tell.' : 'somewhere.'}</em></h2>
             <div className="wrapped-share-card">
