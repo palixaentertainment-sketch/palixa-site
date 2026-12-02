@@ -71,8 +71,27 @@ function WrappedExperience() {
           .order('activity_date', { ascending: true });
 
         if (activityResult.error) throw activityResult.error;
-        const activity = activityResult.data || [];
-        const bookIds = [...new Set(activity.map((row) => row.book_id).filter(Boolean))];
+        const recordedActivity = activityResult.data || [];
+        const bookIds = [...new Set(recordedActivity.map((row) => row.book_id).filter(Boolean))];
+
+        // Wrapped is a reader recap, not an author dashboard. Exclude activity
+        // for books owned by the signed-in user before calculating any totals.
+        let books = [];
+        if (bookIds.length) {
+          const booksResult = await supabase
+            .from('books')
+            .select('id,title,cover_url,author_id,status')
+            .in('id', bookIds)
+            .eq('status', 'published');
+          if (booksResult.error) throw booksResult.error;
+          const bookById = new Map((booksResult.data || [])
+            .filter((book) => book.author_id && book.author_id !== user.id)
+            .map((book) => [book.id, book]));
+          books = bookIds.map((id) => bookById.get(id)).filter(Boolean);
+        }
+
+        const eligibleBookIds = new Set(books.map((book) => book.id));
+        const activity = recordedActivity.filter((row) => eligibleBookIds.has(row.book_id));
         const chapters = new Set(activity.map((row) => row.chapter_id).filter(Boolean));
         const days = new Set();
         const monthly = Array(12).fill(0);
@@ -86,20 +105,6 @@ function WrappedExperience() {
           if (month >= 0 && month < 12) monthly[month] += 1;
           dayCounts.set(date, (dayCounts.get(date) || 0) + 1);
         });
-
-        let books = [];
-        if (bookIds.length) {
-          const booksResult = await supabase
-            .from('books')
-            .select('id,title,cover_url,author_id,status')
-            .in('id', bookIds)
-            .eq('status', 'published');
-          if (booksResult.error) throw booksResult.error;
-          const bookById = new Map((booksResult.data || [])
-            .filter((book) => book.author_id !== user.id)
-            .map((book) => [book.id, book]));
-          books = bookIds.map((id) => bookById.get(id)).filter(Boolean);
-        }
 
         const readCountsByBook = new Map();
         activity.forEach((row) => {
