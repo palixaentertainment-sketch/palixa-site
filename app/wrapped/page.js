@@ -232,9 +232,10 @@ function WrappedExperience() {
       ctx.font = '600 23px Arial';
       ctx.fillText('YOUR YEAR IN STORIES  ·  ' + YEAR, 78, 178);
 
+      const canvasHeading = displayName.trim().toLowerCase() === 'palixia' ? 'Your' : firstName + "'s";
       ctx.fillStyle = '#ffffff';
       ctx.font = '700 76px Georgia';
-      ctx.fillText(shareName, 78, 270);
+      ctx.fillText(canvasHeading, 78, 270);
       ctx.font = 'italic 70px Georgia';
       ctx.fillStyle = '#eadfff';
       ctx.fillText('reading year.', 78, 350);
