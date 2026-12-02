@@ -395,20 +395,23 @@ function WrappedExperience() {
             <p className="wrapped-overline">THE WORLDS YOU STEPPED INTO</p>
             <h2>Look where<br /><em>stories took you.</em></h2>
             {reader.featuredBook && (
-              <div className="wrapped-featured-book">
-                <div className="wrapped-featured-cover">
+              <div className="wrapped-featured-book" style={{display:'flex',alignItems:'center',gap:'12px',width:'100%',maxWidth:'100%',boxSizing:'border-box',margin:'14px 0 8px',padding:'10px',borderRadius:'12px',overflow:'hidden'}}>
+                <div className="wrapped-featured-cover" style={{flex:'0 0 64px',width:'64px',height:'88px',minWidth:'64px',maxWidth:'64px',overflow:'hidden',borderRadius:'5px'}}>
                   {reader.featuredBook.cover_url
-                    ? <img src={reader.featuredBook.cover_url} alt={reader.featuredBook.title + ' cover'} />
+                    ? <img src={reader.featuredBook.cover_url} alt={reader.featuredBook.title + ' cover'} style={{display:'block',width:'64px',height:'88px',maxWidth:'64px',objectFit:'cover'}} />
                     : <span>✦</span>}
                 </div>
-                <div className="wrapped-featured-copy">
+                <div className="wrapped-featured-copy" style={{display:'grid',gap:'5px',minWidth:0,flex:'1 1 auto'}}>
                   <small>ONE BOOK FROM YOUR READING YEAR</small>
                   <strong>{reader.featuredBook.title}</strong>
                 </div>
               </div>
             )}
             {reader.mostReadAuthors.length > 0 && (
-              <p className="wrapped-authors-line"><span>AUTHORS YOU READ MOST</span> {reader.mostReadAuthors.map((author) => author.name).join(' · ')}</p>
+              <div className="wrapped-authors-line" style={{display:'block',margin:'10px 0 4px',fontSize:'.78rem',lineHeight:1.6,overflowWrap:'anywhere'}}>
+                <span style={{display:'block',marginBottom:'3px'}}>AUTHORS YOU READ MOST</span>
+                {reader.mostReadAuthors.map((author) => author.name).join(' · ')}
+              </div>
             )}
             {reader.books.length ? (
               <div className="wrapped-discovery-grid">
