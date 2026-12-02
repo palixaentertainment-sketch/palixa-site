@@ -230,11 +230,11 @@ function WrappedExperience() {
       ctx.drawImage(palixiaLogo, 78, 38, 230, 116);
       ctx.fillStyle = '#eadfff';
       ctx.font = '600 23px Arial';
-      ctx.fillText('YOUR YEAR IN STORIES  ·  2026', 78, 178);
+      ctx.fillText('YOUR YEAR IN STORIES  ·  ' + YEAR, 78, 178);
 
       ctx.fillStyle = '#ffffff';
       ctx.font = '700 76px Georgia';
-      ctx.fillText(firstName + "'s", 78, 270);
+      ctx.fillText(shareName, 78, 270);
       ctx.font = 'italic 70px Georgia';
       ctx.fillStyle = '#eadfff';
       ctx.fillText('reading year.', 78, 350);
@@ -299,10 +299,10 @@ function WrappedExperience() {
 
       const blob = await new Promise((resolve) => canvas.toBlob(resolve, 'image/png'));
       if (!blob) throw new Error('Could not create the image.');
-      const imageFile = new File([blob], 'palixia-wrapped-2026.png', { type: 'image/png' });
+      const imageFile = new File([blob], 'palixia-wrapped-' + YEAR + '.png', { type: 'image/png' });
       if (navigator.canShare?.({ files: [imageFile] }) && navigator.share) {
         try {
-          await navigator.share({ title: 'My Palixia Wrapped 2026', files: [imageFile] });
+          await navigator.share({ title: 'My Palixia Wrapped ' + YEAR, files: [imageFile] });
           return;
         } catch (shareError) {
           if (shareError?.name === 'AbortError') return;
@@ -325,7 +325,7 @@ function WrappedExperience() {
   }
 
   if (profile?.role !== 'admin' || (typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('preview') !== '1')) {
-    return <main className="wrapped-shell"><div className="wrapped-loading"><span className="wrapped-mark">✦</span><h1>Palixia Wrapped is being prepared.</h1><p>This private preview is currently available to the Palixia team only.</p><Link href="/" className="wrapped-text-link">Return to Palixia</Link></div></main>;
+    return <main className="wrapped-shell"><div className="wrapped-loading"><img className="wrapped-mark" src="/brand/palixia-logo-clean.svg" alt="Palixia" /><h1>Palixia Wrapped is being prepared.</h1><p>This private preview is currently available to the Palixia team only.</p><Link href="/" className="wrapped-text-link">Return to Palixia</Link></div></main>;
   }
 
   if (loading) {
@@ -335,6 +335,7 @@ function WrappedExperience() {
   const current = slides[slide].key;
   const displayName = profile?.name || profile?.username || 'Reader';
   const firstName = displayName.split(' ')[0];
+  const shareName = displayName.trim().toLowerCase() === 'palixia' ? 'Your Reading Year' : firstName + "'s Reading Year";
   const maxMonth = Math.max(1, ...reader.monthly);
   const hasActivity = reader.books.length > 0 || reader.chapters > 0;
 
@@ -342,7 +343,7 @@ function WrappedExperience() {
     <main className="wrapped-shell">
       <header className="wrapped-topbar">
         <span className="wrapped-year">ADMIN TEST PREVIEW · SAMPLE STATS</span>
-        <Link href="/" className="wrapped-brand"><span>✦</span> PALIXIA</Link>
+        <Link href="/" className="wrapped-brand"><img src="/brand/palixia-logo-clean.svg" alt="Palixia" /></Link>
         <span className="wrapped-year">YOUR YEAR IN STORIES · {YEAR}</span>
         <Link href="/profile" className="wrapped-exit">Close</Link>
       </header>
@@ -356,7 +357,7 @@ function WrappedExperience() {
         {current === 'intro' && (
           <article className="wrapped-panel wrapped-intro">
             <span className="wrapped-kicker">PALIXIA PRESENTS · {YEAR}</span>
-            <div className="wrapped-open-book" aria-hidden="true"><span>✧</span><span>✧</span><b>✦</b></div>
+            <div className="wrapped-intro-logo"><img src="/brand/palixia-logo-clean.svg" alt="Palixia" /></div>
             <p className="wrapped-overline">A LITTLE LOOK BACK, {firstName.toUpperCase()}</p>
             <h1>Your year<br /><em>in stories.</em></h1>
             <p className="wrapped-lead">The books you discovered, the chapters you opened and the moments you made for reading. This is your Palixia story so far.</p>
@@ -459,10 +460,10 @@ function WrappedExperience() {
           <article className="wrapped-panel wrapped-most-read-slide">
             <span className="wrapped-kicker">07 / YOUR MOST-READ BOOK</span>
             <p className="wrapped-overline">THE STORY THAT STAYED WITH YOU</p>
-            <h2>Your reading year<br /><em>had a favourite.</em></h2>
+            <h2 className="wrapped-most-read-heading">Your reading year<br /><em>had a favourite.</em></h2>
             {reader.featuredBook ? (
               <div className="wrapped-most-read-card">
-                <div className="wrapped-most-read-halo" aria-hidden="true">✦</div>
+                <div className="wrapped-most-read-halo" aria-hidden="true"></div>
                 <div className="wrapped-most-read-cover">
                   {reader.featuredBook.cover_url
                     ? <img src={reader.featuredBook.cover_url} alt={reader.featuredBook.title + ' cover'} />
@@ -517,12 +518,12 @@ function WrappedExperience() {
         {current === 'share' && (
           <article className="wrapped-panel wrapped-finish">
             <span className="wrapped-kicker">YOUR PALIXIA WRAPPED · {YEAR}</span>
-            <div className="wrapped-finish-star">✦</div>
+            <div className="wrapped-finish-logo"><img src="/brand/palixia-logo-clean.svg" alt="Palixia" /></div>
             <p className="wrapped-overline">THIS WAS YOUR YEAR IN STORIES</p>
             <h2>{hasActivity ? 'A reader with' : 'Every reader starts'}<br /><em>{hasActivity ? 'a story to tell.' : 'somewhere.'}</em></h2>
             <div className="wrapped-share-card">
               <div className="wrapped-share-brand"><img src="/brand/palixia-logo-clean.svg" alt="Palixia" /></div>
-              <div className="wrapped-share-name">{firstName}'s {YEAR}</div>
+              <div className="wrapped-share-name">{shareName} · {YEAR}</div>
               <div className="wrapped-share-stats">
                 <span><b>{number(reader.books.length)}</b> books</span>
                 <span><b>{number(reader.chapters)}</b> chapters</span>
