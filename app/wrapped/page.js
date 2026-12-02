@@ -50,6 +50,10 @@ function WrappedExperience() {
     monthly: Array(12).fill(0), busiestMonth: null, busiestDay: null,
   });
 
+  const isAdminPreview = typeof window !== 'undefined'
+    && new URLSearchParams(window.location.search).get('preview') === '1'
+    && profile?.role === 'admin';
+
   useEffect(() => {
     if (!user?.id) return;
     let cancelled = false;
@@ -58,6 +62,28 @@ function WrappedExperience() {
       setLoading(true);
       setError('');
       try {
+        if (isAdminPreview) {
+          const booksResult = await supabase
+            .from('books')
+            .select('id,title,cover_url,author_id,status')
+            .eq('status', 'published')
+            .limit(6);
+          if (booksResult.error) throw booksResult.error;
+          const sampleBooks = (booksResult.data || []).map((book) => ({ ...book }));
+          if (!cancelled) {
+            setReader({
+              books: sampleBooks,
+              chapters: 47,
+              activeDays: 18,
+              totalEntries: 63,
+              monthly: [3, 5, 0, 7, 4, 9, 2, 8, 6, 5, 10, 4],
+              busiestMonth: { name: 'Nov', entries: 10 },
+              busiestDay: '2026-11-14',
+            });
+          }
+          return;
+        }
+
         const activityResult = await supabase
           .from('reading_activity')
           .select('book_id,chapter_id,activity_date')
@@ -118,7 +144,7 @@ function WrappedExperience() {
 
     loadWrapped();
     return () => { cancelled = true; };
-  }, [user?.id]);
+  }, [user?.id, isAdminPreview]);
 
   const personality = useMemo(() => getPersonality(reader), [reader]);
   const slides = [
@@ -232,6 +258,10 @@ function WrappedExperience() {
     }
   }
 
+  if (profile?.role !== 'admin' || (typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('preview') !== '1')) {
+    return <main className="wrapped-shell"><div className="wrapped-loading"><span className="wrapped-mark">✦</span><h1>Palixia Wrapped is being prepared.</h1><p>This private preview is currently available to the Palixia team only.</p><Link href="/" className="wrapped-text-link">Return to Palixia</Link></div></main>;
+  }
+
   if (loading) {
     return <main className="wrapped-shell"><div className="wrapped-loading"><span className="wrapped-mark">✦</span><p>Gathering your year in stories…</p></div></main>;
   }
@@ -245,6 +275,7 @@ function WrappedExperience() {
   return (
     <main className="wrapped-shell">
       <header className="wrapped-topbar">
+        <span className="wrapped-year">ADMIN TEST PREVIEW · SAMPLE STATS</span>
         <Link href="/" className="wrapped-brand"><span>✦</span> PALIXIA</Link>
         <span className="wrapped-year">YOUR YEAR IN STORIES · {YEAR}</span>
         <Link href="/profile" className="wrapped-exit">Close</Link>
