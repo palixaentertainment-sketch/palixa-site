@@ -13,6 +13,7 @@ export default function SparksMissingPaymentsPanel() {
   const [busy, setBusy] = useState(false);
   const [recovering, setRecovering] = useState('');
   const [error, setError] = useState('');
+  const [diagnostic, setDiagnostic] = useState(null);
   const [notice, setNotice] = useState('');
 
   async function sessionToken() {
@@ -25,6 +26,7 @@ export default function SparksMissingPaymentsPanel() {
   async function run() {
     setBusy(true);
     setError('');
+    setDiagnostic(null);
     setNotice('');
     setReport(null);
     try {
@@ -44,6 +46,7 @@ export default function SparksMissingPaymentsPanel() {
     if (!window.confirm('Recover this purchase? Paystack will be re-verified and the buyer’s Sparks will be credited once.')) return;
     setRecovering(reference);
     setError('');
+    setDiagnostic(null);
     setNotice('');
     try {
       const token = await sessionToken();
@@ -53,7 +56,10 @@ export default function SparksMissingPaymentsPanel() {
         body: JSON.stringify({ reference }),
       });
       const payload = await response.json().catch(() => null);
-      if (!response.ok || !payload?.success) throw new Error(payload?.error || 'Recovery failed.');
+      if (!response.ok || !payload?.success) {
+        setDiagnostic(payload?.diagnostic || null);
+        throw new Error(payload?.error || 'Recovery failed.');
+      }
       setNotice('Recovered ' + Number(payload.sparks_amount).toLocaleString('en-NG') + ' Sparks for ' + reference + '.');
       await run();
     } catch (e) {
@@ -73,6 +79,13 @@ export default function SparksMissingPaymentsPanel() {
         <button className="btn small" type="button" onClick={run} disabled={busy || Boolean(recovering)}>{busy ? 'Scanning Paystack…' : 'Scan for missing payments'}</button>
       </div>
       {error && <p className="msg-err" role="alert">{error}</p>}
+      {diagnostic && <div className="stat" role="alert" style={{ overflowWrap: 'anywhere' }}>
+        <b>Recovery diagnostic</b>
+        <span className="fine">Code: <code>{diagnostic.code || 'Not provided'}</code></span>
+        <span className="fine">Message: {diagnostic.message || 'Not provided'}</span>
+        {diagnostic.details && <span className="fine">Details: {diagnostic.details}</span>}
+        {diagnostic.hint && <span className="fine">Hint: {diagnostic.hint}</span>}
+      </div>}
       {notice && <p className="fine" role="status">{notice}</p>}
       {report && <>
         <div className="stats">
