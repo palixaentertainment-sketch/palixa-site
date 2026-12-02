@@ -513,32 +513,51 @@ td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
 
 /* Palixia Wrapped homepage feature */
 .wrapped-home-banner {
-  position:relative;
-  display:flex;
-  align-items:center;
-  justify-content:space-between;
-  gap:1.5rem;
-  overflow:hidden;
-  margin:1.35rem 0 1.6rem;
-  padding:clamp(1.25rem,3.5vw,2.1rem);
-  border:1px solid rgba(222,204,250,.3);
-  border-radius:16px;
-  color:#fff;
-  background:radial-gradient(circle at 82% 15%,rgba(190,155,255,.3),transparent 34%),linear-gradient(115deg,#211039 0%,#432266 58%,#69429a 100%);
-  box-shadow:0 14px 35px rgba(46,16,101,.12);
+  position:relative !important;
+  display:flex !important;
+  align-items:center !important;
+  justify-content:space-between !important;
+  gap:1.5rem !important;
+  overflow:hidden !important;
+  margin:1.35rem 0 1.6rem !important;
+  padding:clamp(1.25rem,3.5vw,2.1rem) !important;
+  border:1px solid rgba(222,204,250,.38) !important;
+  border-radius:16px !important;
+  color:#fff !important;
+  background-color:#432266 !important;
+  background-image:radial-gradient(circle at 82% 15%,rgba(190,155,255,.3),transparent 34%),linear-gradient(115deg,#211039 0%,#432266 58%,#69429a 100%) !important;
+  box-shadow:0 14px 35px rgba(46,16,101,.22) !important;
+}
+.wrapped-home-banner * { box-sizing:border-box; }
+.wrapped-home-banner .wrapped-home-copy h2 { color:#fff !important; }
+.wrapped-home-banner .wrapped-home-copy p { color:rgba(255,255,255,.84) !important; }
+.wrapped-home-banner .wrapped-home-eyebrow { color:#e1ceff !important; }
+.wrapped-home-banner .wrapped-home-button {
+  display:inline-flex !important;
+  align-items:center !important;
+  justify-content:center !important;
+  min-height:2.9rem !important;
+  padding:.75rem 1.1rem !important;
+  border:1px solid #fff !important;
+  border-radius:9px !important;
+  color:#32174f !important;
+  background:#fff !important;
+  font-weight:800 !important;
+  text-decoration:none !important;
+  white-space:nowrap !important;
 }
 .wrapped-home-copy { position:relative; z-index:1; max-width:43rem; }
 .wrapped-home-eyebrow { display:block; margin-bottom:.55rem; color:#d8c2fa; font:600 .68rem/1.4 var(--mono); letter-spacing:.12em; }
 .wrapped-home-copy h2 { margin:0 0 .55rem; color:#fff; font:800 clamp(1.55rem,3.5vw,2.35rem)/1.08 var(--display); letter-spacing:-.035em; }
 .wrapped-home-copy p { max-width:39rem; margin:0; color:rgba(255,255,255,.78); font-size:.94rem; line-height:1.65; }
 .wrapped-home-button { position:relative; z-index:1; flex:0 0 auto; display:inline-flex; align-items:center; justify-content:center; gap:.8rem; min-height:2.9rem; padding:.75rem 1.1rem; border:1px solid rgba(255,255,255,.35); border-radius:9px; color:#32174f; background:#fff; font-weight:750; text-decoration:none; transition:transform .18s ease,background .18s ease; }
-.wrapped-home-button:hover { transform:translateY(-2px); background:#f2eaff; }
+ .wrapped-home-banner .wrapped-home-button:hover { transform:translateY(-2px); background:#f2eaff !important; }
 .wrapped-home-button span { font-size:1.2rem; }
 .wrapped-home-orbit { position:absolute; right:23%; top:-4.2rem; width:12rem; height:12rem; display:grid; place-items:center; border:1px solid rgba(239,222,255,.18); border-radius:50%; color:rgba(239,222,255,.65); font-size:2rem; box-shadow:0 0 0 2.2rem rgba(239,222,255,.035),0 0 0 4.4rem rgba(239,222,255,.025); pointer-events:none; }
 @media(max-width:600px) {
-  .wrapped-home-banner { align-items:flex-start; flex-direction:column; gap:1rem; margin:1rem 0 1.25rem; padding:1.25rem; }
+  .wrapped-home-banner { align-items:flex-start !important; flex-direction:column !important; gap:1rem !important; margin:1rem 0 1.25rem !important; padding:1.25rem !important; }
   .wrapped-home-copy p { font-size:.88rem; }
-  .wrapped-home-button { width:100%; }
+  .wrapped-home-banner .wrapped-home-button { width:100% !important; }
   .wrapped-home-orbit { right:-3rem; top:-3.5rem; }
 }
 :root[data-theme="dark"] .wrapped-home-banner { border-color:#594274; }
