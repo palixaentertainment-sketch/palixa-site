@@ -46,7 +46,7 @@ function WrappedExperience() {
   const [saving, setSaving] = useState(false);
   const touchStartX = useRef(null);
   const [reader, setReader] = useState({
-    books: [], chapters: 0, activeDays: 0, totalEntries: 0,
+    books: [], featuredBook: null, mostReadAuthors: [], chapters: 0, activeDays: 0, totalEntries: 0,
     monthly: Array(12).fill(0), busiestMonth: null, busiestDay: null,
   });
 
@@ -101,11 +101,38 @@ function WrappedExperience() {
           books = bookIds.map((id) => bookById.get(id)).filter(Boolean);
         }
 
+        const readCountsByBook = new Map();
+        activity.forEach((row) => {
+          if (row.book_id) readCountsByBook.set(row.book_id, (readCountsByBook.get(row.book_id) || 0) + 1);
+        });
+        const featuredBook = [...books]
+          .sort((a, b) => (readCountsByBook.get(b.id) || 0) - (readCountsByBook.get(a.id) || 0))[0] || null;
+
+        const authorReadCounts = new Map();
+        books.forEach((book) => {
+          if (!book.author_id) return;
+          authorReadCounts.set(book.author_id, (authorReadCounts.get(book.author_id) || 0) + (readCountsByBook.get(book.id) || 0));
+        });
+        let mostReadAuthors = [];
+        const authorIds = [...authorReadCounts.keys()].sort((a, b) => authorReadCounts.get(b) - authorReadCounts.get(a)).slice(0, 3);
+        if (authorIds.length) {
+          const authorsResult = await supabase
+            .from('profiles')
+            .select('id,name,username')
+            .in('id', authorIds);
+          if (authorsResult.error) throw authorsResult.error;
+          const authorById = new Map((authorsResult.data || []).map((author) => [author.id, author]));
+          mostReadAuthors = authorIds.map((id) => ({
+            name: authorById.get(id)?.name || authorById.get(id)?.username || 'Palixia author',
+            count: authorReadCounts.get(id) || 0,
+          }));
+        }
+
         if (isAdminPreview) {
           // Keep the covers tied to books this admin actually read; only the other recap figures are illustrative.
           if (!cancelled) {
             setReader({
-              books,
+              books, featuredBook, mostReadAuthors,
               chapters: 47,
               activeDays: 18,
               totalEntries: 63,
@@ -126,7 +153,7 @@ function WrappedExperience() {
 
         if (!cancelled) {
           setReader({
-            books, chapters: chapters.size, activeDays: days.size,
+            books, featuredBook, mostReadAuthors, chapters: chapters.size, activeDays: days.size,
             totalEntries: activity.length, monthly, busiestMonth, busiestDay,
           });
         }
@@ -367,6 +394,22 @@ function WrappedExperience() {
             <span className="wrapped-kicker">06 / STORIES YOU DISCOVERED</span>
             <p className="wrapped-overline">THE WORLDS YOU STEPPED INTO</p>
             <h2>Look where<br /><em>stories took you.</em></h2>
+            {reader.featuredBook && (
+              <div className="wrapped-featured-book">
+                <div className="wrapped-featured-cover">
+                  {reader.featuredBook.cover_url
+                    ? <img src={reader.featuredBook.cover_url} alt={reader.featuredBook.title + ' cover'} />
+                    : <span>✦</span>}
+                </div>
+                <div className="wrapped-featured-copy">
+                  <small>ONE BOOK FROM YOUR READING YEAR</small>
+                  <strong>{reader.featuredBook.title}</strong>
+                </div>
+              </div>
+            )}
+            {reader.mostReadAuthors.length > 0 && (
+              <p className="wrapped-authors-line"><span>AUTHORS YOU READ MOST</span> {reader.mostReadAuthors.map((author) => author.name).join(' · ')}</p>
+            )}
             {reader.books.length ? (
               <div className="wrapped-discovery-grid">
                 {reader.books.slice(0, 6).map((book) => (
