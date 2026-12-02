@@ -219,89 +219,157 @@ function WrappedExperience() {
       canvas.width = 1080;
       canvas.height = 1350;
       const ctx = canvas.getContext('2d');
-      const gradient = ctx.createLinearGradient(0, 0, 1080, 1350);
-      gradient.addColorStop(0, '#211039');
-      gradient.addColorStop(0.58, '#57318a');
-      gradient.addColorStop(1, '#a98ad6');
-      ctx.fillStyle = gradient;
-      ctx.fillRect(0, 0, 1080, 1350);
-      ctx.fillStyle = 'rgba(255,255,255,.07)';
-      ctx.beginPath(); ctx.arc(950, 130, 280, 0, Math.PI * 2); ctx.fill();
-      ctx.beginPath(); ctx.arc(60, 1240, 300, 0, Math.PI * 2); ctx.fill();
+      if (!ctx) throw new Error('Canvas is not available.');
 
-      const palixiaLogo = new Image();
-      palixiaLogo.src = '/brand/palixia-logo-clean.svg';
-      await palixiaLogo.decode();
-      ctx.drawImage(palixiaLogo, 78, 38, 230, 116);
-      ctx.fillStyle = '#eadfff';
-      ctx.font = '600 23px Arial';
-      ctx.fillText('YOUR YEAR IN STORIES  ·  ' + YEAR, 78, 178);
+      const roundedRect = (x, y, width, height, radius, fill, stroke) => {
+        ctx.beginPath();
+        ctx.roundRect(x, y, width, height, radius);
+        if (fill) { ctx.fillStyle = fill; ctx.fill(); }
+        if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = 2; ctx.stroke(); }
+      };
+      const fitText = (value, maxWidth, font, maxSize, minSize = 24) => {
+        let size = maxSize;
+        ctx.font = font.replace('{size}', size);
+        while (ctx.measureText(value).width > maxWidth && size > minSize) {
+          size -= 2;
+          ctx.font = font.replace('{size}', size);
+        }
+        return size;
+      };
+      const drawWrapped = (value, x, y, maxWidth, lineHeight, maxLines, font, color) => {
+        ctx.font = font;
+        ctx.fillStyle = color;
+        const words = String(value || '').split(/\s+/);
+        const lines = [];
+        let line = '';
+        words.forEach((word) => {
+          const nextLine = line ? line + ' ' + word : word;
+          if (ctx.measureText(nextLine).width > maxWidth && line) {
+            lines.push(line);
+            line = word;
+          } else line = nextLine;
+        });
+        if (line) lines.push(line);
+        lines.slice(0, maxLines).forEach((item, index) => ctx.fillText(item, x, y + index * lineHeight));
+      };
+
+      const bg = ctx.createLinearGradient(0, 0, 1080, 1350);
+      bg.addColorStop(0, '#170d27');
+      bg.addColorStop(.52, '#382052');
+      bg.addColorStop(1, '#754aa0');
+      ctx.fillStyle = bg;
+      ctx.fillRect(0, 0, 1080, 1350);
+
+      // Soft editorial light and decorative orbit details.
+      const glow = ctx.createRadialGradient(850, 250, 30, 850, 250, 620);
+      glow.addColorStop(0, 'rgba(197,160,255,.25)');
+      glow.addColorStop(1, 'rgba(197,160,255,0)');
+      ctx.fillStyle = glow;
+      ctx.fillRect(0, 0, 1080, 1000);
+      ctx.strokeStyle = 'rgba(238,220,255,.13)';
+      ctx.lineWidth = 2;
+      [190, 270, 350].forEach((radius) => {
+        ctx.beginPath(); ctx.arc(1010, 190, radius, 0, Math.PI * 2); ctx.stroke();
+      });
+      [[930,110,7],[990,330,5],[120,1030,6],[930,1120,5],[820,710,4]].forEach(([x,y,r]) => {
+        ctx.beginPath(); ctx.arc(x,y,r,0,Math.PI*2); ctx.fillStyle = 'rgba(242,226,255,.8)'; ctx.fill();
+      });
+
+      // Fine frame gives the download a finished poster feel.
+      roundedRect(28, 28, 1024, 1294, 28, null, 'rgba(239,222,255,.28)');
+
+      const logo = new Image();
+      logo.src = '/brand/palixia-logo-clean.svg';
+      await logo.decode();
+      ctx.drawImage(logo, 74, 62, 230, 105);
+      ctx.textAlign = 'right';
+      ctx.fillStyle = '#e8d8fb';
+      ctx.font = '600 22px Arial';
+      ctx.fillText('YOUR YEAR IN STORIES', 1000, 105);
+      ctx.font = '700 34px Georgia';
+      ctx.fillStyle = '#ffffff';
+      ctx.fillText(String(YEAR), 1000, 148);
+      ctx.textAlign = 'left';
+
+      ctx.fillStyle = '#cdb0f2';
+      ctx.font = '700 20px Arial';
+      ctx.letterSpacing = '4px';
+      ctx.fillText('A PALIXIA READING RECAP', 78, 250);
+      ctx.letterSpacing = '0px';
 
       const canvasHeading = hasPersonalName ? firstName + "'s" : 'My';
       ctx.fillStyle = '#ffffff';
-      ctx.font = '700 76px Georgia';
-      ctx.fillText(canvasHeading, 78, 270);
-      ctx.font = 'italic 70px Georgia';
-      ctx.fillStyle = '#eadfff';
-      ctx.fillText('reading year.', 78, 350);
+      const headingFont = '700 {size}px Georgia';
+      const headingSize = fitText(canvasHeading, 900, headingFont, 112, 62);
+      ctx.font = headingFont.replace('{size}', headingSize);
+      ctx.fillText(canvasHeading, 74, 365);
+      ctx.font = 'italic 82px Georgia';
+      ctx.fillStyle = '#d9c0fa';
+      ctx.fillText('reading year.', 78, 455);
+      ctx.fillStyle = 'rgba(255,255,255,.72)';
+      ctx.font = '24px Arial';
+      ctx.fillText('The stories, chapters and reading moments that made it yours.', 82, 505);
 
+      // Three bold, easy-to-scan headline stats.
       const stats = [
-        [number(reader.books.length), 'BOOKS'],
-        [number(reader.chapters), 'CHAPTERS'],
+        [number(reader.books.length), 'BOOKS EXPLORED'],
+        [number(reader.chapters), 'CHAPTERS OPENED'],
         [number(reader.activeDays), 'READING DAYS'],
       ];
+      const statY = 570;
       stats.forEach(([value, label], index) => {
-        const x = 78 + index * 310;
-        ctx.fillStyle = 'rgba(255,255,255,.13)';
-        ctx.beginPath(); ctx.roundRect(x, 430, 280, 165, 22); ctx.fill();
+        const x = 76 + index * 316;
+        roundedRect(x, statY, 292, 174, 22, 'rgba(255,255,255,.105)', 'rgba(239,222,255,.2)');
         ctx.fillStyle = '#ffffff';
-        ctx.font = '700 58px Arial';
-        ctx.fillText(value, x + 22, 510);
-        ctx.fillStyle = '#eadfff';
-        ctx.font = '600 19px Arial';
-        ctx.fillText(label, x + 22, 552);
+        ctx.font = '700 66px Georgia';
+        ctx.fillText(value, x + 24, statY + 83);
+        ctx.fillStyle = '#d9c0fa';
+        ctx.font = '700 17px Arial';
+        ctx.fillText(label, x + 24, statY + 132);
       });
 
-      ctx.fillStyle = '#eadfff';
-      ctx.font = '600 20px Arial';
-      ctx.fillText('A BOOK FROM YOUR YEAR', 78, 690);
-      ctx.fillStyle = '#ffffff';
-      ctx.font = '600 34px Georgia';
+      // The two personal highlights sit together in a single editorial panel.
+      roundedRect(76, 790, 928, 300, 24, 'rgba(22,11,36,.34)', 'rgba(239,222,255,.2)');
+      ctx.fillStyle = '#cdb0f2';
+      ctx.font = '700 18px Arial';
+      ctx.fillText('THE STORY THAT STAYED WITH YOU', 112, 842);
       const bookTitle = reader.featuredBook?.title || 'More stories await';
-      const bookLines = [];
-      let bookLine = '';
-      bookTitle.split(' ').forEach((word) => {
-        const candidate = bookLine ? bookLine + ' ' + word : word;
-        if (ctx.measureText(candidate).width > 900 && bookLine) {
-          bookLines.push(bookLine);
-          bookLine = word;
-        } else bookLine = candidate;
-      });
-      if (bookLine) bookLines.push(bookLine);
-      bookLines.slice(0, 2).forEach((line, index) => ctx.fillText(line, 78, 742 + index * 42));
+      drawWrapped(bookTitle, 112, 895, 850, 43, 2, '600 36px Georgia', '#ffffff');
 
-      ctx.fillStyle = '#eadfff';
-      ctx.font = '600 20px Arial';
-      ctx.fillText('AUTHOR YOU READ MOST', 78, 860);
+      ctx.strokeStyle = 'rgba(239,222,255,.2)';
+      ctx.beginPath(); ctx.moveTo(112, 970); ctx.lineTo(968, 970); ctx.stroke();
+      ctx.fillStyle = '#cdb0f2';
+      ctx.font = '700 17px Arial';
+      ctx.fillText('AUTHOR YOU READ MOST', 112, 1018);
+      const authorName = reader.mostReadAuthors[0]?.name || 'The Palixia writing community';
+      const authorFont = '600 {size}px Georgia';
+      const authorSize = fitText(authorName, 830, authorFont, 34, 23);
       ctx.fillStyle = '#ffffff';
-      ctx.font = '600 36px Georgia';
-      ctx.fillText(reader.mostReadAuthors[0]?.name || 'The Palixia writing community', 78, 915);
+      ctx.font = authorFont.replace('{size}', authorSize);
+      ctx.fillText(authorName, 112, 1060);
 
-      ctx.fillStyle = 'rgba(255,255,255,.13)';
-      ctx.beginPath(); ctx.roundRect(78, 990, 924, 150, 22); ctx.fill();
-      ctx.fillStyle = '#eadfff';
-      ctx.font = '600 19px Arial';
-      ctx.fillText('YOUR STORY PERSONALITY', 108, 1040);
+      // Personality is treated as a badge, not another block of plain text.
+      roundedRect(76, 1130, 928, 105, 20, 'rgba(226,204,255,.16)', 'rgba(239,222,255,.18)');
+      ctx.fillStyle = '#e4cafa';
+      ctx.font = '700 16px Arial';
+      ctx.fillText('YOUR STORY PERSONALITY', 108, 1172);
       ctx.fillStyle = '#ffffff';
-      ctx.font = 'italic 43px Georgia';
-      ctx.fillText(personality.name, 108, 1100);
+      ctx.font = 'italic 36px Georgia';
+      ctx.fillText(personality.name, 108, 1215);
+      ctx.textAlign = 'right';
+      ctx.fillStyle = '#e4cafa';
+      ctx.font = '32px Georgia';
+      ctx.fillText(personality.symbol, 960, 1200);
+      ctx.textAlign = 'left';
 
-      ctx.fillStyle = '#eadfff';
-      ctx.font = '600 22px Arial';
-      ctx.fillText('READ  ·  PUBLISH  ·  CONNECT', 78, 1260);
+      ctx.fillStyle = '#f0e4ff';
+      ctx.font = '700 18px Arial';
+      ctx.fillText('READ  ·  PUBLISH  ·  CONNECT', 80, 1280);
+      ctx.textAlign = 'right';
       ctx.fillStyle = 'rgba(255,255,255,.72)';
       ctx.font = '18px Arial';
-      ctx.fillText('Thank you for being part of Palixia.', 78, 1300);
+      ctx.fillText('PALIXIA.COM', 1000, 1280);
+      ctx.textAlign = 'left';
 
       const blob = await new Promise((resolve) => canvas.toBlob(resolve, 'image/png'));
       if (!blob) throw new Error('Could not create the image.');
