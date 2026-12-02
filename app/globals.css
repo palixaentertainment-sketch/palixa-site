@@ -2940,3 +2940,10 @@ html.palixia-standalone .get-app-trigger, html.palixia-standalone .get-app-mobil
 :root[data-theme="dark"] .wrapped-author-rank { background:linear-gradient(110deg,#302044,#241733); border-color:#49365e; }
 :root[data-theme="dark"] .wrapped-author-details strong { color:#e8dafa; }
 :root[data-theme="dark"] .wrapped-author-details small { color:#c7b8d8; }
+
+/* Wrapped share card content hierarchy */
+.wrapped-share-feature { display:grid; gap:.25rem; width:100%; padding:.65rem .8rem; border-radius:10px; background:rgba(139,92,246,.09); text-align:left; }
+.wrapped-share-feature span { color:#8056a8; font:.55rem var(--mono); letter-spacing:.1em; }
+.wrapped-share-feature strong { color:#45245f; font-family:var(--read); font-size:.9rem; line-height:1.3; overflow-wrap:anywhere; }
+:root[data-theme="dark"] .wrapped-share-feature { background:rgba(167,139,250,.12); }
+:root[data-theme="dark"] .wrapped-share-feature strong { color:#f4ecff; }
