@@ -62,28 +62,6 @@ function WrappedExperience() {
       setLoading(true);
       setError('');
       try {
-        if (isAdminPreview) {
-          const booksResult = await supabase
-            .from('books')
-            .select('id,title,cover_url,author_id,status')
-            .eq('status', 'published')
-            .limit(6);
-          if (booksResult.error) throw booksResult.error;
-          const sampleBooks = (booksResult.data || []).map((book) => ({ ...book }));
-          if (!cancelled) {
-            setReader({
-              books: sampleBooks,
-              chapters: 47,
-              activeDays: 18,
-              totalEntries: 63,
-              monthly: [3, 5, 0, 7, 4, 9, 2, 8, 6, 5, 10, 4],
-              busiestMonth: { name: 'Nov', entries: 10 },
-              busiestDay: '2026-11-14',
-            });
-          }
-          return;
-        }
-
         const activityResult = await supabase
           .from('reading_activity')
           .select('book_id,chapter_id,activity_date')
@@ -117,8 +95,26 @@ function WrappedExperience() {
             .in('id', bookIds)
             .eq('status', 'published');
           if (booksResult.error) throw booksResult.error;
-          const bookById = new Map((booksResult.data || []).map((book) => [book.id, book]));
+          const bookById = new Map((booksResult.data || [])
+            .filter((book) => book.author_id !== user.id)
+            .map((book) => [book.id, book]));
           books = bookIds.map((id) => bookById.get(id)).filter(Boolean);
+        }
+
+        if (isAdminPreview) {
+          // Keep the covers tied to books this admin actually read; only the other recap figures are illustrative.
+          if (!cancelled) {
+            setReader({
+              books,
+              chapters: 47,
+              activeDays: 18,
+              totalEntries: 63,
+              monthly: [3, 5, 0, 7, 4, 9, 2, 8, 6, 5, 10, 4],
+              busiestMonth: { name: 'Nov', entries: 10 },
+              busiestDay: '2026-11-14',
+            });
+          }
+          return;
         }
 
         const busiestMonthIndex = monthly.indexOf(Math.max(...monthly));
