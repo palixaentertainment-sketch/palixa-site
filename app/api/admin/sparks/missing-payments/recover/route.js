@@ -5,8 +5,8 @@ export const runtime = 'nodejs';
 
 const PACKAGES = new Map([[100, 10000], [200, 20000], [300, 30000], [500, 50000], [1000, 100000]]);
 
-function fail(message, status = 400) {
-  return NextResponse.json({ error: message }, { status });
+function fail(message, status = 400, diagnostic = null) {
+  return NextResponse.json({ error: message, ...(diagnostic ? { diagnostic } : {}) }, { status });
 }
 
 export async function POST(request) {
@@ -60,8 +60,8 @@ export async function POST(request) {
     return fail('Verified transaction metadata or package does not match the permitted Sparks purchase.', 409);
   }
 
-  // Only the trusted server client can execute the recovery RPC. The RPC
-  // also checks the authenticated admin ID against the active admin profile.
+  // The service-role call is made only after the current user is confirmed as
+  // an active admin and Paystack has independently verified the transaction.
   const { data: recovered, error: recoveryError } = await admin.rpc('admin_recover_verified_spark_purchase', {
     p_reference: reference,
     p_reader_id: metadata.reader_id,
@@ -69,9 +69,24 @@ export async function POST(request) {
     p_sparks_amount: sparks,
     p_admin_id: auth.user.id,
   });
+
   if (recoveryError || !recovered?.success) {
-    console.error('[Sparks admin recovery] RPC failed', { reference, code: recoveryError?.code || null, message: recoveryError?.message || null });
-    return fail('Paystack verified the payment, but recovery failed. Please investigate before retrying.', 500);
+    const diagnostic = recoveryError ? {
+      code: recoveryError.code || null,
+      message: recoveryError.message || 'No database error message was returned.',
+      details: recoveryError.details || null,
+      hint: recoveryError.hint || null,
+    } : {
+      code: 'RPC_RETURNED_NO_SUCCESS',
+      message: 'The recovery function returned without success=true.',
+      details: null,
+      hint: null,
+    };
+    console.error('[Sparks admin recovery] RPC failed', { reference, ...diagnostic });
+    // This route is admin-only. Returning the database diagnostic here lets
+    // the administrator identify the exact failing constraint/function.
+    return fail('Paystack verified the payment, but the database recovery step failed.', 500, diagnostic);
   }
+
   return NextResponse.json({ ...recovered, paid_at: tx.paid_at || tx.created_at || null });
 }
