@@ -339,6 +339,16 @@ export default function Home() {
         </div>
       </section>
 
+      <section className="wrapped-home-banner" aria-label="Palixia Wrapped 2026">
+        <div className="wrapped-home-orbit" aria-hidden="true">✦</div>
+        <div className="wrapped-home-copy">
+          <span className="wrapped-home-eyebrow">YOUR YEAR IN STORIES · 2026</span>
+          <h2>Your Palixia Wrapped is here.</h2>
+          <p>Look back at the stories you explored, the chapters you opened and the authors you read this year.</p>
+        </div>
+        <Link href="/wrapped" className="wrapped-home-button">View my Wrapped <span aria-hidden="true">→</span></Link>
+      </section>
+
       <PalixiaDaily />
 
       <HomepagePromotionalBanners />
