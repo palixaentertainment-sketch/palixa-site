@@ -51,13 +51,16 @@ export default function CommunityPage() {
   const [notice, setNotice] = useState('');
   const [loadError, setLoadError] = useState(false);
   const [loadErrorMessage, setLoadErrorMessage] = useState('');
+  const [pinningId, setPinningId] = useState('');
+  const isActiveAdmin = Boolean(user && profile?.role === 'admin' && profile?.status === 'active');
 
   const loadPosts = useCallback(async () => {
     if (!configured) { setPosts([]); setLoadError(true); setLoadErrorMessage('Supabase is not configured in this deployment.'); return; }
     const { data, error: queryError } = await supabase
       .from('community_posts')
-      .select('id,user_id,category,body,image_url,book_id,created_at,profiles!community_posts_user_id_fkey(name,username,avatar_url),books(id,title,book_type),community_likes(user_id),community_comments(id),community_like_adjustments(adjustment_count)')
+      .select('id,user_id,category,body,image_url,book_id,created_at,pinned_at,profiles!community_posts_user_id_fkey(name,username,avatar_url),books(id,title,book_type),community_likes(user_id),community_comments(id),community_like_adjustments(adjustment_count)')
       .eq('status', 'visible')
+      .order('pinned_at', { ascending: false, nullsFirst: false })
       .order('created_at', { ascending: false })
       .limit(60);
     if (queryError) {
@@ -246,6 +249,26 @@ export default function CommunityPage() {
     window.prompt('Copy this link to share the post:', postUrl);
   }
 
+  async function togglePin(post) {
+    if (!isActiveAdmin) return;
+    const shouldPin = !post.pinned_at;
+    setPinningId(post.id);
+    setNotice('');
+    const { error: pinError } = await supabase.rpc('admin_pin_community_post', {
+      p_post_id: post.id,
+      p_pin: shouldPin,
+    });
+    setPinningId('');
+    if (pinError) {
+      setNotice(pinError.message?.includes('Maximum of 3')
+        ? 'You can pin up to 3 community posts. Unpin one first.'
+        : 'Could not update the pin. ' + (pinError.message || 'Please try again.'));
+      return;
+    }
+    setNotice(shouldPin ? 'Post pinned to the top of the Community.' : 'Post unpinned.');
+    await loadPosts();
+  }
+
   async function reportPost(postId) {
     await reportCommunityItem('community_post', postId, 'Briefly tell us why you are reporting this post:');
   }
@@ -261,7 +284,12 @@ export default function CommunityPage() {
     setNotice(reportError ? 'The report could not be saved. Please try again.' : 'Thank you. Your report has been submitted to Palixia moderation.');
   }
 
-  const visiblePosts = (posts || []).filter((post) => category === 'all' || post.category === category).slice().sort((a, b) => feedSort === 'discussed' ? (b.commentCount + b.likeCount) - (a.commentCount + a.likeCount) : new Date(b.created_at) - new Date(a.created_at));
+  const visiblePosts = (posts || []).filter((post) => category === 'all' || post.category === category).slice().sort((a, b) => {
+    if (Boolean(a.pinned_at) !== Boolean(b.pinned_at)) return a.pinned_at ? -1 : 1;
+    return feedSort === 'discussed'
+      ? (b.commentCount + b.likeCount) - (a.commentCount + a.likeCount)
+      : new Date(b.created_at) - new Date(a.created_at);
+  });
   const trendingPosts = (posts || []).filter((post) => post.likeCount + post.commentCount > 0).slice().sort((a, b) => (b.commentCount * 2 + b.likeCount) - (a.commentCount * 2 + a.likeCount)).slice(0, 3);
 
   return (
@@ -371,7 +399,8 @@ export default function CommunityPage() {
           const mine = user && post.user_id === user.id;
           const topComments = (comments[post.id] || []).filter((c) => !c.parent_id);
           return (
-            <article className="community-post" id={"post-" + post.id} key={post.id}>
+            <article className={'community-post' + (post.pinned_at ? ' community-post-pinned' : '')} id={"post-" + post.id} key={post.id}>
+              {post.pinned_at && <div className="community-pinned-badge"><span aria-hidden="true">📌</span> Pinned by Palixia</div>}
               <div className="community-post-head">
                 <Avatar src={post.profiles && post.profiles.avatar_url} name={post.profiles ? post.profiles.name : 'Reader'} size="2.7rem" />
                 <div className="community-post-by">
@@ -412,6 +441,7 @@ export default function CommunityPage() {
                   </svg>
                 </button>
                 {mine && <><button className="linkbtn" type="button" onClick={() => { setEditingPost(post.id); setPostEditBody(post.body); }}>Edit</button><button className="linkbtn" type="button" onClick={() => deletePost(post.id)}>Delete</button></>}
+                {isActiveAdmin && <button className={'linkbtn community-pin-action' + (post.pinned_at ? ' is-pinned' : '')} type="button" disabled={pinningId === post.id} onClick={() => togglePin(post)} aria-label={post.pinned_at ? 'Unpin this post' : 'Pin this post'}>{pinningId === post.id ? 'Saving…' : post.pinned_at ? 'Unpin' : '📌 Pin'}</button>}
                 {!mine && <button className="linkbtn fine" type="button" onClick={() => reportPost(post.id)}>Report</button>}
               </div>
               {openComments[post.id] && (
