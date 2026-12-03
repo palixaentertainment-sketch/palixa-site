@@ -3058,3 +3058,12 @@ html.palixia-standalone .get-app-trigger, html.palixia-standalone .get-app-mobil
  .wrapped-share-stats span { font-size:.58rem; }
  .wrapped-share-stats b { font-size:1.35rem; }
 }
+
+
+/* Admin-managed pinned community posts */
+.community-post-pinned { border-color: rgba(139,92,246,.42); box-shadow: 0 8px 28px rgba(91,45,145,.08); }
+.community-pinned-badge { display:inline-flex; align-items:center; gap:.4rem; width:max-content; max-width:100%; margin:0 0 .85rem; padding:.38rem .7rem; border:1px solid rgba(139,92,246,.25); border-radius:999px; background:rgba(139,92,246,.10); color:#7541b8; font-size:.72rem; font-weight:700; letter-spacing:.01em; }
+.community-pin-action { color:#7541b8 !important; font-weight:700; }
+.community-pin-action.is-pinned { color:#8b5cf6 !important; }
+.community-pin-action:disabled { opacity:.55; cursor:wait; }
+:root[data-theme="dark"] .community-pinned-badge { color:#d8c1ff; background:rgba(167,139,250,.14); border-color:rgba(167,139,250,.3); }
