@@ -26,6 +26,7 @@ function timeLabel(value) {
 
 export default function CommunityPage() {
   const { user, profile } = useAuth();
+  const isActiveAdmin = Boolean(profile && profile.role === 'admin' && profile.status === 'active');
   const [posts, setPosts] = useState(null);
   const [category, setCategory] = useState('all');
   const [feedSort, setFeedSort] = useState('recent');
@@ -56,7 +57,7 @@ export default function CommunityPage() {
     if (!configured) { setPosts([]); setLoadError(true); setLoadErrorMessage('Supabase is not configured in this deployment.'); return; }
     const { data, error: queryError } = await supabase
       .from('community_posts')
-      .select('id,user_id,category,body,image_url,book_id,created_at,profiles!community_posts_user_id_fkey(name,username,avatar_url),books(id,title,book_type),community_likes(user_id),community_comments(id),community_like_adjustments(adjustment_count)')
+      .select('id,user_id,category,body,image_url,book_id,created_at,pinned_at,profiles!community_posts_user_id_fkey(name,username,avatar_url),books(id,title,book_type),community_likes(user_id),community_comments(id),community_like_adjustments(adjustment_count)')
       .eq('status', 'visible')
       .order('created_at', { ascending: false })
       .limit(60);
@@ -246,6 +247,21 @@ export default function CommunityPage() {
     window.prompt('Copy this link to share the post:', postUrl);
   }
 
+  async function togglePin(post) {
+    if (!isActiveAdmin) return;
+    const shouldPin = !post.pinned_at;
+    const { error: pinError } = await supabase.rpc('admin_pin_community_post', {
+      p_post_id: post.id,
+      p_pin: shouldPin,
+    });
+    if (pinError) {
+      setNotice(pinError.message?.includes('Maximum of 3') ? 'You can pin up to 3 community posts. Unpin one before adding another.' : 'Could not update the pinned post. Please try again.');
+      return;
+    }
+    setNotice(shouldPin ? 'Post pinned to the top of the Community feed.' : 'Post unpinned.');
+    await loadPosts();
+  }
+
   async function reportPost(postId) {
     await reportCommunityItem('community_post', postId, 'Briefly tell us why you are reporting this post:');
   }
@@ -261,7 +277,13 @@ export default function CommunityPage() {
     setNotice(reportError ? 'The report could not be saved. Please try again.' : 'Thank you. Your report has been submitted to Palixia moderation.');
   }
 
-  const visiblePosts = (posts || []).filter((post) => category === 'all' || post.category === category).slice().sort((a, b) => feedSort === 'discussed' ? (b.commentCount + b.likeCount) - (a.commentCount + a.likeCount) : new Date(b.created_at) - new Date(a.created_at));
+  const visiblePosts = (posts || []).filter((post) => category === 'all' || post.category === category).slice().sort((a, b) => {
+    const pinOrder = Number(Boolean(b.pinned_at)) - Number(Boolean(a.pinned_at));
+    if (pinOrder) return pinOrder;
+    return feedSort === 'discussed'
+      ? (b.commentCount + b.likeCount) - (a.commentCount + a.likeCount)
+      : new Date(b.created_at) - new Date(a.created_at);
+  });
   const trendingPosts = (posts || []).filter((post) => post.likeCount + post.commentCount > 0).slice().sort((a, b) => (b.commentCount * 2 + b.likeCount) - (a.commentCount * 2 + a.likeCount)).slice(0, 3);
 
   return (
@@ -380,6 +402,7 @@ export default function CommunityPage() {
                 </div>
                 <span className="community-category">{LABELS[post.category] || 'General Lounge'}</span>
               </div>
+              {post.pinned_at && <div className="community-pinned-badge" aria-label="Pinned by Palixia">📌 <span>Pinned by Palixia</span></div>}
               {editingPost === post.id ? (
                 <form className="stack" onSubmit={(e) => { e.preventDefault(); savePostEdit(post.id); }}>
                   <textarea className="in" rows={4} maxLength={2000} value={postEditBody} onChange={(e) => setPostEditBody(e.target.value)} aria-label="Edit your community post" />
@@ -411,6 +434,7 @@ export default function CommunityPage() {
                     <path d="M14 11a5 5 0 0 0-7.07 0l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71" />
                   </svg>
                 </button>
+                {isActiveAdmin && <button className="linkbtn community-pin-action" type="button" onClick={() => togglePin(post)}>{post.pinned_at ? 'Unpin' : '📌 Pin'}</button>}
                 {mine && <><button className="linkbtn" type="button" onClick={() => { setEditingPost(post.id); setPostEditBody(post.body); }}>Edit</button><button className="linkbtn" type="button" onClick={() => deletePost(post.id)}>Delete</button></>}
                 {!mine && <button className="linkbtn fine" type="button" onClick={() => reportPost(post.id)}>Report</button>}
               </div>
