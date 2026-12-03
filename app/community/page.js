@@ -56,7 +56,7 @@ export default function CommunityPage() {
     if (!configured) { setPosts([]); setLoadError(true); setLoadErrorMessage('Supabase is not configured in this deployment.'); return; }
     const { data, error: queryError } = await supabase
       .from('community_posts')
-      .select('id,user_id,category,body,image_url,book_id,created_at,profiles!community_posts_user_id_fkey(name,username,avatar_url),books(id,title,book_type),community_likes(user_id),community_comments(id)')
+      .select('id,user_id,category,body,image_url,book_id,created_at,profiles!community_posts_user_id_fkey(name,username,avatar_url),books(id,title,book_type),community_likes(user_id),community_comments(id),community_like_adjustments(adjustment_count)')
       .eq('status', 'visible')
       .order('created_at', { ascending: false })
       .limit(60);
@@ -71,7 +71,7 @@ export default function CommunityPage() {
     setLoadErrorMessage('');
     setPosts((data || []).map((post) => ({
       ...post,
-      likeCount: (post.community_likes || []).length,
+      likeCount: (post.community_likes || []).length + Number(post.community_like_adjustments?.[0]?.adjustment_count || 0),
       commentCount: (post.community_comments || []).length,
       liked: Boolean(user && (post.community_likes || []).some((like) => like.user_id === user.id)),
     })));
