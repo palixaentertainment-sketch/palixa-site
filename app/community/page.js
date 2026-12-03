@@ -32,6 +32,7 @@ export default function CommunityPage() {
   const [feedSort, setFeedSort] = useState('recent');
   const [postCategory, setPostCategory] = useState('general');
   const [body, setBody] = useState('');
+  const [topic, setTopic] = useState('');
   const [imageFile, setImageFile] = useState(null);
   const [imagePreview, setImagePreview] = useState('');
   const [bookId, setBookId] = useState('');
@@ -44,6 +45,7 @@ export default function CommunityPage() {
   const [expandedPosts, setExpandedPosts] = useState({});
   const [editingPost, setEditingPost] = useState(null);
   const [postEditBody, setPostEditBody] = useState('');
+  const [postEditTopic, setPostEditTopic] = useState('');
   const [editingComment, setEditingComment] = useState(null);
   const [commentEditBody, setCommentEditBody] = useState('');
   const [savingEdit, setSavingEdit] = useState(false);
@@ -57,7 +59,7 @@ export default function CommunityPage() {
     if (!configured) { setPosts([]); setLoadError(true); setLoadErrorMessage('Supabase is not configured in this deployment.'); return; }
     const { data, error: queryError } = await supabase
       .from('community_posts')
-      .select('id,user_id,category,body,image_url,book_id,created_at,pinned_at,profiles!community_posts_user_id_fkey(name,username,avatar_url),books(id,title,book_type),community_likes(user_id),community_comments(id),community_like_adjustments(adjustment_count)')
+      .select('id,user_id,category,topic,body,image_url,book_id,created_at,pinned_at,profiles!community_posts_user_id_fkey(name,username,avatar_url),books(id,title,book_type),community_likes(user_id),community_comments(id),community_like_adjustments(adjustment_count)')
       .eq('status', 'visible')
       .order('created_at', { ascending: false })
       .limit(60);
@@ -129,7 +131,7 @@ export default function CommunityPage() {
 
     const { error: insertError } = await supabase.from('community_posts').insert({
       user_id: user.id, category: postCategory,
-      body: body.trim(), image_url: imageUrl, book_id: bookId || null,
+      topic: topic.trim() || null, body: body.trim(), image_url: imageUrl, book_id: bookId || null,
     });
     if (insertError) {
       console.error('Community post could not be published:', insertError);
@@ -139,7 +141,7 @@ export default function CommunityPage() {
       return;
     }
     setBusy(false);
-    setBody(''); setBookId(''); setPostCategory('general');
+    setBody(''); setTopic(''); setBookId(''); setPostCategory('general');
     setImageFile(null); setImagePreview('');
     const fileInput = document.getElementById('community-image');
     if (fileInput) fileInput.value = '';
@@ -197,7 +199,7 @@ export default function CommunityPage() {
     const nextBody = postEditBody.trim();
     if (!nextBody) { setNotice('A post cannot be empty.'); return; }
     setSavingEdit(true);
-    const { error: updateError } = await supabase.from('community_posts').update({ body: nextBody, updated_at: new Date().toISOString() }).eq('id', postId).eq('user_id', user.id);
+    const { error: updateError } = await supabase.from('community_posts').update({ topic: postEditTopic.trim() || null, body: nextBody, updated_at: new Date().toISOString() }).eq('id', postId).eq('user_id', user.id);
     setSavingEdit(false);
     if (updateError) { setNotice('Could not edit this post. Please try again.'); return; }
     setEditingPost(null); setNotice('Post updated.'); await loadPosts();
@@ -325,6 +327,7 @@ export default function CommunityPage() {
               <span><b>{profile ? profile.name : 'Your account'}</b><span className="fine">Share something with the community</span></span>
             </div>
             <label className="sr-only" htmlFor="community-body">Your post</label>
+            <input id="community-topic" className="in community-topic-input" type="text" maxLength={100} placeholder="Add a topic or title (optional)" value={topic} onChange={(e) => setTopic(e.target.value)} />
             <textarea id="community-body" className="in community-textarea" maxLength={2000} rows={4}
               placeholder="What are you reading, writing, or thinking about?" value={body}
               onChange={(e) => setBody(e.target.value)} />
@@ -405,11 +408,13 @@ export default function CommunityPage() {
               {post.pinned_at && <div className="community-pinned-badge" aria-label="Pinned by Palixia">📌 <span>Pinned by Palixia</span></div>}
               {editingPost === post.id ? (
                 <form className="stack" onSubmit={(e) => { e.preventDefault(); savePostEdit(post.id); }}>
+                  <input className="in community-topic-input" type="text" maxLength={100} placeholder="Add a topic or title (optional)" value={postEditTopic} onChange={(e) => setPostEditTopic(e.target.value)} aria-label="Edit post topic (optional)" />
                   <textarea className="in" rows={4} maxLength={2000} value={postEditBody} onChange={(e) => setPostEditBody(e.target.value)} aria-label="Edit your community post" />
                   <div className="row"><button className="btn small" disabled={savingEdit}>{savingEdit ? 'Saving…' : 'Save changes'}</button><button className="btn ghost small" type="button" onClick={() => setEditingPost(null)}>Cancel</button></div>
                 </form>
               ) : (
                 <div className="community-post-copy">
+                  {post.topic && <h3 className="community-post-topic">{post.topic}</h3>}
                   <p className={'community-post-body' + (post.body.length > 280 && !expandedPosts[post.id] ? ' community-post-body-collapsed' : '')}>{post.body}</p>
                   {post.body.length > 280 && (
                     <button
@@ -435,7 +440,7 @@ export default function CommunityPage() {
                   </svg>
                 </button>
                 {isActiveAdmin && <button className="linkbtn community-pin-action" type="button" onClick={() => togglePin(post)}>{post.pinned_at ? 'Unpin' : '📌 Pin'}</button>}
-                {mine && <><button className="linkbtn" type="button" onClick={() => { setEditingPost(post.id); setPostEditBody(post.body); }}>Edit</button><button className="linkbtn" type="button" onClick={() => deletePost(post.id)}>Delete</button></>}
+                {mine && <><button className="linkbtn" type="button" onClick={() => { setEditingPost(post.id); setPostEditBody(post.body); setPostEditTopic(post.topic || ''); }}>Edit</button><button className="linkbtn" type="button" onClick={() => deletePost(post.id)}>Delete</button></>}
                 {!mine && <button className="linkbtn fine" type="button" onClick={() => reportPost(post.id)}>Report</button>}
               </div>
               {openComments[post.id] && (
