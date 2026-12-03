@@ -2450,6 +2450,27 @@ html.palixia-standalone .get-app-trigger, html.palixia-standalone .get-app-mobil
 }
 
 
+/* Expanded Palixia roadmap */
+.roadmap-status-key { position:relative; z-index:1; display:flex; flex-wrap:wrap; gap:.55rem 1rem; margin-top:1.25rem; }
+.roadmap-status-key span { display:inline-flex; align-items:center; gap:.4rem; color:var(--muted); font-size:.76rem; font-weight:650; }
+.roadmap-status-key i { width:.5rem; height:.5rem; border-radius:50%; background:var(--accent); }
+.roadmap-status-key i.is-live { background:#26966a; }
+.roadmap-status-key i.is-active { background:#8b62c7; }
+.roadmap-status-key i.is-next { background:#c18b35; }
+.roadmap-status-key i.is-explore { background:#8290a4; }
+.roadmap-callout { display:flex; align-items:center; justify-content:space-between; gap:1.25rem; padding:clamp(1.1rem,3vw,1.6rem); border:1px solid var(--line); border-radius:16px; background:var(--surface); }
+.roadmap-callout > div { display:grid; gap:.45rem; }
+.roadmap-callout .mono { color:var(--accent); }
+.roadmap-callout h2 { margin:0; font-size:clamp(1.2rem,3vw,1.65rem); }
+.roadmap-callout p:not(.mono) { max-width:43rem; color:var(--muted); line-height:1.65; }
+.roadmap-callout .btn { flex:0 0 auto; }
+@media(max-width:42rem) {
+  .roadmap-callout { align-items:stretch; flex-direction:column; }
+  .roadmap-callout .btn { align-self:flex-start; }
+  .roadmap-status-key { gap:.5rem .8rem; }
+}
+
+
 /* In-reader chapter navigation */
 .rchapters-toggle { display: inline-flex; align-items: center; gap: .35rem; }
 .rchapters-toggle span { display: inline-grid; place-items: center; min-width: 1.25rem; height: 1.25rem; padding-inline: .2rem; border-radius: 999px; background: var(--soft); font-size: .72rem; }
