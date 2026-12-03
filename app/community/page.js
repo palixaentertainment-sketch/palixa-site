@@ -71,7 +71,7 @@ export default function CommunityPage() {
     setLoadErrorMessage('');
     setPosts((data || []).map((post) => ({
       ...post,
-      likeCount: (post.community_likes || []).length + Number(post.community_like_adjustments?.[0]?.adjustment_count || 0),
+      likeCount: (post.community_likes || []).length + Number((Array.isArray(post.community_like_adjustments) ? post.community_like_adjustments[0] : post.community_like_adjustments)?.adjustment_count || 0),
       commentCount: (post.community_comments || []).length,
       liked: Boolean(user && (post.community_likes || []).some((like) => like.user_id === user.id)),
     })));
