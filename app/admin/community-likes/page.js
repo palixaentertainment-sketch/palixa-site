@@ -27,7 +27,7 @@ function CommunityLikeManager() {
       const rows = (data || []).map(p => ({
         ...p,
         realLikes: (p.community_likes || []).length,
-        adjustment: Number(p.community_like_adjustments?.[0]?.adjustment_count || 0),
+        adjustment: Number((Array.isArray(p.community_like_adjustments) ? p.community_like_adjustments[0] : p.community_like_adjustments)?.adjustment_count || 0),
       }));
       setPosts(rows);
       setDrafts(Object.fromEntries(rows.map(p => [p.id, String(p.adjustment)])));
