@@ -3058,3 +3058,30 @@ html.palixia-standalone .get-app-trigger, html.palixia-standalone .get-app-mobil
  .wrapped-share-stats span { font-size:.58rem; }
  .wrapped-share-stats b { font-size:1.35rem; }
 }
+
+
+/* Community admin pinning */
+.community-pinned-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: .4rem;
+  width: fit-content;
+  margin: .25rem 0 .8rem;
+  padding: .38rem .7rem;
+  border: 1px solid rgba(139,92,246,.24);
+  border-radius: 999px;
+  background: rgba(139,92,246,.1);
+  color: #7542b6;
+  font-size: .72rem;
+  font-weight: 700;
+}
+.community-pin-action {
+  color: #7542b6;
+  font-weight: 700;
+}
+:root[data-theme="dark"] .community-pinned-badge {
+  border-color: rgba(196,166,255,.28);
+  background: rgba(139,92,246,.18);
+  color: #d7c0ff;
+}
+:root[data-theme="dark"] .community-pin-action { color: #d7c0ff; }
