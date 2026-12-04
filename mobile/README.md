@@ -1,37 +1,54 @@
 # Palixia Mobile (Expo)
 
-This is a separate Expo React Native app inside the existing Palixia repository. It does not replace or modify the Next.js website. Both clients use the same Supabase project so existing Palixia accounts and content remain shared.
+Native Android and iOS client for Palixia. This app uses the existing Palixia Supabase project and does not replace or modify the live website.
 
-## Current foundation
+## Connected features in this build
 
-- Native Android and iOS app shell with Palixia's white/purple design and light/dark appearance toggle.
-- Existing Supabase email/password sign-in and reader registration.
-- Google OAuth flow using the existing Supabase Google provider (requires mobile redirect configuration).
-- Home and Discover powered by the existing `book_cards` view.
-- Book details and published chapter list from existing `books` and `chapters` tables.
-- Chapter reading, bookmark toggles, and read tracking using existing tables/RPC.
-- Community feed, post creation and likes using existing community tables.
-- Reading progress list, profile, author book list and Sparks balance/history.
-- Navigation entry points for groups and notifications.
+- Existing Supabase email/password authentication and reader registration.
+- Google sign-in flow (requires the Google provider and mobile redirect URI to be configured in Supabase).
+- Home and Discover catalogue using the live `book_cards` view.
+- Book details, published chapter list and native chapter reader.
+- Chapter bookmarks, book-level Want to Read saves and reading progress records.
+- Community feed, post creation and likes.
+- Public reading-group discovery, creation and joining.
+- Notifications feed and mark-as-read action.
+- Reader profile, author book list and Sparks ledger history/balance estimate.
+- Light/dark appearance and mobile tab navigation.
 
-Some advanced workflows (native rich chapter editor/uploads, group invitations and moderation, full notification delivery, Sparks purchase/tipping checkout, and complete library shelf management) need a second integration pass against the live schema and server endpoints. The existing website remains available for those workflows while the mobile app is completed.
+## Not yet complete
 
-## Setup
+The native author studio is currently a book-list view; full chapter composition, image uploads, publishing controls and author earnings/withdrawal management still need implementation. Group chat, invite links, richer community replies, push notifications, Sparks purchases and tipping checkout are also not yet enabled in the native app. The existing website remains available for those workflows. Do not treat the app as production-ready until these are implemented and tested.
 
-1. Install Node.js LTS and run `npm install` inside this `mobile` folder.
-2. Copy `.env.example` to `.env`.
-3. Fill in the same Supabase Project URL and **anon public** key used by the website. Do not use a service-role key.
-4. Set `EXPO_PUBLIC_SITE_URL` to the canonical live Palixia website URL.
-5. Run `npx expo start` and scan the QR code with Expo Go.
+## Local setup
+
+1. Install Node.js 22.13 or newer.
+2. Clone this repository and switch to `mobile-expo-foundation`.
+3. Open a terminal in the `mobile` directory and run `npm install`.
+4. Copy `.env.example` to `.env`.
+5. Add the Palixia Supabase Project URL and **publishable key**. A legacy anon key is also supported. Never use a service-role or secret key in the app.
+6. Run `npx expo install --fix` to align Expo packages with SDK 58, then run `npx expo start`.
+7. Install the matching Expo Go version on Android and scan the QR code. If the phone and laptop cannot connect directly, run `npx expo start --tunnel`.
+
+## Build an installable Android APK
+
+Install EAS CLI, sign in to Expo, then run:
+
+```bash
+npm install -g eas-cli
+eas login
+eas build --platform android --profile preview
+```
+
+The preview profile creates an installable APK for device testing. Production builds and store submission require their own signing and developer-account setup.
 
 ## Google sign-in
 
-In Supabase Authentication > URL Configuration, add the Expo development redirect URL shown by Expo to the allowed redirect URLs. Configure the Google provider in Supabase as it is already configured for the website. For production builds, register the app scheme `palixia://` and add the matching redirect URI to Supabase.
+Configure the Google provider in Supabase Authentication. Add the app's redirect URI to Supabase's allowed redirect URLs. The app scheme is `palixia://`; for local Expo development the exact redirect URI may differ, so follow the URI shown by the auth flow and configure it in Supabase. Test Google sign-in on a real device before release.
 
-## Important
+## Security and release checklist
 
-- Do not add secrets to GitHub or the app bundle. The Supabase anon key is designed for client use; database row-level security must remain enabled.
-- Never put the Supabase service-role key in this app.
-- This project is a mobile client, not a new backend. It intentionally reads/writes the existing Palixia database.
-- Verify every query against the current Supabase policies before public release. Do not disable RLS to make a screen work.
-- Do not submit to either app store until authentication, account deletion, payments, privacy disclosures, push notifications, and device testing are complete.
+- The Supabase publishable/anon key is intended for client-side use. Never include a service-role or secret key.
+- Keep Row Level Security enabled. The mobile client must respect the same policies as the website.
+- The catalogue view uses `security_invoker=true` and existing published-book policies.
+- Confirm account deletion, privacy disclosures, payment/tipping endpoints, push notification permissions and all device flows before public release.
+- The mobile app has not yet been built or device-tested. Do not merge this branch into `main` until the checks pass and the core flows are tested.
