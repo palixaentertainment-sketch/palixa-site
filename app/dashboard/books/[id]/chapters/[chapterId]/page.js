@@ -131,10 +131,6 @@ function Editor() {
   }
 
   function chooseInlineImage() {
-    const selection = window.getSelection();
-    if (selection && selection.rangeCount && editorRef.current?.contains(selection.anchorNode)) {
-      imageRangeRef.current = selection.getRangeAt(0).cloneRange();
-    }
     imageInputRef.current?.click();
   }
 
@@ -290,7 +286,7 @@ function Editor() {
               <button type="button" className="btn ghost small writer-tool" title="Bold" aria-label="Bold" onMouseDown={(e) => e.preventDefault()} onClick={() => format('bold')}><b>B</b></button>
               <button type="button" className="btn ghost small writer-tool" title="Italic" aria-label="Italic" onMouseDown={(e) => e.preventDefault()} onClick={() => format('italic')}><i>I</i></button>
               <button type="button" className="btn ghost small writer-tool" title="Underline" aria-label="Underline" onMouseDown={(e) => e.preventDefault()} onClick={() => format('underline')}><u>U</u></button>
-              <button type="button" className="btn ghost small" onMouseDown={(e) => { const sel=window.getSelection(); if (sel && sel.rangeCount && editorRef.current?.contains(sel.anchorNode)) imageRangeRef.current=sel.getRangeAt(0).cloneRange(); }} onClick={chooseInlineImage} disabled={imageUploading}>{imageUploading ? 'Uploading image…' : '＋ Image'}</button>
+              <button type="button" className="btn ghost small" onMouseDown={(e) => { const sel=window.getSelection(); if (sel && sel.rangeCount && editorRef.current?.contains(sel.anchorNode)) imageRangeRef.current=sel.getRangeAt(0).cloneRange(); e.preventDefault(); }} onClick={chooseInlineImage} disabled={imageUploading}>{imageUploading ? 'Uploading image…' : '＋ Image'}</button>
               <input ref={imageInputRef} type="file" accept="image/jpeg,image/png,image/webp" onChange={addInlineImage} hidden />
               <span className="writer-divider" aria-hidden="true" />
               <button type="button" className="btn ghost small" onMouseDown={(e) => e.preventDefault()} onClick={() => format('formatBlock', 'h2')}>Heading</button>
