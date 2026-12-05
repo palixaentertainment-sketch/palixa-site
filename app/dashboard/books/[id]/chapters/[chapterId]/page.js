@@ -35,6 +35,9 @@ function Editor() {
   const [dirty, setDirty] = useState(false);
   const [saveState, setSaveState] = useState('');
   const editorRef = useRef(null);
+  const imageInputRef = useRef(null);
+  const imageRangeRef = useRef(null);
+  const [imageUploading, setImageUploading] = useState(false);
   const editVersion = useRef(0);
 
   useEffect(() => {
@@ -95,6 +98,44 @@ function Editor() {
     editorRef.current.focus();
     document.execCommand('insertHTML', false, '<p class="writer-scene-break">* * *</p><p><br></p>');
     handleEditorInput();
+  }
+
+  async function addInlineImage(event) {
+    const file = event.target.files?.[0];
+    event.target.value = '';
+    if (!file) return;
+    const problem = checkImage(file, 12);
+    if (problem) { setErr(problem); return; }
+    if (!editorRef.current) return;
+    setErr('');
+    setImageUploading(true);
+    try {
+      const url = await uploadImage('pages', user.id, file, (book?.id || id) + '/inline');
+      const safeUrl = url.replace(/&/g, '&amp;').replace(/"/g, '&quot;');
+      const alt = file.name.replace(/\.[^.]+$/, '').replace(/[&<>"']/g, '').slice(0, 160) || 'Chapter illustration';
+      const safeAlt = alt.replace(/&/g, '&amp;').replace(/"/g, '&quot;');
+      editorRef.current.focus();
+      const selection = window.getSelection();
+      if (selection && imageRangeRef.current) {
+        selection.removeAllRanges();
+        selection.addRange(imageRangeRef.current);
+      }
+      document.execCommand('insertHTML', false, '<p><img src="' + safeUrl + '" alt="' + safeAlt + '"></p><p><br></p>');
+      imageRangeRef.current = null;
+      handleEditorInput();
+    } catch (error) {
+      setErr(friendly(error, 'We could not upload that image. Please try again.'));
+    } finally {
+      setImageUploading(false);
+    }
+  }
+
+  function chooseInlineImage() {
+    const selection = window.getSelection();
+    if (selection && selection.rangeCount && editorRef.current?.contains(selection.anchorNode)) {
+      imageRangeRef.current = selection.getRangeAt(0).cloneRange();
+    }
+    imageInputRef.current?.click();
   }
 
   function handleEditorInput() {
@@ -249,6 +290,8 @@ function Editor() {
               <button type="button" className="btn ghost small writer-tool" title="Bold" aria-label="Bold" onMouseDown={(e) => e.preventDefault()} onClick={() => format('bold')}><b>B</b></button>
               <button type="button" className="btn ghost small writer-tool" title="Italic" aria-label="Italic" onMouseDown={(e) => e.preventDefault()} onClick={() => format('italic')}><i>I</i></button>
               <button type="button" className="btn ghost small writer-tool" title="Underline" aria-label="Underline" onMouseDown={(e) => e.preventDefault()} onClick={() => format('underline')}><u>U</u></button>
+              <button type="button" className="btn ghost small" onMouseDown={(e) => { const sel=window.getSelection(); if (sel && sel.rangeCount && editorRef.current?.contains(sel.anchorNode)) imageRangeRef.current=sel.getRangeAt(0).cloneRange(); }} onClick={chooseInlineImage} disabled={imageUploading}>{imageUploading ? 'Uploading image…' : '＋ Image'}</button>
+              <input ref={imageInputRef} type="file" accept="image/jpeg,image/png,image/webp" onChange={addInlineImage} hidden />
               <span className="writer-divider" aria-hidden="true" />
               <button type="button" className="btn ghost small" onMouseDown={(e) => e.preventDefault()} onClick={() => format('formatBlock', 'h2')}>Heading</button>
               <button type="button" className="btn ghost small" onMouseDown={(e) => e.preventDefault()} onClick={() => format('formatBlock', 'h3')}>Subheading</button>
