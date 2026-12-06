@@ -89,7 +89,7 @@ export default function MessagesPage() {
             <time>{timeLabel(item.created_at)}</time>
           </div>
         </div>)}
-        {!replies.length && <div className="px-chat-hint"><span>✦</span><p>This is your private conversation with Palixia. Send a reply whenever you're ready.</p></div>}
+        {!replies.length && <div className="px-chat-hint"><span></span><p>This is your private conversation with Palixia. Send a reply whenever you're ready.</p></div>}
         {error && <p className="px-error" role="alert">{error}</p>}
       </div>
 

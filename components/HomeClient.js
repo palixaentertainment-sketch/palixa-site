@@ -34,7 +34,7 @@ export default function Home({ initialTrending = [], initialTrendingLoaded = fal
   const [benefitIndex, setBenefitIndex] = useState(0);
   const [comingSoonBooks, setComingSoonBooks] = useState([]);
   const publishBenefits = [
-    { icon: '✦', title: 'Free to publish', text: 'Share your stories without a publishing fee.' },
+    { icon: '', title: 'Free to publish', text: 'Share your stories without a publishing fee.' },
     { icon: '♡', title: 'You keep your rights', text: 'Your original work remains yours.' },
     { icon: '⌕', title: 'Get discovered', text: 'Help new readers find your books and stories.' },
     { icon: '▤', title: 'Your own author page', text: 'Showcase your work in one place.' },
@@ -275,7 +275,7 @@ export default function Home({ initialTrending = [], initialTrendingLoaded = fal
         <div className="homehero-art" aria-hidden="true">
           <div className="hero-book hero-book-back"><span>NEW WORLDS</span><b>Find a story<br />that stays.</b></div>
           <div className="hero-book hero-book-front"><span>PALIXIA PICKS</span><b>Turn the<br />next page.</b><small>READ SOMETHING DIFFERENT</small></div>
-          <div className="hero-spark">✦</div>
+          <div className="hero-spark"></div>
         </div>
       </section>
 

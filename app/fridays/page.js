@@ -106,7 +106,7 @@ export default function PalixiaFridaysPage() {
   return (
     <main className="page fridays-page">
       <section className="fridays-hero">
-        <div className="fridays-spark" aria-hidden="true">✦</div>
+        <div className="fridays-spark" aria-hidden="true"></div>
         <p className="mono">EXPLORE · READ · SOLVE</p>
         <h1 className="h1">Palixia Fridays</h1>
         <p className="fridays-intro">A little story hunt for curious readers. Follow the clues across Palixia, read carefully, and see how far you get.</p>
@@ -137,7 +137,7 @@ export default function PalixiaFridaysPage() {
 
           {notStarted && <div className="fridays-callout">This hunt has been announced. Come back when it starts to unlock the first clue.</div>}
           {!notStarted && !closed && !user && <div className="fridays-callout">You need a Palixia account to submit answers and track your progress. <Link className="linkbtn" href="/login?next=%2Ffridays">Log in</Link> or <Link className="linkbtn" href="/signup">sign up</Link>.</div>}
-          {completed && <div className="fridays-complete"><span aria-hidden="true">✦</span><div><b>Hunt completed!</b><p>You solved every clue. Your progress has been recorded. Thanks for taking part!</p></div></div>}
+          {completed && <div className="fridays-complete"><span aria-hidden="true"></span><div><b>Hunt completed!</b><p>You solved every clue. Your progress has been recorded. Thanks for taking part!</p></div></div>}
           {closed && !completed && <div className="fridays-callout">This hunt has ended. Thanks for taking part. Check back for the next challenge.</div>}
 
           <div className="fridays-progress-head"><b>Your progress</b><span>{Math.min(solved, total)} of {total} clues solved</span></div>

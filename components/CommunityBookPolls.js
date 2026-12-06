@@ -80,7 +80,7 @@ export default function CommunityBookPolls() {
       const votes = poll.community_poll_votes || [], opts = poll.community_poll_options || [];
       const mine = user && votes.find(v => v.user_id === user.id), total = votes.length;
       return <article className="community-poll-card" key={poll.id}>
-        <div className="community-poll-byline"><span className="community-poll-mark" aria-hidden="true">✦</span><span><b>{poll.profiles?.name || 'Palixia reader'}</b><span className="fine"> asked the community</span></span><span className="community-poll-vote-count">{total} {total===1?'vote':'votes'}</span></div>
+        <div className="community-poll-byline"><span className="community-poll-mark" aria-hidden="true"></span><span><b>{poll.profiles?.name || 'Palixia reader'}</b><span className="fine"> asked the community</span></span><span className="community-poll-vote-count">{total} {total===1?'vote':'votes'}</span></div>
         <h3>{poll.question}</h3>
         <div className="community-poll-choices">{opts.map(option => {
           const count = votes.filter(v => v.option_id === option.id).length, pct = total ? Math.round(count/total*100) : 0;
