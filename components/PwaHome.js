@@ -9,7 +9,7 @@ import PalixiaFridaysBanner from '@/components/PalixiaFridaysBanner';
 
 export default function PwaHome({
   user, creatorBook, continueReading = [], followedUpdates = [], picks = [],
-  recommendationNote = '', trending = [], originals = [], featured = [], genres = [],
+  recommendationNote = '', trending = [], freshStories = [], originals = [], featured = [], genres = [],
 }) {
   return (
     <div className="page pwa-home">
@@ -78,6 +78,13 @@ export default function PwaHome({
 
       {trending.length > 0 && (
         <section><div className="sechead"><div><h2 className="h2">Trending Stories</h2><p className="fine">Popular with Palixia readers.</p></div><Link href="/discover?sort=most_read">See all</Link></div><div className="shelf">{trending.map((b) => <BookCard key={b.id} b={b} />)}</div></section>
+      )}
+ 
+      {freshStories.length > 0 && (
+        <section>
+          <div className="sechead"><div><h2 className="h2">Just Released</h2><p className="fine">Fresh stories and new chapters to discover.</p></div><Link href="/discover?sort=newest">See all</Link></div>
+          <div className="shelf">{freshStories.map((b) => <BookCard key={b.id} b={b} />)}</div>
+        </section>
       )}
 
       {originals.length > 0 && (
