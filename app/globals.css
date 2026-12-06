@@ -3168,3 +3168,11 @@ html.palixia-standalone .get-app-trigger, html.palixia-standalone .get-app-mobil
   .book-detail-page > .row { gap:.55rem; }
   .book-detail-page > .row .btn { padding:.7rem .85rem; font-size:.92rem; }
 }
+
+
+/* Homepage app install action */
+.home-install-wrap { display:grid; justify-items:start; gap:.45rem; margin:.85rem 0 .15rem; }
+.home-install-button { display:inline-flex; align-items:center; justify-content:center; gap:.55rem; min-height:2.8rem; padding:.7rem 1.05rem; border:1px solid rgba(124,58,237,.3); border-radius:999px; background:rgba(124,58,237,.08); color:var(--accent); font:inherit; font-size:.9rem; font-weight:750; cursor:pointer; transition:background .2s ease,transform .2s ease; }
+.home-install-button:hover { background:rgba(124,58,237,.14); transform:translateY(-1px); }
+.home-install-button span { font-size:1.15rem; line-height:1; }
+.home-install-help { max-width:28rem; margin:0; color:var(--muted); font-size:.78rem; line-height:1.5; }
