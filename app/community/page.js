@@ -319,7 +319,7 @@ export default function CommunityPage() {
       )}
 
       <section className="community-compose" id="community-compose">
-        <div className="community-compose-title"><div><p className="mono">YOUR VOICE BELONGS HERE</p><h2 className="h2">Start a conversation</h2></div><span className="community-compose-mark">✦</span></div>
+        <div className="community-compose-title"><div><p className="mono">YOUR VOICE BELONGS HERE</p><h2 className="h2">Start a conversation</h2></div><span className="community-compose-mark"></span></div>
         {user ? (
           <form className="stack" onSubmit={createPost}>
             <div className="community-compose-head">
