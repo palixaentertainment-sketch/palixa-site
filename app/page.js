@@ -28,13 +28,7 @@ export default function Home() {
   const [creatorBook, setCreatorBook] = useState(null);
   const [chapterMeta, setChapterMeta] = useState({});
   const [creatorBio, setCreatorBio] = useState('');
-  const publishBenefits = [
-    { icon: '✦', title: 'Free to publish', text: 'Share your stories without a publishing fee.' },
-    { icon: '♡', title: 'You keep your rights', text: 'Your original work remains yours.' },
-    { icon: '⌕', title: 'Get discovered', text: 'Help new readers find your books and stories.' },
-    { icon: '▤', title: 'Your own author page', text: 'Showcase your work in one place.' },
-    { icon: '♡', title: 'Earn through reader support', text: 'Readers can support authors through Palixia Sparks.' },
-  ];
+
 
   useEffect(() => {
     const standalone = () => window.matchMedia('(display-mode: standalone)').matches || window.matchMedia('(display-mode: minimal-ui)').matches || window.navigator.standalone === true;
@@ -374,7 +368,6 @@ export default function Home() {
   return (
     <main className="editorial-home">
       <section className="editorial-intro" aria-labelledby="editorial-title">
-        <nav className="editorial-site-links" aria-label="Explore Palixia"><Link href="/discover">Discover</Link><Link href="/categories">Genres</Link><Link href="/authors">Authors</Link><PublishLink>Publish</PublishLink></nav>
         <div className="editorial-intro-copy">
           <p className="editorial-kicker">PALIXIA · INDEPENDENT FICTION</p>
           <h1 id="editorial-title">Stories worth staying up for.</h1>
