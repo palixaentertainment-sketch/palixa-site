@@ -21,6 +21,8 @@ const BOOK_CARD_FIELDS = 'id,author_id,title,description,cover_url,book_type,tag
 export default function Home() {
   const { user } = useAuth();
   const [isInstalledPwa, setIsInstalledPwa] = useState(false);
+  const [installPrompt, setInstallPrompt] = useState(null);
+  const [installHelp, setInstallHelp] = useState(false);
   const [data, setData] = useState(null);
   const [featuredStories, setFeaturedStories] = useState([]);
   const [freshStories, setFreshStories] = useState([]);
@@ -57,6 +59,34 @@ export default function Home() {
       window.removeEventListener('appinstalled', syncStandalone);
     };
   }, []);
+
+  useEffect(() => {
+    const captureInstallPrompt = (event) => {
+      event.preventDefault();
+      setInstallPrompt(event);
+    };
+    const handleInstalled = () => {
+      setInstallPrompt(null);
+      setIsInstalledPwa(true);
+      setInstallHelp(false);
+    };
+    window.addEventListener('beforeinstallprompt', captureInstallPrompt);
+    window.addEventListener('appinstalled', handleInstalled);
+    return () => {
+      window.removeEventListener('beforeinstallprompt', captureInstallPrompt);
+      window.removeEventListener('appinstalled', handleInstalled);
+    };
+  }, []);
+
+  const handleInstallApp = async () => {
+    if (!installPrompt) {
+      setInstallHelp(true);
+      return;
+    }
+    await installPrompt.prompt();
+    const choice = await installPrompt.userChoice;
+    if (choice?.outcome === 'accepted') setInstallPrompt(null);
+  };
 
   useEffect(() => {
     let cancelled = false;
@@ -368,6 +398,18 @@ export default function Home() {
             <Link className="btn" href="/discover">Find your next read</Link>
             <PublishLink className="btn ghost">Publish your story</PublishLink>
           </div>
+          {!isInstalledPwa && (
+            <div className="home-install-wrap">
+              <button type="button" className="home-install-button" onClick={handleInstallApp}>
+                <span aria-hidden="true">↓</span> Download the Palixia App
+              </button>
+              {installHelp && (
+                <p className="home-install-help" role="status">
+                  To install Palixia, open your browser menu and choose “Install app” or “Add to Home screen”.
+                </p>
+              )}
+            </div>
+          )}
           <p className="homehero-free-note">Read for free. Publishing is free too. Readers can support the authors they love through Sparks.</p>
         </div>
         <div className="homehero-art" aria-hidden="true">
