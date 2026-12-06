@@ -6,7 +6,6 @@ import { supabase, configured } from '@/lib/supabase';
 import { useAuth } from '@/lib/auth';
 import Cover from '@/components/Cover';
 import PwaHome from '@/components/PwaHome';
-import NewsletterSignup from '@/components/NewsletterSignup';
 
 // Keep catalogue list queries lean: the view also exposes computed chapter_count/search fields.
 const BOOK_CARD_FIELDS = 'id,author_id,title,description,cover_url,book_type,tags,reads,featured,is_sample,created_at,genre_id,genre_name,genre_slug,author_name,author_username,author_avatar,story_status';
@@ -366,12 +365,12 @@ export default function Home() {
 
 
   return (
-    <main className="editorial-home">
+    <div className="editorial-home">
       <section className="editorial-intro" aria-labelledby="editorial-title">
         <div className="editorial-intro-copy">
           <p className="editorial-kicker">PALIXIA · INDEPENDENT FICTION</p>
-          <h1 id="editorial-title">Stories worth staying up for.</h1>
-          <p>Read independent web fiction for free. Publish your chapters and receive reader tips through Sparks.</p>
+          <h1 id="editorial-title">Independent web fiction.</h1>
+          <p>Read serialized stories for free. Publish your chapters and receive reader tips through Sparks.</p>
         </div>
         <nav className="editorial-genre-nav" aria-label="Browse by genre">
           {[
@@ -445,7 +444,6 @@ export default function Home() {
         <PublishLink className="editorial-writer-button">Upload your first chapter <span aria-hidden="true">→</span></PublishLink>
       </section>
 
-      <NewsletterSignup />
-    </main>
+    </div>
   );
 }
