@@ -1729,15 +1729,16 @@ html.palixia-standalone .get-app-trigger, html.palixia-standalone .get-app-mobil
 .promo-banner-stage > img, .promo-banner-image-link img { display:block; width:100%; height:100%; max-height:none; object-fit:contain; animation:promo-banner-enter 420ms ease both; }
 .promo-banner-image-link { width:100%; height:100%; display:grid; place-items:center; }
 .promo-banner-image-link { display:block; }
-.promo-banner-arrow { position:absolute; top:50%; z-index:2; display:grid; place-items:center; width:2.35rem; height:2.35rem; border:1px solid rgba(255,255,255,.75); border-radius:50%; background:rgba(30,16,48,.55); color:#fff; font-size:1.65rem; line-height:1; transform:translateY(-50%); backdrop-filter:blur(5px); }
-.promo-banner-arrow.prev { left:.75rem; }
-.promo-banner-arrow.next { right:.75rem; }
-.promo-banner-arrow:hover { background:rgba(30,16,48,.78); }
-.promo-banner-dots { position:absolute; left:50%; bottom:.75rem; z-index:2; display:flex; align-items:center; gap:.4rem; padding:.35rem .55rem; border-radius:99px; background:rgba(20,10,38,.42); transform:translateX(-50%); }
+.promo-banner-controls { display:grid; grid-template-columns:2.35rem minmax(0,1fr) 2.35rem; align-items:center; min-height:3.1rem; padding:.35rem .75rem; background:var(--surface); border-top:1px solid var(--line); }
+.promo-banner-arrow { position:static; z-index:1; display:grid; place-items:center; width:2.15rem; height:2.15rem; border:1px solid var(--line); border-radius:50%; background:var(--bg); color:var(--accent); font-size:1.55rem; line-height:1; }
+.promo-banner-arrow.prev { justify-self:start; }
+.promo-banner-arrow.next { justify-self:end; }
+.promo-banner-arrow:hover { background:var(--soft); }
+.promo-banner-dots { position:static; justify-self:center; display:flex; align-items:center; gap:.4rem; padding:.35rem .55rem; border-radius:99px; background:var(--soft); }
 .promo-banner-dots button { width:.45rem; height:.45rem; border-radius:50%; background:rgba(255,255,255,.65); transition:width 180ms ease, background 180ms ease; }
 .promo-banner-dots button.active { width:1.15rem; border-radius:99px; background:#fff; }
 @keyframes promo-banner-enter { from { opacity:.65; transform:translateX(12px); } to { opacity:1; transform:translateX(0); } }
-@media(max-width:38rem) { .promo-banner-carousel { margin:0 0 1rem; border-radius:12px; } .promo-banner-stage { aspect-ratio:16 / 7; } .promo-banner-arrow { width:1.9rem; height:1.9rem; font-size:1.35rem; } .promo-banner-arrow.prev { left:.45rem; } .promo-banner-arrow.next { right:.45rem; } .promo-banner-dots { bottom:.45rem; } }
+@media(max-width:38rem) { .promo-banner-carousel { margin:0 0 1rem; border-radius:12px; } .promo-banner-stage { aspect-ratio:16 / 7; } .promo-banner-controls { min-height:2.7rem; padding:.3rem .55rem; } .promo-banner-arrow { width:1.85rem; height:1.85rem; font-size:1.3rem; } .promo-banner-dots { gap:.35rem; } }
 @media(prefers-reduced-motion:reduce) { .promo-banner-stage > img, .promo-banner-image-link img { animation:none; } .promo-banner-dots button { transition:none; } }
 
 
