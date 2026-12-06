@@ -41,7 +41,7 @@ export default function BookPage() {
     // differently named relationship can make a real book look unpublished/missing.
     const { data, error } = await supabase
       .from('books')
-      .select('id,author_id,title,description,cover_url,book_type,status,reads,read_adjustment,is_sample,genre_id,like_count')
+      .select('id,author_id,title,description,cover_url,book_type,status,story_status,reads,read_adjustment,is_sample,genre_id,like_count')
       .eq('id', bookId)
       .maybeSingle();
 
@@ -196,45 +196,34 @@ export default function BookPage() {
       )}
 
       <div className="bhead">
-        <Cover b={{ ...book, author_name: author && author.name }} />
+        <Cover b={{ ...book, author_name: author && author.name }} showTags={false} />
         <div className="stack">
-          <p className="mono">{book.genres ? book.genres.name : 'Story'} &middot; {typeLabel(book.book_type)}</p>
+          <p className="mono book-detail-eyebrow">{book.genres ? book.genres.name : 'Story'} <span>·</span> {(book.story_status || 'ongoing') === 'completed' ? 'Completed' : (book.story_status || 'ongoing') === 'hiatus' ? 'Hiatus' : 'Ongoing'}</p>
           <h1 className="h1">{book.title}</h1>
           <p className="muted">by <Link className="linkbtn" href={'/author/' + (author ? author.username : '')}>{author ? author.name : 'Unknown'}</Link>{' '}<ProfileBadge type={authorBadge} /></p>
           <dl className="facts">
-            {isOwner && <div><dt>Reads</dt><dd>{fmtNum(Math.max(0, Number(book.reads || 0) + Number(book.read_adjustment || 0)))}</dd></div>}
             <div><dt>Chapters</dt><dd>{live.length}</dd></div>
             {totalWords !== null && <div><dt>Words</dt><dd>{fmtNum(totalWords)}</dd></div>}
-            <div><dt>Format</dt><dd>{typeLabel(book.book_type)}</dd></div>
+            <div><dt>Reads</dt><dd>{fmtNum(Math.max(0, Number(book.reads || 0) + Number(book.read_adjustment || 0)))}</dd></div>
           </dl>
         </div>
       </div>
 
-      <div className="row">
-        <LikeButton kind="book" id={book.id} count={book.like_count} authorId={book.author_id} />
-        {user && user.id !== book.author_id && <button type="button" className="btn ghost" onClick={reportBook}>Report book</button>}
+      <div className="book-detail-actions">
         {readTarget ? (
-          <Link className="btn" href={'/read/' + readTarget}>{resumeId ? 'Continue reading' : 'Read Now'}</Link>
+          <Link className="btn book-read-primary" href={'/read/' + readTarget}>{resumeId ? 'Continue reading' : 'Read Now'}</Link>
         ) : (
-          <button type="button" className="btn" disabled>No chapters yet</button>
+          <button type="button" className="btn book-read-primary" disabled>No chapters yet</button>
         )}
-        <button type="button" className={'btn ghost' + (saved ? ' on' : '')} aria-pressed={saved} onClick={toggleSave}>{saved ? 'Saved' : 'Save'}</button>
-        {!isOwner && (
-          <button type="button" className={'btn ghost' + (following ? ' on' : '')} aria-pressed={following} onClick={toggleFollow}>{following ? 'Following' : 'Follow Author'}</button>
-        )}
-        
-        {isOwner && <Link className="btn ghost" href={'/dashboard/books/' + book.id}>Edit</Link>}
-        <button type="button" className="btn ghost" onClick={shareBook}>Share</button>
+        <div className="book-action-tools" aria-label="Book actions">
+          <LikeButton kind="book" id={book.id} count={book.like_count} authorId={book.author_id} className="book-action-tool" />
+          <button type="button" className={'book-action-tool' + (saved ? ' on' : '')} aria-pressed={saved} onClick={toggleSave}><span aria-hidden="true">▣</span><span>{saved ? 'Saved' : 'Save'}</span></button>
+          <button type="button" className="book-action-tool" onClick={shareBook}><span aria-hidden="true">↗</span><span>Share</span></button>
+          {!isOwner && <button type="button" className={'book-action-tool' + (following ? ' on' : '')} aria-pressed={following} onClick={toggleFollow}><span aria-hidden="true">＋</span><span>{following ? 'Following' : 'Follow'}</span></button>}
+          {isOwner && <Link className="book-action-tool" href={'/dashboard/books/' + book.id}><span aria-hidden="true">✎</span><span>Edit</span></Link>}
+        </div>
+        {user && user.id !== book.author_id && <button type="button" className="book-report-link" onClick={reportBook}>Report book</button>}
       </div>
-      {!isOwner && (
-        <section className="tip-author-section" aria-label="Support the author">
-          <div className="tip-author-section-copy">
-            <h2>Palixia Sparks</h2>
-            <p>Readers can support independent authors through Sparks on Palixia.</p>
-          </div>
-          <TipAuthor authorName={author?.name} authorId={book.author_id} bookId={book.id} />
-        </section>
-      )}
       {resumeId && progress && <p className="fine">You are {progress.progress}% through this book.</p>}
       {msg && <p className="msg-err" role="alert">{msg} {!user && <Link className="linkbtn" href={'/login?next=/book/' + id}>Log in</Link>}</p>}
 
@@ -272,6 +261,16 @@ export default function BookPage() {
           </ol>
         )}
       </section>
+
+      {!isOwner && (
+        <section className="tip-author-section" aria-label="Support the author">
+          <div className="tip-author-section-copy">
+            <h2>Palixia Sparks</h2>
+            <p>Readers can support independent authors through Sparks on Palixia.</p>
+          </div>
+          <TipAuthor authorName={author?.name} authorId={book.author_id} bookId={book.id} />
+        </section>
+      )}
 
       {author && (
         <section>
