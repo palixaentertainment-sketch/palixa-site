@@ -45,7 +45,7 @@ export default function PwaHome({
 
       {user && continueReading.length > 0 && (
         <section>
-          <div className="sechead"><div><h2 className="h2">Continue Reading</h2><p className="fine">Pick up right where you stopped.</p></div><Link href="/authors">Discover writers</Link></div>
+          <div className="sechead"><div><h2 className="h2">Continue Reading</h2><p className="fine">Pick up right where you stopped.</p></div><Link href="/library">Your library</Link></div>
           <div className="shelf">
             {continueReading.map((b) => (
               <Link key={b.id} href={b.chapter_id ? '/read/' + b.chapter_id : '/book/' + b.id} className="bcard continue-card">
@@ -59,7 +59,7 @@ export default function PwaHome({
 
       {user && followedUpdates.length > 0 && (
         <section>
-          <div className="sechead"><div><h2 className="h2">New chapters from authors you follow</h2><p className="fine">Fresh updates from your favourite writers.</p></div><Link href="/library">Your library</Link></div>
+          <div className="sechead"><div><h2 className="h2">New chapters from authors you follow</h2><p className="fine">Fresh updates from your favourite writers.</p></div><Link href="/authors">Discover writers</Link></div>
           <div className="shelf">
             {followedUpdates.map((chapter) => (
               <Link key={chapter.id} href={'/read/' + chapter.id} className="bcard">
