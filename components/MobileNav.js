@@ -1,6 +1,7 @@
 'use client';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
+import { useEffect, useState } from 'react';
 import { useAuth } from '@/lib/auth';
 import { openInstallApp } from '@/components/InstallAppPrompt';
 
@@ -9,6 +10,20 @@ const ICON = { fill: 'none', stroke: 'currentColor', strokeWidth: 1.8, strokeLin
 export default function MobileNav() {
   const pathname = usePathname() || '/';
   const { user } = useAuth();
+  const [showInstall, setShowInstall] = useState(true);
+  useEffect(() => {
+    const standalone = () => window.matchMedia('(display-mode: standalone)').matches || window.matchMedia('(display-mode: minimal-ui)').matches || window.navigator.standalone === true;
+    const sync = () => setShowInstall(!standalone());
+    sync();
+    const onInstalled = () => setShowInstall(false);
+    window.addEventListener('appinstalled', onInstalled);
+    const media = window.matchMedia('(display-mode: standalone)');
+    media.addEventListener?.('change', sync);
+    return () => {
+      window.removeEventListener('appinstalled', onInstalled);
+      media.removeEventListener?.('change', sync);
+    };
+  }, []);
   const items = [
     { href: '/', label: 'Home', match: (p) => p === '/', icon: <path d="M3 11l9-8 9 8v10a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z" /> },
     { href: '/discover', label: 'Discover', match: (p) => p.startsWith('/discover') || p.startsWith('/book') || p.startsWith('/categories') || p.startsWith('/authors') || p.startsWith('/author/'), icon: <><circle cx="11" cy="11" r="7" /><path d="M21 21l-4.3-4.3" /></> },
@@ -25,7 +40,7 @@ export default function MobileNav() {
             {it.label}
           </Link>
         ))}
-        <button type="button" className="bn bn-app get-app-mobile" onClick={openInstallApp} aria-label="Get the Palixia app"><svg viewBox="0 0 24 24" {...ICON}><path d="M12 3v12m-5-5 5 5 5-5" /><path d="M5 17v3h14v-3" /></svg>Get App</button>
+        {showInstall && <button type="button" className="bn bn-app get-app-mobile" onClick={openInstallApp} aria-label="Get the Palixia app"><svg viewBox="0 0 24 24" {...ICON}><path d="M12 3v12m-5-5 5 5 5-5" /><path d="M5 17v3h14v-3" /></svg>Get App</button>}
       </div>
     </nav>
   );
