@@ -422,6 +422,23 @@ export default function Home() {
         </div>
       )}
 
+      <section className="home-motion-banner" aria-label="Palixia highlights">
+        <div className="home-motion-track">
+          <div className="home-motion-content">
+            <span>READ · PUBLISH · CONNECT</span><i aria-hidden="true">✦</i>
+            <span>A home for independent stories</span><i aria-hidden="true">✦</i>
+            <span>Read freely. Discover something new.</span><i aria-hidden="true">✦</i>
+            <span>Support writers with Sparks</span><i aria-hidden="true">✦</i>
+          </div>
+          <div className="home-motion-content" aria-hidden="true">
+            <span>READ · PUBLISH · CONNECT</span><i>✦</i>
+            <span>A home for independent stories</span><i>✦</i>
+            <span>Read freely. Discover something new.</span><i>✦</i>
+            <span>Support writers with Sparks</span><i>✦</i>
+          </div>
+        </div>
+      </section>
+
       {data && data.trending.length > 0 && (
         <section className="home-shelf-section home-trending">
           <div className="sechead"><div><span className="home-section-kicker">WHAT READERS ARE INTO</span><h2 className="h2">Trending now</h2></div><Link href="/discover?sort=most_read">See all</Link></div>
