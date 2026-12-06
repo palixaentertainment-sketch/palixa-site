@@ -27,6 +27,7 @@ export default function Home() {
   const [featuredStories, setFeaturedStories] = useState([]);
   const [freshStories, setFreshStories] = useState([]);
   const [quickReads, setQuickReads] = useState([]);
+  const [readerPicks, setReaderPicks] = useState([]);
   const [originals, setOriginals] = useState([]);
   const [genres, setGenres] = useState([]);
   const [authors, setAuthors] = useState([]);
@@ -176,6 +177,9 @@ export default function Home() {
     loadOptional('Fresh stories',
       supabase.from('book_cards').select(BOOK_CARD_FIELDS).order('created_at', { ascending: false }).limit(8),
       (freshData) => setFreshStories(freshData));
+    loadOptional('Readers picks',
+      supabase.from('book_cards').select(BOOK_CARD_FIELDS).order('reads', { ascending: false }).limit(20),
+      (pickData) => setReaderPicks(pickData));
     loadOptional('Quick reads',
       supabase.from('book_cards').select(BOOK_CARD_FIELDS).eq('genre_slug', 'short-stories').order('reads', { ascending: false }).limit(8),
       (quickReadData) => setQuickReads(quickReadData));
@@ -388,6 +392,8 @@ export default function Home() {
   }, [user?.id]);
 
   const featured = data && featuredStories.length ? featuredStories : data ? data.trending.slice(0, 3) : [];
+  const trendingIds = new Set((data?.trending || []).map((book) => book.id));
+  const visibleReaderPicks = readerPicks.filter((book) => !trendingIds.has(book.id)).slice(0, 8);
   const picks = user ? (recommended.length ? recommended : (data ? data.trending.slice(0, 8) : [])) : [];
 
   if (isInstalledPwa) {
@@ -398,6 +404,7 @@ export default function Home() {
         continueReading={continueReading}
         followedUpdates={followedUpdates}
         picks={picks}
+        readerPicks={visibleReaderPicks}
         recommendationNote={recommendationNote}
         trending={data?.trending || []}
         freshStories={freshStories}
@@ -443,6 +450,13 @@ export default function Home() {
         <section className="home-shelf-section home-trending">
           <div className="sechead"><div><span className="home-section-kicker">WHAT READERS ARE INTO</span><h2 className="h2">Trending now</h2></div><Link href="/discover?sort=most_read">See all</Link></div>
           <div className="shelf home-book-shelf">{data.trending.map((b) => <BookCard key={b.id} b={b} />)}</div>
+        </section>
+      )}
+
+      {visibleReaderPicks.length > 0 && (
+        <section className="home-shelf-section home-readers-picks">
+          <div className="sechead"><div><span className="home-section-kicker">LOVED BY THE COMMUNITY</span><h2 className="h2">Readers’ picks</h2></div><Link href="/discover?sort=most_read">Explore</Link></div>
+          <div className="shelf home-book-shelf">{visibleReaderPicks.map((b) => <BookCard key={b.id} b={b} />)}</div>
         </section>
       )}
 
@@ -499,6 +513,13 @@ export default function Home() {
             <Link className="btn small" href={'/book/' + creatorBook.id}>Meet the creator</Link>
           </div>
           <Link className="creator-week-cover" href={'/book/' + creatorBook.id} aria-label={'Read ' + creatorBook.title}><Cover b={creatorBook} /></Link>
+        </section>
+      )}
+
+      {quickReads.length > 0 && (
+        <section className="home-shelf-section home-quick-reads">
+          <div className="sechead"><div><span className="home-section-kicker">A STORY FOR YOUR SPARE MOMENTS</span><h2 className="h2">Quick reads</h2></div><Link href="/discover?genre=short-stories">More short stories</Link></div>
+          <div className="shelf home-book-shelf">{quickReads.map((b) => <BookCard key={b.id} b={b} />)}</div>
         </section>
       )}
 
