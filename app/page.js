@@ -532,6 +532,12 @@ export default function Home() {
 
       {!configured && <p className="notice">Palixia is not connected to its database yet. Follow the setup steps in README.md, then reload this page.</p>}
       {failed && <p className="notice">Some stories could not load right now. Please refresh the page and try again.</p>}
+      {data && data.trending.length === 0 && featuredStories.length === 0 && configured && !failed && (
+        <div className="empty">
+          <div><b>No stories are published yet.</b><p>Be the first. Create an author account and publish a book.</p></div>
+          <PublishLink className="btn">Publish your story</PublishLink>
+        </div>
+      )}
       {user && continueReading.length > 0 && (
         <section>
           <div className="sechead"><div><h2 className="h2">Pick up where you left off</h2><p className="fine">Your reading, right where you stopped.</p></div><Link href="/library">Your library</Link></div>
@@ -573,6 +579,17 @@ export default function Home() {
           <div className="sechead"><div><h2 className="h2">Picked for you</h2><p className="fine">{recommendationNote || 'Finding stories you might enjoy.'}</p></div><Link href="/discover">Explore all</Link></div>
           {picks.length > 0 ? <div className="shelf">{picks.map((b) => <BookCard key={b.id} b={b} />)}</div> : <p className="muted">More recommendations will appear as stories are published.</p>}
         </section>
+      )}
+
+      {originals.length > 0 && (
+        <section className="palixia-originals">
+          <div className="sechead"><div><h2 className="h2">Palixia Originals</h2><p className="fine">Stories created by Palixia, made for our readers.</p></div><Link href="/discover">Explore stories</Link></div>
+          <div className="shelf">{originals.map((b) => <BookCard key={b.id} b={b} badge="PALIXIA ORIGINAL" />)}</div>
+        </section>
+      )}
+
+      {data && data.trending.length > 0 && (
+        <section><div className="sechead"><div><h2 className="h2">Trending now</h2><p className="fine">Popular with readers.</p></div><Link href="/discover?sort=most_read">See all</Link></div><div className="shelf">{data.trending.map((b) => <BookCard key={b.id} b={b} />)}</div></section>
       )}
 
       {freshStories.length > 0 && (
