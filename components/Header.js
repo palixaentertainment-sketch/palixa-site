@@ -140,7 +140,7 @@ export default function Header() {
       </div>
       {fridayAnnouncement && (
         <div className="fridays-site-announcement">
-          <span className="fridays-announcement-mark" aria-hidden="true">✦</span>
+          <span className="fridays-announcement-mark" aria-hidden="true"></span>
           <span><b>{huntUpcoming ? 'Coming up on Palixia Fridays:' : 'Palixia Fridays is live:'}</b> {fridayAnnouncement.title}</span>
           <Link href="/fridays">{huntUpcoming ? 'Get ready' : 'Join the hunt'} <span aria-hidden="true">→</span></Link>
         </div>
