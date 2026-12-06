@@ -22,7 +22,7 @@ export default function Home() {
   const { user } = useAuth();
   const [isInstalledPwa, setIsInstalledPwa] = useState(false);
   const [installPrompt, setInstallPrompt] = useState(null);
-  const [installHelp, setInstallHelp] = useState(false);
+  const [installHelp, setInstallHelp] = useState('');
   const [data, setData] = useState(null);
   const [featuredStories, setFeaturedStories] = useState([]);
   const [freshStories, setFreshStories] = useState([]);
@@ -68,7 +68,7 @@ export default function Home() {
     const handleInstalled = () => {
       setInstallPrompt(null);
       setIsInstalledPwa(true);
-      setInstallHelp(false);
+      setInstallHelp('');
     };
     window.addEventListener('beforeinstallprompt', captureInstallPrompt);
     window.addEventListener('appinstalled', handleInstalled);
@@ -80,12 +80,34 @@ export default function Home() {
 
   const handleInstallApp = async () => {
     if (!installPrompt) {
-      setInstallHelp(true);
+      const ua = window.navigator.userAgent || '';
+      const isIOS = /iPad|iPhone|iPod/.test(ua);
+      const isAndroid = /Android/.test(ua);
+      const isSafari = /^((?!chrome|android).)*safari/i.test(ua);
+      if (isIOS) {
+        setInstallHelp('On iPhone or iPad: open this page in Safari, tap the Share button, then choose “Add to Home Screen”.');
+      } else if (isAndroid) {
+        setInstallHelp('On Android: open Palixia in Chrome, tap ⋮ in the top-right corner, then choose “Install app”. If you see “Add to Home screen” instead, choose that. If neither appears, update Chrome and reload Palixia.');
+      } else if (isSafari) {
+        setInstallHelp('In Safari: use the Share menu and choose “Add to Dock” or “Add to Home Screen”, if available on your device.');
+      } else {
+        setInstallHelp('Your browser has not offered its install prompt yet. Open the browser menu and look for “Install Palixia” or “Install app”.');
+      }
       return;
     }
-    await installPrompt.prompt();
-    const choice = await installPrompt.userChoice;
-    if (choice?.outcome === 'accepted') setInstallPrompt(null);
+    try {
+      await installPrompt.prompt();
+      const choice = await installPrompt.userChoice;
+      if (choice?.outcome === 'accepted') {
+        setInstallPrompt(null);
+        setInstallHelp('');
+      } else {
+        setInstallHelp('No problem. You can install Palixia whenever you are ready.');
+      }
+    } catch (error) {
+      console.warn('[Palixia install] Native install prompt failed:', error);
+      setInstallHelp('The automatic install prompt is unavailable right now. Open your browser menu and choose “Install app” or “Add to Home screen”.');
+    }
   };
 
   useEffect(() => {
@@ -401,13 +423,9 @@ export default function Home() {
           {!isInstalledPwa && (
             <div className="home-install-wrap">
               <button type="button" className="home-install-button" onClick={handleInstallApp}>
-                <span aria-hidden="true">↓</span> Download the Palixia App
+                <span aria-hidden="true">↓</span> {installPrompt ? 'Install Palixia' : 'Download the Palixia App'}
               </button>
-              {installHelp && (
-                <p className="home-install-help" role="status">
-                  To install Palixia, open your browser menu and choose “Install app” or “Add to Home screen”.
-                </p>
-              )}
+              {installHelp && <p className="home-install-help" role="status">{installHelp}</p>}
             </div>
           )}
           <p className="homehero-free-note">Read for free. Publishing is free too. Readers can support the authors they love through Sparks.</p>
