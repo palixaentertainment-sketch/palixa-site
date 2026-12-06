@@ -187,6 +187,7 @@ export default function BookPage() {
 
   return (
     <>
+      <div className="book-detail-page">
       {book.status !== 'published' && (
         <p className="notice">
           This book is {book.status === 'draft' ? 'a draft' : 'unpublished'}, so only you can see it.{' '}
@@ -288,6 +289,7 @@ export default function BookPage() {
       )}
 
       {profile && profile.status === 'suspended' && <p className="fine">Your account is suspended.</p>}
+      </div>
     </>
   );
 }
