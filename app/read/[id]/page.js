@@ -34,6 +34,8 @@ export default function Reader() {
   const [pct, setPct] = useState(0);
   const [msg, setMsg] = useState('');
   const [chapterHtml, setChapterHtml] = useState('');
+  const [offlineSaved, setOfflineSaved] = useState(false);
+  const [offlineBusy, setOfflineBusy] = useState(false);
   const barRef = useRef(null);
   const frac = useRef(0);
   const saveTimer = useRef(null);
@@ -101,6 +103,51 @@ export default function Reader() {
   useEffect(() => {
     if (ch) setChapterHtml(richTextToDisplayHtml(ch.content || ''));
   }, [ch]);
+  useEffect(() => {
+    if (!ch || typeof indexedDB === 'undefined') { setOfflineSaved(false); return; }
+    const request = indexedDB.open('palixia-offline-books', 1);
+    request.onupgradeneeded = () => {
+      if (!request.result.objectStoreNames.contains('chapters')) request.result.createObjectStore('chapters', { keyPath: 'id' });
+    };
+    request.onsuccess = () => {
+      const db = request.result;
+      const query = db.transaction('chapters', 'readonly').objectStore('chapters').get(ch.id);
+      query.onsuccess = () => setOfflineSaved(Boolean(query.result));
+      query.onerror = () => setOfflineSaved(false);
+    };
+    request.onerror = () => setOfflineSaved(false);
+  }, [ch]);
+
+  async function downloadCurrentChapter() {
+    if (!user || !ch || !book || ch.status !== 'published' || book.status !== 'published' || isComic) return;
+    setOfflineBusy(true);
+    setMsg('');
+    try {
+      await new Promise((resolve, reject) => {
+        const request = indexedDB.open('palixia-offline-books', 1);
+        request.onupgradeneeded = () => {
+          if (!request.result.objectStoreNames.contains('chapters')) request.result.createObjectStore('chapters', { keyPath: 'id' });
+        };
+        request.onerror = () => reject(request.error);
+        request.onsuccess = () => {
+          const db = request.result;
+          const tx = db.transaction('chapters', 'readwrite');
+          tx.objectStore('chapters').put({
+            id: ch.id, book_id: book.id, chapter_number: ch.chapter_number,
+            title: ch.title, content: ch.content || '', status: ch.status,
+            book_title: book.title, author_name: '', cachedAt: Date.now()
+          });
+          tx.oncomplete = resolve;
+          tx.onerror = () => reject(tx.error);
+        };
+      });
+      setOfflineSaved(true);
+      setMsg('Chapter saved on this device. You can read it from My Books when offline.');
+    } catch {
+      setMsg('This chapter could not be saved. Check your device storage and try again.');
+    } finally { setOfflineBusy(false); }
+  }
+
 
   // Per-reader state and read tracking. Wait for auth to resolve so a signed-in
   // reader is never briefly counted as a guest during initial page load.
@@ -277,6 +324,11 @@ export default function Reader() {
             <strong>{book.title}</strong>
             <span className="fine">Chapter {ch.chapter_number} of {total || ch.chapter_number} &middot; {bookPct}% of book</span>
           </div>
+          {user && ch.status === 'published' && book.status === 'published' && !isComic && (
+            <button type="button" className="rbtn" onClick={downloadCurrentChapter} disabled={offlineBusy || offlineSaved}>
+              {offlineBusy ? 'Saving…' : offlineSaved ? 'Downloaded ✓' : '↓ Download'}
+            </button>
+          )}
           <button type="button" className="rbtn rchapters-toggle" aria-expanded={chapterListOpen} aria-controls="reader-chapter-list" onClick={() => setChapterListOpen((open) => !open)}>Chapters <span>{total || '—'}</span></button>
           <button type="button" className="rbtn" aria-pressed={panel} aria-expanded={panel} onClick={() => setPanel(!panel)}>Aa</button>
           <button type="button" className="rbtn" aria-pressed={marked} onClick={toggleBookmark} aria-label={marked ? 'Remove bookmark' : 'Bookmark this chapter'}>{marked ? 'Saved' : 'Mark'}</button>
