@@ -3452,3 +3452,24 @@ html.palixia-standalone .get-app-trigger, html.palixia-standalone .get-app-mobil
   .home-motion-track { animation-duration:29s; }
 }
 @media (prefers-reduced-motion:reduce) { .home-motion-track { animation:none; } .home-motion-content[aria-hidden="true"] { display:none; } }
+
+
+/* Homepage genre pills: maintain clear contrast in both colour themes. */
+.home-genres .gcard {
+  color: #4b2675;
+  background: linear-gradient(135deg, #f0e7ff 0%, #e6d8fb 100%);
+  border-color: #d8c5f2;
+}
+.home-genres .gcard::after {
+  background: #b99be9;
+  opacity: .28;
+}
+:root[data-theme="dark"] .home-genres .gcard {
+  color: #f1e8ff;
+  background: linear-gradient(135deg, #38234f 0%, #2b1b3d 100%);
+  border-color: #59416f;
+}
+:root[data-theme="dark"] .home-genres .gcard::after {
+  background: #9b72d0;
+  opacity: .24;
+}
