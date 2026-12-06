@@ -144,19 +144,44 @@ export default function OfflineBooksPage() {
       {error && <p className="notice" role="alert">{error}</p>}
 
       <section className="stack" style={{ gap: '.8rem' }}>
-        <div className="sechead"><div><h2 className="h2">Downloaded</h2><p className="fine">{offlineBooks.length} {offlineBooks.length === 1 ? 'book' : 'books'} saved on this device</p></div></div>
-        {offlineBooks.length ? <div className="offline-list">{offlineBooks.map((b) => (
-          <article className="offline-card" key={b.id}>
-            <div className="offline-cover"><span>{b.title}</span></div>
-            <div className="offline-details"><h3>{b.title}</h3><p className="fine">{b.author_name}</p><p className="fine">{b.chapters.length} {b.chapters.length === 1 ? 'chapter' : 'chapters'} saved</p>
-              
-        {notDownloaded.length ? <div className="offline-list">{notDownloaded.map((b) => (
-          <article className="offline-card" key={b.id}>
-            <div className="offline-cover"><span>{b.title}</span></div>
-            <div className="offline-details"><h3>{b.title}</h3><p className="fine">{b.author_name}</p><button className="btn small" type="button" disabled={busy === b.id} onClick={() => downloadBook(b)}>{busy === b.id ? 'Downloading…' : '↓ Download book'}</button></div>
-          </article>
-        ))}</div> : <p className="muted">No other books in your library yet. Save a book or start reading one to find it here.</p>}
-      </section>}
+        <div className="sechead">
+          <div><h2 className="h2">Downloaded</h2><p className="fine">{offlineBooks.length} {offlineBooks.length === 1 ? 'book' : 'books'} saved on this device</p></div>
+        </div>
+        {offlineBooks.length ? (
+          <div className="offline-list">
+            {offlineBooks.map((b) => (
+              <article className="offline-card" key={b.id}>
+                <div className="offline-cover"><span>{b.title}</span></div>
+                <div className="offline-details">
+                  <h3>{b.title}</h3>
+                  <p className="fine">{b.author_name}</p>
+                  <p className="fine">{b.chapters.length} {b.chapters.length === 1 ? 'chapter' : 'chapters'} saved</p>
+                  <button className="btn small danger" type="button" onClick={() => removeDownload(b.id)}>Remove download</button>
+                </div>
+              </article>
+            ))}
+          </div>
+        ) : <p className="muted">You haven’t downloaded any books on this device yet.</p>}
+      </section>
+
+      <section className="stack" style={{ gap: '.8rem' }}>
+        <div className="sechead"><div><h2 className="h2">Your library</h2><p className="fine">Books you can download for offline reading</p></div></div>
+        {notDownloaded.length ? (
+          <div className="offline-list">
+            {notDownloaded.map((b) => (
+              <article className="offline-card" key={b.id}>
+                <div className="offline-cover"><span>{b.title}</span></div>
+                <div className="offline-details">
+                  <h3>{b.title}</h3>
+                  <p className="fine">{b.author_name}</p>
+                  <button className="btn small" type="button" disabled={busy === b.id || !online} onClick={() => downloadBook(b)}>{busy === b.id ? 'Downloading…' : '↓ Download book'}</button>
+                </div>
+              </article>
+            ))}
+          </div>
+        ) : <p className="muted">No other books in your library yet. Save a book or start reading one to find it here.</p>}
+      </section>
+
       <p className="fine">Downloads are stored in this browser on this device. Clearing browser data may remove them. Offline downloads are personal and do not count as extra reads.</p>
       <style jsx>{`
         .offline-page { gap: 2rem; }
@@ -165,9 +190,8 @@ export default function OfflineBooksPage() {
         .offline-cover { flex:0 0 5rem; width:5rem; aspect-ratio:2/3; border-radius:5px; padding:.45rem; display:flex; align-items:center; justify-content:center; text-align:center; overflow:hidden; background:linear-gradient(145deg,#30105e,#8c65d8); color:#fff; font-family:var(--read); font-size:.72rem; font-weight:700; }
         .offline-details { min-width:0; display:grid; gap:.35rem; }
         .offline-details h3 { font-size:1rem; overflow-wrap:anywhere; }
-
-        .offline-empty { border:1px dashed var(--line); border-radius:10px; padding:1.5rem; display:grid; gap:.4rem; }
       `}</style>
     </main>
   );
+}
 }
