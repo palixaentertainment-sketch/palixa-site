@@ -111,7 +111,7 @@ export default function CommunityAnnouncement() {
         aria-describedby="community-announcement-body"
       >
         <div className="community-announcement-brand">
-          <span className="community-announcement-mark" aria-hidden="true">✦</span>
+          <span className="community-announcement-mark" aria-hidden="true"></span>
           <div>
             <p className="community-announcement-eyebrow">PALIXIA COMMUNITY</p>
             <p className="community-announcement-subtitle">A message for our readers</p>
