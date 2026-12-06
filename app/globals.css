@@ -3419,3 +3419,36 @@ html.palixia-standalone .get-app-trigger, html.palixia-standalone .get-app-mobil
   .home-creator-week { grid-template-columns: minmax(0,1fr) 6.2rem; }
   .home-creator-week .creator-week-cover { max-width: 6.2rem; }
 }
+
+
+/* Moving editorial ribbon inspired by a classic barber-pole signboard. */
+.home-motion-banner {
+  position:relative;
+  width:100%;
+  overflow:hidden;
+  padding:.78rem 0;
+  border:1px solid rgba(255,255,255,.2);
+  border-radius:12px;
+  background:linear-gradient(105deg,#32164f 0%,#6d35a5 48%,#432064 100%);
+  color:#fff;
+  box-shadow:0 7px 20px rgba(58,29,87,.12);
+  isolation:isolate;
+}
+.home-motion-banner::before,.home-motion-banner::after {
+  position:absolute; z-index:1; top:0; bottom:0; width:22px; content:""; pointer-events:none;
+}
+.home-motion-banner::before { left:0; background:linear-gradient(90deg,#432064,transparent); }
+.home-motion-banner::after { right:0; background:linear-gradient(270deg,#432064,transparent); }
+.home-motion-track { display:flex; width:max-content; animation:palixia-ribbon-scroll 34s linear infinite; }
+.home-motion-content { display:flex; flex:none; align-items:center; gap:1.45rem; padding-inline:.9rem; white-space:nowrap; }
+.home-motion-content span { font-size:.72rem; font-weight:750; letter-spacing:.095em; text-transform:uppercase; }
+.home-motion-content i { color:#d9baff; font-size:.8rem; font-style:normal; }
+.home-motion-banner:hover .home-motion-track { animation-play-state:paused; }
+@keyframes palixia-ribbon-scroll { from { transform:translateX(0); } to { transform:translateX(-50%); } }
+@media (max-width:51.99rem) {
+  .home-motion-banner { margin-bottom:.05rem; padding:.72rem 0; border-radius:10px; }
+  .home-motion-content { gap:1.1rem; padding-inline:.7rem; }
+  .home-motion-content span { font-size:.65rem; }
+  .home-motion-track { animation-duration:29s; }
+}
+@media (prefers-reduced-motion:reduce) { .home-motion-track { animation:none; } .home-motion-content[aria-hidden="true"] { display:none; } }
