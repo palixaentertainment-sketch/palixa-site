@@ -345,9 +345,6 @@ export default function Home({ initialTrending = [], initialTrendingLoaded = fal
         </section>
       )}
 
-
-      )}
-
       {originals.length > 0 && (
         <section className="palixia-originals">
           <div className="sechead"><div><h2 className="h2">Palixia Originals</h2><p className="fine">Stories created by Palixia, made for our readers.</p></div><Link href="/discover">Explore stories</Link></div>
@@ -365,7 +362,7 @@ export default function Home({ initialTrending = [], initialTrendingLoaded = fal
 
       {genres.length > 0 && (
         <section><div className="sechead"><div><h2 className="h2">Find your kind of story</h2><p className="fine">Browse by the mood or genre you love.</p></div><Link href="/categories">All genres</Link></div><div className="genres">{genres.map((g) => <Link key={g.id} href={'/discover?genre=' + g.slug} className="gcard" style={genreStyle(g.slug)}>{g.name}</Link>)}</div></section>
-
+      )}
 
       {creatorBook && (
         <section className="home-stories">
@@ -381,7 +378,6 @@ export default function Home({ initialTrending = [], initialTrendingLoaded = fal
 
       <HomepagePromotionalBanners />
       <PalixiaFridaysBanner />
-      )}
 
 
 
