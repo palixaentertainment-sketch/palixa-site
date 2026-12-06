@@ -352,7 +352,7 @@ function EarningsWallet() {
           <div>
             <div className="balance-top">
               <span className="balance-label">Available to withdraw</span>
-              <span className="wallet-mark" aria-hidden="true">✦</span>
+              <span className="wallet-mark" aria-hidden="true"></span>
             </div>
             <div className="balance-value">{naira(available)}</div>
             <p className="balance-note">Your available author balance</p>
@@ -444,7 +444,7 @@ function EarningsWallet() {
         <div className="wallet-section-title"><div><h2 className="h2">Earnings activity</h2><p className="muted" style={{marginTop:'.3rem'}}>A record of support and wallet movements.</p></div><button className="btn ghost small" type="button" onClick={load}>Refresh</button></div>
         {loading ? <p className="muted">Loading wallet…</p> : entries.length === 0 ? <p className="muted">You don't have any earnings yet. When readers support your stories, activity will appear here.</p> : <div>
           {entries.map((entry) => <div className="activity-row" key={entry.id}>
-            <span className="activity-icon" aria-hidden="true">{entry.entry_type === 'tip_credit' ? '✦' : '↗'}</span>
+            <span className="activity-icon" aria-hidden="true">{entry.entry_type === 'tip_credit' ? '' : '↗'}</span>
             <div className="activity-copy"><b>{entry.description || (entry.entry_type === 'tip_credit' ? 'Reader support' : 'Wallet adjustment')}</b><span className="fine">{new Date(entry.created_at).toLocaleString()} · {entry.status}</span></div>
             <b className="activity-amount">{naira(entry.amount_kobo)}</b>
           </div>)}
