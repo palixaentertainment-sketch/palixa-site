@@ -3503,12 +3503,12 @@ html.palixia-standalone .get-app-trigger, html.palixia-standalone .get-app-mobil
 }
 
 
-/* Continue Reading: show two compact cards at once, then swipe horizontally. */
+/* Continue Reading: one full card at a time, with horizontal swipe navigation. */
 .home-continue-panel {
   display:grid;
   grid-auto-flow:column;
   grid-template-columns:none;
-  grid-auto-columns:calc((100% - .85rem) / 2);
+  grid-auto-columns:100%;
   gap:.85rem;
   overflow-x:auto;
   overflow-y:hidden;
@@ -3519,37 +3519,36 @@ html.palixia-standalone .get-app-trigger, html.palixia-standalone .get-app-mobil
 }
 .home-continue-card {
   min-width:0;
+  width:100%;
   scroll-snap-align:start;
 }
 @media (max-width:600px) {
   .home-continue-panel {
-    grid-auto-columns:calc((100% - .65rem) / 2);
+    grid-auto-columns:100%;
     gap:.65rem;
     padding:.65rem;
   }
   .home-continue-card {
-    grid-template-columns:minmax(0,1fr);
-    align-content:start;
-    align-items:start;
-    gap:.45rem;
-    padding:.55rem;
+    grid-template-columns:4.55rem minmax(0,1fr);
+    align-items:center;
+    gap:.75rem;
+    padding:.65rem;
   }
   .home-continue-card > .cover {
-    width:100%;
-    max-width:5rem;
-    aspect-ratio:2 / 3;
-    justify-self:start;
+    width:4.55rem;
+    max-width:none;
+    aspect-ratio:3 / 4;
   }
-  .home-continue-details { gap:.28rem; }
-  .home-continue-details h3 { font-size:.8rem; line-height:1.2; }
-  .home-continue-author { font-size:.68rem; }
-  .home-continue-progress { height:5px; margin-top:.12rem; }
-  .home-continue-meta { align-items:flex-start; flex-direction:column; gap:.2rem; font-size:.65rem; }
-  .home-continue-action { font-size:.7rem; }
+  .home-continue-details { gap:.35rem; }
+  .home-continue-details h3 { font-size:.88rem; line-height:1.25; }
+  .home-continue-author { font-size:.73rem; }
+  .home-continue-progress { height:5px; }
+  .home-continue-meta { align-items:center; flex-direction:row; gap:.5rem; font-size:.68rem; }
+  .home-continue-action { font-size:.74rem; }
 }
 @media (max-width:360px) {
-  .home-continue-panel { grid-auto-columns:calc((100% - .55rem) / 2); gap:.55rem; padding:.55rem; }
-  .home-continue-card { padding:.45rem; }
-  .home-continue-card > .cover { max-width:4.25rem; }
-  .home-continue-details h3 { font-size:.75rem; }
+  .home-continue-panel { grid-auto-columns:100%; gap:.55rem; padding:.55rem; }
+  .home-continue-card { grid-template-columns:4.1rem minmax(0,1fr); padding:.55rem; }
+  .home-continue-card > .cover { width:4.1rem; }
+  .home-continue-details h3 { font-size:.82rem; }
 }
