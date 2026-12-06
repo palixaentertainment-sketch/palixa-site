@@ -11,7 +11,7 @@ const PAIRS = [
 ];
 
 // Accepts a row from the book_cards view, or a books row with an embedded profiles object.
-export default function Cover({ b }) {
+export default function Cover({ b, showStatus = true }) {
   const title = b.title || '';
   const author = b.author_name || (b.profiles && b.profiles.name) || '';
   const sum = Array.from(title).reduce((a, c) => a + c.charCodeAt(0), 0);
