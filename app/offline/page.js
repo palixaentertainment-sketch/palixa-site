@@ -2,62 +2,25 @@
 
 import { useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
-import { supabase } from '@/lib/supabase';
 import { useAuth } from '@/lib/auth';
-import Cover from '@/components/Cover';
+import { getOfflineChapters, removeOfflineChapter } from '@/lib/offlineChapters';
 
-const DB_NAME = 'palixia-offline-books';
-const STORE = 'chapters';
-
-function openDb() {
-  return new Promise((resolve, reject) => {
-    const request = indexedDB.open(DB_NAME, 1);
-    request.onupgradeneeded = () => {
-      const db = request.result;
-      if (!db.objectStoreNames.contains(STORE)) db.createObjectStore(STORE, { keyPath: 'id' });
-    };
-    request.onsuccess = () => resolve(request.result);
-    request.onerror = () => reject(request.error);
-  });
-}
-async function savedChapters() {
-  const db = await openDb();
-  return new Promise((resolve, reject) => {
-    const request = db.transaction(STORE, 'readonly').objectStore(STORE).getAll();
-    request.onsuccess = () => resolve(request.result || []);
-    request.onerror = () => reject(request.error);
-  });
-}
-async function saveChapters(rows) {
-  const db = await openDb();
-  return new Promise((resolve, reject) => {
-    const tx = db.transaction(STORE, 'readwrite');
-    rows.forEach((row) => tx.objectStore(STORE).put({ ...row, cachedAt: Date.now() }));
-    tx.oncomplete = () => resolve();
-    tx.onerror = () => reject(tx.error);
-  });
-}
-async function removeBookChapters(bookId) {
-  const rows = await savedChapters();
-  const db = await openDb();
-  return new Promise((resolve, reject) => {
-    const tx = db.transaction(STORE, 'readwrite');
-    rows.filter((row) => row.book_id === bookId).forEach((row) => tx.objectStore(STORE).delete(row.id));
-    tx.oncomplete = () => resolve();
-    tx.onerror = () => reject(tx.error);
-  });
-}
-
-export default function OfflineBooksPage() {
+export default function OfflineChaptersPage() {
   const { user, loading } = useAuth();
-  const [books, setBooks] = useState([]);
-  const [downloads, setDownloads] = useState([]);
-  const [busy, setBusy] = useState('');
-  const [error, setError] = useState('');
+  const [chapters, setChapters] = useState([]);
   const [online, setOnline] = useState(true);
-  const refreshDownloads = useCallback(async () => {
-    try { setDownloads(await savedChapters()); } catch { setDownloads([]); }
-  }, []);
+  const [error, setError] = useState('');
+  const [removing, setRemoving] = useState('');
+
+  const refresh = useCallback(async () => {
+    try {
+      const rows = await getOfflineChapters();
+      setChapters(rows.filter((row) => !user || !row.user_id || row.user_id === user.id)
+        .sort((a, b) => (a.book_title || '').localeCompare(b.book_title || '') || a.chapter_number - b.chapter_number));
+    } catch {
+      setError('Offline storage could not be opened on this device.');
+    }
+  }, [user]);
 
   useEffect(() => {
     setOnline(navigator.onLine);
@@ -65,114 +28,74 @@ export default function OfflineBooksPage() {
     const onOffline = () => setOnline(false);
     window.addEventListener('online', onOnline);
     window.addEventListener('offline', onOffline);
-    refreshDownloads();
-    return () => { window.removeEventListener('online', onOnline); window.removeEventListener('offline', onOffline); };
-  }, [refreshDownloads]);
+    refresh();
+    return () => {
+      window.removeEventListener('online', onOnline);
+      window.removeEventListener('offline', onOffline);
+    };
+  }, [refresh]);
 
-  useEffect(() => {
-    if (!user || !online) return;
-    let cancelled = false;
-    (async () => {
-      setError('');
-      const [progress, bookmarks] = await Promise.all([
-        supabase.from('reading_progress').select('book_id').eq('user_id', user.id),
-        supabase.from('bookmarks').select('book_id').eq('user_id', user.id).is('chapter_id', null),
-      ]);
-      if (progress.error || bookmarks.error) {
-        if (!cancelled) setError('We could not load your library. Please try again.');
-        return;
-      }
-      const ids = [...new Set([...(progress.data || []), ...(bookmarks.data || [])].map((r) => r.book_id).filter(Boolean))];
-      if (!ids.length) { if (!cancelled) setBooks([]); return; }
-      const result = await supabase.from('books')
-        .select('id,title,cover_url,book_type,is_sample,status,author_id')
-        .in('id', ids).eq('status', 'published');
-      if (result.error) { if (!cancelled) setError('We could not load book details. Please try again.'); return; }
-      const authorIds = [...new Set((result.data || []).map((b) => b.author_id).filter(Boolean))];
-      let profiles = [];
-      if (authorIds.length) {
-        const authors = await supabase.from('profiles').select('id,name').in('id', authorIds);
-        profiles = authors.data || [];
-      }
-      const names = Object.fromEntries(profiles.map((p) => [p.id, p.name]));
-      if (!cancelled) setBooks((result.data || []).map((b) => ({ ...b, author_name: names[b.author_id] || 'Palixia author' })));
-    })();
-    return () => { cancelled = true; };
-  }, [user, online]);
-
-  async function downloadBook(book) {
-    if (!online) { setError('Connect to the internet to download this story.'); return; }
-    setBusy(book.id); setError('');
+  async function removeDownload(chapterId) {
+    setRemoving(chapterId);
+    setError('');
     try {
-      const result = await supabase.from('chapters')
-        .select('id,book_id,chapter_number,title,content,status')
-        .eq('book_id', book.id).eq('status', 'published').order('chapter_number');
-      if (result.error) throw result.error;
-      if (!result.data || !result.data.length) throw new Error('No published chapters are available to download yet.');
-      await saveChapters(result.data.map((ch) => ({ ...ch, book_title: book.title, author_name: book.author_name })));
-      await refreshDownloads();
-    } catch (e) {
-      setError(e.message || 'Download failed. Please try again.');
-    } finally { setBusy(''); }
+      await removeOfflineChapter(chapterId);
+      await refresh();
+    } catch {
+      setError('Could not remove this chapter. Please try again.');
+    } finally {
+      setRemoving('');
+    }
   }
 
-  async function removeDownload(bookId) {
-    await removeBookChapters(bookId);
-    await refreshDownloads();
-  }
-
-  const downloadedIds = new Set(downloads.map((ch) => ch.book_id));
-  const downloadedBooks = books.filter((b) => downloadedIds.has(b.id));
-  const notDownloaded = books.filter((b) => !downloadedIds.has(b.id));
-  const offlineBooks = [...new Set(downloads.map((ch) => ch.book_id))].map((id) => {
-    const chapters = downloads.filter((ch) => ch.book_id === id).sort((a, b) => a.chapter_number - b.chapter_number);
-    return { id, title: chapters[0]?.book_title || 'Downloaded story', author_name: chapters[0]?.author_name || '', chapters };
-  });
-
-  if (loading) return <main className="page wrap"><p className="muted">Loading your library…</p></main>;
-  if (!user) return <main className="page wrap"><h1 className="h1">My Books</h1><p>Log in to manage your offline downloads.</p><Link className="btn" href="/login?next=%2Foffline">Log in</Link></main>;
+  if (loading) return <main className="page wrap"><p className="muted">Loading your downloads…</p></main>;
+  if (!user) return <main className="page wrap stack"><h1 className="h1">Downloaded Chapters</h1><p>Log in to access your personal offline downloads.</p><Link className="btn" href="/login?next=%2Foffline">Log in</Link></main>;
 
   return (
     <main className="page wrap offline-page">
       <div className="stack" style={{ gap: '.5rem' }}>
         <p className="mono">YOUR PERSONAL LIBRARY</p>
-        <h1 className="h1">My Books</h1>
-        <p className="muted">Download stories while online, then keep reading when you’re offline.</p>
-        <p className="fine">{online ? '● Connected · Downloads are available' : '○ Offline · Showing books saved on this device'}</p>
+        <h1 className="h1">Downloaded Chapters</h1>
+        <p className="muted">Read chapters you have saved on this device, even without an internet connection.</p>
+        <p className="fine">{online ? '● Connected · You can download more chapters from the reader' : '○ Offline · Your saved chapters are available'}</p>
       </div>
 
       {error && <p className="notice" role="alert">{error}</p>}
 
-      <section className="stack" style={{ gap: '.8rem' }}>
-        <div className="sechead"><div><h2 className="h2">Downloaded</h2><p className="fine">{offlineBooks.length} {offlineBooks.length === 1 ? 'book' : 'books'} saved on this device</p></div></div>
-        {offlineBooks.length ? <div className="offline-list">{offlineBooks.map((b) => (
-          <article className="offline-card" key={b.id}>
-            <div className="offline-cover"><span>{b.title}</span></div>
-            <div className="offline-details"><h3>{b.title}</h3><p className="fine">{b.author_name}</p><p className="fine">{b.chapters.length} chapters saved</p>
-              <div className="row"><Link className="btn small" href={'/offline/read/' + b.id}>Read offline</Link><button type="button" className="btn ghost small" onClick={() => removeDownload(b.id)}>Remove</button></div>
-            </div>
-          </article>
-        ))}</div> : <div className="empty offline-empty"><b>No downloads yet</b><p className="muted">Stories you save for offline reading will appear here.</p></div>}
-      </section>
+      {chapters.length ? (
+        <section className="offline-list" aria-label="Your downloaded chapters">
+          {chapters.map((chapter) => (
+            <article className="offline-card" key={chapter.id}>
+              <div className="offline-cover" aria-hidden="true">P</div>
+              <div className="offline-details">
+                <p className="fine">{chapter.book_title || 'Palixia story'}</p>
+                <h2>{chapter.title || 'Chapter ' + chapter.chapter_number}</h2>
+                <p className="fine">Chapter {chapter.chapter_number}{chapter.author_name ? ' · ' + chapter.author_name : ''}</p>
+                <div className="row">
+                  <Link className="btn small" href={'/offline/read/' + chapter.id}>Read offline</Link>
+                  <button type="button" className="btn ghost small" disabled={removing === chapter.id} onClick={() => removeDownload(chapter.id)}>{removing === chapter.id ? 'Removing…' : 'Remove'}</button>
+                </div>
+              </div>
+            </article>
+          ))}
+        </section>
+      ) : (
+        <div className="empty offline-empty">
+          <b>No downloaded chapters yet</b>
+          <p className="muted">Open a chapter while online and tap Download to save it on this device.</p>
+          <Link className="btn" href="/library">Go to your library</Link>
+        </div>
+      )}
 
-      {online && <section className="stack" style={{ gap: '.8rem' }}>
-        <div className="sechead"><div><h2 className="h2">Cloud</h2><p className="fine">Books in your Palixia library</p></div></div>
-        {notDownloaded.length ? <div className="offline-list">{notDownloaded.map((b) => (
-          <article className="offline-card" key={b.id}>
-            <div className="offline-cover"><span>{b.title}</span></div>
-            <div className="offline-details"><h3>{b.title}</h3><p className="fine">{b.author_name}</p><button className="btn small" type="button" disabled={busy === b.id} onClick={() => downloadBook(b)}>{busy === b.id ? 'Downloading…' : '↓ Download book'}</button></div>
-          </article>
-        ))}</div> : <p className="muted">No other books in your library yet. Save a book or start reading one to find it here.</p>}
-      </section>}
-      <p className="fine">Downloads are stored in this browser on this device. Clearing browser data may remove them. Offline downloads are personal and do not count as extra reads.</p>
+      <p className="fine">Each chapter is saved separately on this device. Downloads do not count as extra reads. Clearing browser data may remove them.</p>
       <style jsx>{`
-        .offline-page { gap: 2rem; }
-        .offline-list { display:grid; gap:.8rem; }
-        .offline-card { display:flex; align-items:center; gap:1rem; padding:.8rem; border:1px solid var(--line); border-radius:10px; background:var(--surface); min-width:0; }
-        .offline-cover { flex:0 0 5rem; width:5rem; aspect-ratio:2/3; border-radius:5px; padding:.45rem; display:flex; align-items:center; justify-content:center; text-align:center; overflow:hidden; background:linear-gradient(145deg,#30105e,#8c65d8); color:#fff; font-family:var(--read); font-size:.72rem; font-weight:700; }
+        .offline-page { display:grid; gap:1.5rem; }
+        .offline-list { display:grid; gap:.75rem; }
+        .offline-card { display:flex; align-items:center; gap:1rem; padding:.85rem; border:1px solid var(--line); border-radius:12px; background:var(--surface); min-width:0; }
+        .offline-cover { flex:0 0 3.5rem; width:3.5rem; aspect-ratio:3/4; border-radius:8px; display:grid; place-items:center; background:linear-gradient(145deg,#30105e,#8c65d8); color:#fff; font-family:var(--display); font-size:1.5rem; font-weight:800; }
         .offline-details { min-width:0; display:grid; gap:.35rem; }
-        .offline-details h3 { font-size:1rem; overflow-wrap:anywhere; }
-        .offline-empty { border:1px dashed var(--line); border-radius:10px; padding:1.5rem; display:grid; gap:.4rem; }
+        .offline-details h2 { font-size:1rem; overflow-wrap:anywhere; }
+        .offline-empty { border:1px dashed var(--line); border-radius:12px; padding:1.5rem; display:grid; gap:.65rem; justify-items:start; }
       `}</style>
     </main>
   );
