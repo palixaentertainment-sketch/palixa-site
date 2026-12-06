@@ -388,9 +388,11 @@ export default function Home() {
   const spotlightBook = creatorBook || data?.trending?.[0] || null;
   const trySomethingStories = data?.trending?.slice(0, 8) || [];
   const trySomethingIds = new Set(trySomethingStories.map((book) => book.id));
-  const topPicksStories = (featuredStories.length ? featuredStories : (data?.trending?.slice(8, 16) || []))
-    .filter((book) => !trySomethingIds.has(book.id))
-    .slice(0, 8);
+  const featuredOutsideFirstShelf = featuredStories.filter((book) => !trySomethingIds.has(book.id));
+  const topPicksPool = [...featuredOutsideFirstShelf, ...(data?.trending?.slice(8, 16) || [])];
+  const topPicksStories = [...new Map(topPicksPool
+    .filter((book) => book?.id && !trySomethingIds.has(book.id))
+    .map((book) => [book.id, book])).values()].slice(0, 8);
   const picks = user ? (recommended.length ? recommended : (data ? data.trending.slice(0, 8) : [])) : [];
 
   if (isInstalledPwa) {
