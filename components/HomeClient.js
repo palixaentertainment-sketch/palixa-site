@@ -261,15 +261,27 @@ export default function Home({ initialTrending = [], initialTrendingLoaded = fal
 
   return (
     <>
-      {data?.trending?.length > 0 && (
-        <section className="home-stories">
-          <div className="sechead">
-            <div><h2 className="h2">Try something new</h2></div>
-            <Link href="/discover">See all stories</Link>
+      <section className="homehero">
+        <div className="homehero-copy">
+          <span className="home-eyebrow">A HOME FOR INDEPENDENT STORIES</span>
+          <h1>Every story deserves a reader.</h1>
+          <p>Discover original stories from independent authors around the world. Find your next favourite, keep your place as you read, and follow the writers you love.</p>
+          <div className="row homehero-actions">
+            <Link className="btn" href="/discover">Find your next read</Link>
+            <PublishLink className="btn ghost">Publish your story</PublishLink>
           </div>
-          <div className="shelf">{data.trending.slice(0, 8).map((book) => <BookCard key={book.id} b={book} />)}</div>
-        </section>
-      )}
+          <p className="homehero-free-note">Read for free. Publishing is free too. Readers can support the authors they love through Sparks.</p>
+        </div>
+        <div className="homehero-art" aria-hidden="true">
+          <div className="hero-book hero-book-back"><span>NEW WORLDS</span><b>Find a story<br />that stays.</b></div>
+          <div className="hero-book hero-book-front"><span>PALIXIA PICKS</span><b>Turn the<br />next page.</b><small>READ SOMETHING DIFFERENT</small></div>
+          <div className="hero-spark">✦</div>
+        </div>
+      </section>
+
+      <HomepagePromotionalBanners />
+
+      <PalixiaFridaysBanner />
 
       {comingSoonBooks.length > 0 && (
         <section>
@@ -288,12 +300,57 @@ export default function Home({ initialTrending = [], initialTrendingLoaded = fal
         </section>
       )}
 
+      <section className="publish-benefits">
+        <div className="publish-benefits-intro">
+          <span className="home-eyebrow">FOR THE STORYTELLERS</span>
+          <h2 className="h2">Why publish on Palixia?</h2>
+          <p className="fine">Share your work, reach new readers, and build your place in a community that loves stories.</p>
+        </div>
+        <div className="publish-benefits-slider" aria-roledescription="carousel" aria-label="Reasons to publish on Palixia">
+          <article className="publish-benefit-card" aria-live="polite">
+            <span aria-hidden="true">{publishBenefits[benefitIndex].icon}</span>
+            <div><h3>{publishBenefits[benefitIndex].title}</h3><p>{publishBenefits[benefitIndex].text}</p></div>
+          </article>
+          <div className="publish-benefits-controls">
+            <button type="button" className="benefit-arrow" aria-label="Previous benefit" onClick={() => setBenefitIndex((i) => (i - 1 + publishBenefits.length) % publishBenefits.length)}>‹</button>
+            <div className="benefit-dots" aria-label="Choose a benefit">
+              {publishBenefits.map((benefit, i) => <button key={benefit.title} type="button" className={i === benefitIndex ? 'benefit-dot active' : 'benefit-dot'} aria-label={benefit.title} aria-pressed={i === benefitIndex} onClick={() => setBenefitIndex(i)} />)}
+            </div>
+            <button type="button" className="benefit-arrow" aria-label="Next benefit" onClick={() => setBenefitIndex((i) => (i + 1) % publishBenefits.length)}>›</button>
+          </div>
+        </div>
+      </section>
 
-
-
+      <section className="creator-week">
+        <div className="creator-week-copy">
+          <span className="home-eyebrow">CREATOR OF THE WEEK</span>
+          {creatorBook ? (
+            <>
+              <h2 className="h2">{creatorBook.author_name || 'Meet a Palixia creator'}</h2>
+              <p className="fine">Discover a story from the Palixia community.</p>
+              <h3>{creatorBook.title}</h3>
+              <p className={creatorDescriptionExpanded ? 'creator-week-description expanded' : 'creator-week-description'}>{creatorBook.description || 'Discover this story on Palixia.'}</p>
+              {(creatorBook.description || '').length > 140 && <button type="button" className="creator-week-read-more" aria-expanded={creatorDescriptionExpanded} onClick={() => setCreatorDescriptionExpanded((expanded) => !expanded)}>{creatorDescriptionExpanded ? 'Read less' : 'Read more'}</button>}
+              <Link className="btn small" href={'/book/' + creatorBook.id}>Read the book</Link>
+            </>
+          ) : (
+            <>
+              <h2 className="h2">Your story could be next.</h2>
+              <p className="fine">We're making room for creators and their stories. Publish your book on Palixia and be part of the community.</p>
+              <PublishLink className="btn">Publish your story</PublishLink>
+            </>
+          )}
+        </div>
+        {creatorBook && (
+          <Link className="creator-week-cover" href={'/book/' + creatorBook.id} aria-label={'Read ' + creatorBook.title}>
+            <Cover b={creatorBook} />
+          </Link>
+        )}
+      </section>
 
       {!configured && <p className="notice">Palixia is not connected to its database yet. Follow the setup steps in README.md, then reload this page.</p>}
       {failed && <p className="notice">Some stories could not load right now. Please refresh the page and try again.</p>}
+      {data === null && <p className="muted">Loading stories...</p>}
 
       {data && data.trending.length === 0 && configured && !failed && (
         <div className="empty">
@@ -345,6 +402,20 @@ export default function Home({ initialTrending = [], initialTrendingLoaded = fal
         </section>
       )}
 
+      {featured.length > 0 && (
+        <section>
+          <div className="sechead"><div><h2 className="h2">Featured stories</h2><p className="fine">A few stories we think you should know.</p></div><Link href="/discover">Explore</Link></div>
+          <div className="featured">
+            {featured.map((b) => (
+              <article className="fcard" key={b.id}>
+                <Link href={'/book/' + b.id} aria-label={'Open ' + b.title}><Cover b={b} /></Link>
+                <div><p className="mono">{b.genre_name || 'Story'}</p><h3>{b.title}</h3><p className="fine">by {b.author_name}</p><p>{b.description}</p><Link className="btn small" href={'/book/' + b.id}>Read story</Link></div>
+              </article>
+            ))}
+          </div>
+        </section>
+      )}
+
       {originals.length > 0 && (
         <section className="palixia-originals">
           <div className="sechead"><div><h2 className="h2">Palixia Originals</h2><p className="fine">Stories created by Palixia, made for our readers.</p></div><Link href="/discover">Explore stories</Link></div>
@@ -364,24 +435,9 @@ export default function Home({ initialTrending = [], initialTrendingLoaded = fal
         <section><div className="sechead"><div><h2 className="h2">Find your kind of story</h2><p className="fine">Browse by the mood or genre you love.</p></div><Link href="/categories">All genres</Link></div><div className="genres">{genres.map((g) => <Link key={g.id} href={'/discover?genre=' + g.slug} className="gcard" style={genreStyle(g.slug)}>{g.name}</Link>)}</div></section>
       )}
 
-      {creatorBook && (
-        <section className="home-stories">
-          <div className="sechead"><div><h2 className="h2">Creator of the Week</h2></div></div>
-          <div className="shelf"><BookCard b={creatorBook} badge="CREATOR OF THE WEEK" /></div>
-        </section>
-      )}
-
-      <section className="home-cta" id="for-writers">
-        <div><h2 className="h2">Have a story to share?</h2><p className="fine">Publish for free, keep your rights, and let readers support your work through Sparks.</p></div>
-        <PublishLink className="btn">Publish your story</PublishLink>
-      </section>
-
-      <HomepagePromotionalBanners />
-      <PalixiaFridaysBanner />
 
 
-
-
+      <section className="home-cta"><div><span className="home-eyebrow">MADE FOR STORYTELLERS</span><h2>Have a story to share?</h2><p>Publish for free and let readers around the world discover your work.</p></div><PublishLink className="btn">Start publishing</PublishLink></section>
     </>
   );
 }
