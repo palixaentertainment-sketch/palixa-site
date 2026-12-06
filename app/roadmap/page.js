@@ -80,7 +80,7 @@ function RoadmapSection({ section, index }) {
       <div className="roadmap-grid">
         {section.items.map(([title, description]) => (
           <article className="roadmap-card" key={title}>
-            <span className="roadmap-card-mark" aria-hidden="true">✦</span>
+            <span className="roadmap-card-mark" aria-hidden="true"></span>
             <div>
               <h3>{title}</h3>
               <p>{description}</p>
