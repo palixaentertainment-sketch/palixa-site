@@ -67,7 +67,7 @@ export default function PalixiaDaily() {
       <div className="palixia-daily-main">
         <div className="palixia-daily-heading">
           <span className="palixia-daily-kicker">A LITTLE READING, EVERY DAY</span>
-          <span className="palixia-daily-spark" aria-hidden="true">✦</span>
+          <span className="palixia-daily-spark" aria-hidden="true"></span>
         </div>
         <h2 id="palixia-daily-title">Palixia Daily</h2>
         <p className="palixia-daily-intro">Small reading goals. New discoveries. A little progress every day.</p>
