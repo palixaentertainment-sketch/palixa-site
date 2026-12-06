@@ -3552,3 +3552,28 @@ html.palixia-standalone .get-app-trigger, html.palixia-standalone .get-app-mobil
   .home-continue-card > .cover { width:4.1rem; }
   .home-continue-details h3 { font-size:.82rem; }
 }
+
+/* Book detail: clear primary reading action, compact secondary tools and tidy Sparks card. */
+.book-detail-page .book-detail-eyebrow { display:flex; flex-wrap:wrap; align-items:center; gap:.38rem; margin:0; color:var(--accent); font-weight:800; text-transform:uppercase; }
+.book-detail-page .bhead > .cover .ctags { display:none; }
+.book-detail-actions { display:grid; gap:.72rem; margin-top:-.35rem; }
+.book-read-primary { display:flex; width:100%; min-height:3.25rem; align-items:center; justify-content:center; border-radius:13px; background:var(--accent); color:#fff; font-size:1rem; font-weight:800; box-shadow:0 7px 18px rgba(92,45,150,.18); }
+.book-read-primary:hover { background:var(--accent-deep); color:#fff; }
+.book-action-tools { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:.35rem; }
+.book-action-tool { display:flex; min-width:0; min-height:3.25rem; flex-direction:column; align-items:center; justify-content:center; gap:.2rem; padding:.42rem .2rem; border:1px solid var(--line); border-radius:11px; background:var(--surface); color:var(--fg); font:inherit; font-size:.72rem; font-weight:700; text-decoration:none; cursor:pointer; }
+.book-action-tool > span:first-child { font-size:1.12rem; line-height:1.1; color:var(--accent); }
+.book-action-tool.on { border-color:color-mix(in srgb,var(--accent) 45%,var(--line)); background:var(--soft); color:var(--accent); }
+.book-action-tool:focus-visible,.book-report-link:focus-visible { outline:2px solid var(--accent); outline-offset:3px; }
+.book-report-link { justify-self:start; padding:.12rem 0; border:0; background:none; color:var(--muted); font:inherit; font-size:.75rem; text-decoration:underline; text-underline-offset:3px; cursor:pointer; }
+.book-detail-page .tip-author-section { margin:.15rem 0 .25rem; }
+.book-detail-page .tip-author-section-copy h2 { margin-bottom:.25rem; }
+.book-detail-page .tip-author-wrap > div:first-child { min-width:0; }
+.book-detail-page .tip-author-wrap .tip-author-gem { display:grid; flex:0 0 38px; width:38px; height:38px; place-items:center; border:1px solid rgba(124,58,237,.18); border-radius:11px; background:linear-gradient(145deg,#f1e8ff,#dfccff); box-shadow:0 4px 12px rgba(124,58,237,.15); font-size:1.2rem; }
+.book-detail-page .tip-author-wrap > div:first-child > div:nth-child(2) { white-space:nowrap; }
+@media(max-width:30rem) {
+  .book-detail-actions { gap:.6rem; }
+  .book-read-primary { min-height:3.15rem; }
+  .book-action-tools { gap:.28rem; }
+  .book-action-tool { min-height:3.05rem; font-size:.68rem; }
+  .book-detail-page .tip-author-section { padding:.85rem; }
+}
