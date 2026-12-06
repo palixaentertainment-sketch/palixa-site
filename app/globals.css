@@ -3130,6 +3130,8 @@ html.palixia-standalone .get-app-trigger, html.palixia-standalone .get-app-mobil
 
 
 /* Installed PWA home: compact, reading-first layout. Website homepage is unchanged. */
+/* Keep the promotional carousel closer to Creator of the Week in the installed PWA. */
+.pwa-home > .promo-banner-carousel { margin-bottom:.25rem; }
 .pwa-home { gap:1.35rem; padding-top:1rem; }
 .pwa-welcome { display:grid; gap:.35rem; padding:.35rem 0 .5rem; }
 .pwa-welcome .home-eyebrow { color:var(--accent); font-size:.67rem; font-weight:750; letter-spacing:.11em; }
