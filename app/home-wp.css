@@ -1,0 +1,87 @@
+/*
+ * Palixia home: app-style rows of real covers (Wattpad-like), white and purple like the logo.
+ * Everything is scoped to pages that contain .wp-home, so no other page changes.
+ * Light = white + logo violet. Dark (existing theme switch) = deep violet-black + soft violet.
+ */
+
+/* Light theme: white page, logo violet (#5200c8) as the accent, pale lavender surfaces, pink dot as a small touch. */
+body:has(.wp-home) {
+  --accent: #5200c8;
+  --accent-fg: #ffffff;
+  --surface: #faf7ff;
+  --soft: #f1eafc;
+  --line: #e4d9f7;
+  --fg: #1b1033;
+  --muted: #62597a;
+  --dot: #fad0d0;
+}
+/* Dark theme: keeps the site's existing dark violet tokens; only the accent is tuned to read well on dark. */
+:root[data-theme="dark"] body:has(.wp-home) {
+  --bg: #100c18;
+  --surface: #181225;
+  --soft: #231a35;
+  --line: #342847;
+  --fg: #eee8fb;
+  --muted: #b0a4c7;
+  --accent: #b99aff;
+  --accent-fg: #160d25;
+}
+
+.wp-home { display: grid; gap: 2.1rem; padding-top: 0.6rem; }
+.wp-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+/* ---------- Welcome (signed-out only) ---------- */
+.wp-welcome { display: grid; gap: 1rem; padding: 1.4rem; border-radius: 18px; background: var(--surface); border: 1px solid var(--line); }
+.wp-welcome h1 { margin: 0; font-size: clamp(1.7rem, 5.5vw, 2.7rem); line-height: 1.08; letter-spacing: -0.03em; font-weight: 800; }
+.wp-welcome p { margin: 0.5rem 0 0; color: var(--muted); max-width: 40rem; }
+.wp-welcome-actions { display: flex; flex-wrap: wrap; gap: 0.6rem; }
+.wp-welcome .btn { border-radius: 999px; min-height: 2.9rem; padding-inline: 1.4rem; }
+
+/* ---------- Continue reading bar ---------- */
+.wp-resume { display: flex; align-items: center; gap: 0.9rem; padding: 0.7rem; border-radius: 16px; background: var(--surface); border: 1px solid var(--line); color: var(--fg); }
+.wp-resume-cover { flex: 0 0 3.4rem; }
+.wp-resume-text { display: grid; gap: 0.15rem; min-width: 0; flex: 1; }
+.wp-resume-text b { font-size: 0.98rem; line-height: 1.25; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.wp-resume-text small { color: var(--muted); font-size: 0.82rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.wp-bar { display: block; height: 4px; border-radius: 2px; background: var(--line); margin-top: 0.35rem; overflow: hidden; }
+.wp-bar i { display: block; height: 100%; background: var(--accent); border-radius: 2px; }
+.wp-resume-btn { flex: none; padding: 0.6rem 1rem; border-radius: 999px; background: var(--accent); color: var(--accent-fg); font-weight: 700; font-size: 0.85rem; }
+@media (max-width: 420px) { .wp-resume-btn { padding: 0.55rem 0.8rem; font-size: 0.78rem; } }
+
+/* ---------- Rows ---------- */
+.wp-shelf { min-width: 0; }
+.wp-shelf-head { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; margin-bottom: 0.75rem; }
+.wp-shelf-head h2 { margin: 0; font-size: 1.35rem; font-weight: 800; letter-spacing: -0.02em; line-height: 1.2; }
+.wp-shelf-head p { margin: 0.15rem 0 0; color: var(--muted); font-size: 0.88rem; }
+.wp-shelf-head a { color: var(--accent); font-weight: 700; font-size: 0.9rem; white-space: nowrap; }
+
+.wp-row { display: grid; grid-auto-flow: column; grid-auto-columns: 8.6rem; gap: 0.95rem; overflow-x: auto; scroll-snap-type: x proximity; padding-bottom: 0.5rem; scrollbar-width: none; }
+.wp-row::-webkit-scrollbar { display: none; }
+.wp-row > * { scroll-snap-align: start; min-width: 0; }
+@media (min-width: 900px) { .wp-row { grid-auto-columns: 10.8rem; gap: 1.2rem; } }
+
+/* ---------- Book card ---------- */
+.wp-card { display: grid; gap: 0.3rem; align-content: start; color: var(--fg); }
+.wp-card h3 { margin: 0.35rem 0 0; font-size: 0.95rem; font-weight: 800; line-height: 1.22; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; overflow-wrap: anywhere; }
+.wp-author { color: var(--muted); font-size: 0.84rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.wp-foot { display: flex; align-items: center; gap: 0.55rem; margin-top: 0.15rem; min-width: 0; }
+.wp-genre { padding: 0.18rem 0.65rem; border-radius: 8px; background: var(--soft); color: var(--fg); font-size: 0.78rem; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+.wp-reads { display: inline-flex; align-items: center; gap: 0.25rem; color: var(--muted); font-size: 0.8rem; flex: none; }
+.wp-cover { position: relative; }
+.wp-home .cover { border-radius: 10px; }
+.wp-badge { position: absolute; right: 0.4rem; bottom: 0.4rem; z-index: 2; max-width: calc(100% - 0.8rem); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; padding: 0.2rem 0.5rem; border-radius: 6px; background: var(--accent); color: var(--accent-fg); font-size: 0.64rem; font-weight: 800; letter-spacing: 0.04em; }
+.wp-card:hover h3 { text-decoration: underline; text-underline-offset: 3px; }
+
+/* Continue-reading row cards show progress under the author */
+.wp-card .wp-progress { display: grid; gap: 0.2rem; margin-top: 0.2rem; color: var(--muted); font-size: 0.78rem; }
+
+/* ---------- Genre chips ---------- */
+.wp-chips { display: flex; flex-wrap: wrap; gap: 0.55rem; }
+.wp-chip { padding: 0.6rem 1.1rem; border-radius: 10px; background: var(--soft); color: var(--fg); font-weight: 600; font-size: 0.92rem; }
+.wp-chip:hover { background: var(--accent); color: var(--accent-fg); }
+
+/* ---------- Existing sections placed inside the new page ---------- */
+.wp-home .wrapped-home-banner, .wp-home .palixia-daily, .wp-home .fridays-home-banner { margin: 0; }
+.wp-home .home-cta { border-radius: 18px; }
+.wp-home .btn { background: var(--accent); color: var(--accent-fg); }
+.wp-home .btn.ghost { background: transparent; color: var(--fg); box-shadow: inset 0 0 0 1.5px var(--line); }
