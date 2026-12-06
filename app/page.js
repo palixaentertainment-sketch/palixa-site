@@ -492,30 +492,6 @@ export default function Home() {
         </section>
       )}
 
-      {genres.length > 0 && (
-        <section>
-          <div className="sechead"><div><h2 className="h2">Browse by genre</h2></div><Link href="/categories">All genres</Link></div>
-          <div className="genres">{genres.map((g) => <Link key={g.id} href={'/discover?genre=' + g.slug} className="gcard" style={genreStyle(g.slug)}>{g.name}</Link>)}</div>
-        </section>
-      )}
-
-      {comingSoonBooks.length > 0 && (
-        <section>
-          <div className="sechead"><div><h2 className="h2">Coming soon</h2></div></div>
-          <div className="shelf">
-            {comingSoonBooks.map((b) => (
-              <article key={b.id} className="bcard">
-                <div style={{ position: 'relative', aspectRatio: '3 / 4', overflow: 'hidden', borderRadius: '.5rem', background: 'var(--soft)' }}>
-                  <img src={b.cover_url} alt={b.title + ' cover'} loading="lazy" style={{ width: '100%', height: '100%', objectFit: 'contain', display: 'block' }} />
-                  <span style={{ position: 'absolute', top: '.5rem', left: '.5rem', background: 'var(--accent)', color: 'white', borderRadius: '999px', padding: '.25rem .5rem', fontSize: '.68rem', fontWeight: 700 }}>COMING SOON</span>
-                </div>
-                <div><h3>{b.title}</h3><span className="sub">{b.author_name}</span>{b.release_date && <p className="sub">Expected {new Date(b.release_date + 'T12:00:00').toLocaleDateString(undefined, { month: 'short', year: 'numeric' })}</p>}<ComingSoonPreview book={b} /></div>
-              </article>
-            ))}
-          </div>
-        </section>
-      )}
-
       {spotlightBook && (
         <section className="home-community" id="for-writers">
           <div className="home-community-spotlight">
@@ -541,6 +517,32 @@ export default function Home() {
           </div>
         </section>
       )}
+
+      {genres.length > 0 && (
+        <section>
+          <div className="sechead"><div><h2 className="h2">Browse by genre</h2></div><Link href="/categories">All genres</Link></div>
+          <div className="genres">{genres.map((g) => <Link key={g.id} href={'/discover?genre=' + g.slug} className="gcard" style={genreStyle(g.slug)}>{g.name}</Link>)}</div>
+        </section>
+      )}
+
+      {comingSoonBooks.length > 0 && (
+        <section>
+          <div className="sechead"><div><h2 className="h2">Coming soon</h2></div></div>
+          <div className="shelf">
+            {comingSoonBooks.map((b) => (
+              <article key={b.id} className="bcard">
+                <div style={{ position: 'relative', aspectRatio: '3 / 4', overflow: 'hidden', borderRadius: '.5rem', background: 'var(--soft)' }}>
+                  <img src={b.cover_url} alt={b.title + ' cover'} loading="lazy" style={{ width: '100%', height: '100%', objectFit: 'contain', display: 'block' }} />
+                  <span style={{ position: 'absolute', top: '.5rem', left: '.5rem', background: 'var(--accent)', color: 'white', borderRadius: '999px', padding: '.25rem .5rem', fontSize: '.68rem', fontWeight: 700 }}>COMING SOON</span>
+                </div>
+                <div><h3>{b.title}</h3><span className="sub">{b.author_name}</span>{b.release_date && <p className="sub">Expected {new Date(b.release_date + 'T12:00:00').toLocaleDateString(undefined, { month: 'short', year: 'numeric' })}</p>}<ComingSoonPreview book={b} /></div>
+              </article>
+            ))}
+          </div>
+        </section>
+      )}
+
+
 
       <PalixiaDaily />
       <HomepagePromotionalBanners />
