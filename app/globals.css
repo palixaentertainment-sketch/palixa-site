@@ -3365,8 +3365,8 @@ html.palixia-standalone .get-app-trigger, html.palixia-standalone .get-app-mobil
     letter-spacing: .12em;
   }
   .home-book-shelf {
-    grid-auto-columns: 8.6rem;
-    gap: .82rem;
+    grid-auto-columns: 9.1rem;
+    gap: .85rem;
     padding: 0 .05rem .7rem;
     scroll-padding-inline: .05rem;
     -webkit-overflow-scrolling: touch;
@@ -3413,7 +3413,7 @@ html.palixia-standalone .get-app-trigger, html.palixia-standalone .get-app-mobil
   }
 }
 @media (max-width: 23rem) {
-  .home-book-shelf { grid-auto-columns: 7.95rem; }
+  .home-book-shelf { grid-auto-columns: 8.35rem; }
   .home-continue-card { grid-template-columns: 4.15rem minmax(0,1fr); gap: .72rem; }
   .home-continue-card > .cover { width: 4.15rem; }
   .home-creator-week { grid-template-columns: minmax(0,1fr) 6.2rem; }
