@@ -2421,7 +2421,7 @@ html.palixia-standalone .get-app-trigger, html.palixia-standalone .get-app-mobil
 /* Development roadmap */
 .roadmap { width:100%; max-width:58rem; margin-inline:auto; gap:2.2rem; }
 .roadmap-hero { position:relative; overflow:hidden; padding:clamp(1.4rem,5vw,3rem); border:1px solid var(--line); border-radius:18px; background:linear-gradient(135deg,#fbf9ff 0%,#f0e9fc 100%); }
-.roadmap-hero::after { content:"✦"; position:absolute; right:clamp(1rem,5vw,3rem); top:1rem; color:#d8c7f4; font-size:clamp(4rem,12vw,8rem); line-height:1; pointer-events:none; }
+.roadmap-hero::after { content:""; position:absolute; right:clamp(1rem,5vw,3rem); top:1rem; color:#d8c7f4; font-size:clamp(4rem,12vw,8rem); line-height:1; pointer-events:none; }
 .roadmap-hero .mono, .roadmap-feedback .mono { color:var(--accent); }
 .roadmap-hero h1 { position:relative; z-index:1; max-width:42rem; margin-top:.75rem; }
 .roadmap-lead { position:relative; z-index:1; max-width:42rem; margin-top:1rem; color:var(--muted); font-size:1.1rem; line-height:1.65; }
