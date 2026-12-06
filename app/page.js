@@ -430,13 +430,20 @@ export default function Home() {
       )}
 
       {user && continueReading.length > 0 && (
-        <section className="home-shelf-section">
+        <section className="home-shelf-section home-continue-section">
           <div className="sechead"><div><span className="home-section-kicker">YOUR READING SPACE</span><h2 className="h2">Continue reading</h2></div><Link href="/library">Your library</Link></div>
-          <div className="shelf home-book-shelf home-continue-shelf">
+          <div className="home-continue-panel">
             {continueReading.map((b) => (
-              <Link key={b.id} href={b.chapter_id ? '/read/' + b.chapter_id : '/book/' + b.id} className="bcard continue-card">
+              <Link key={b.id} href={b.chapter_id ? '/read/' + b.chapter_id : '/book/' + b.id} className="home-continue-card">
                 <Cover b={b} />
-                <div><h3>{b.title}</h3><span className="sub">{b.author_name}</span><div className="progress"><b style={{ width: (b.progress || 0) + '%' }} /></div><span className="sub">{b.progress || 0}% read · Continue</span></div>
+                <div className="home-continue-details">
+                  <h3>{b.title}</h3>
+                  <span className="home-continue-author">{b.author_name}</span>
+                  <div className="home-continue-progress" role="progressbar" aria-label={'Reading progress for ' + b.title} aria-valuenow={Math.min(100, Math.max(0, Number(b.progress) || 0))} aria-valuemin="0" aria-valuemax="100">
+                    <b style={{ width: Math.min(100, Math.max(0, Number(b.progress) || 0)) + '%' }} />
+                  </div>
+                  <div className="home-continue-meta"><span>{Math.round(Number(b.progress) || 0)}% read</span><span className="home-continue-action">Continue <span aria-hidden="true">→</span></span></div>
+                </div>
               </Link>
             ))}
           </div>
