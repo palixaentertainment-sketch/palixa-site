@@ -5,7 +5,7 @@ import { supabase } from '@/lib/supabase';
 import { useAuth } from '@/lib/auth';
 import { fmtNum } from '@/lib/format';
 
-export default function LikeButton({ kind, id, count = 0, authorId }) {
+export default function LikeButton({ kind, id, count = 0, authorId, className = '' }) {
   const { user } = useAuth();
   const table = kind === 'chapter' ? 'chapter_likes' : 'book_likes';
   const col = kind === 'chapter' ? 'chapter_id' : 'book_id';
@@ -41,7 +41,7 @@ export default function LikeButton({ kind, id, count = 0, authorId }) {
     return <span className="fine">{total ? fmtNum(total) + (total === 1 ? ' like' : ' likes') : ''}</span>;
   }
   return <span className="likewrap">
-    <button type="button" className={'btn ghost' + (liked ? ' on' : '')} aria-pressed={liked} onClick={toggle} disabled={busy}>
+    <button type="button" className={(className || 'btn ghost') + (liked ? ' on' : '')} aria-pressed={liked} onClick={toggle} disabled={busy}>
       <span aria-hidden="true">{liked ? '♥' : '♡'}</span> {liked ? 'Liked' : 'Like'}{total ? ' · ' + fmtNum(total) : ''}
     </button>
     {msg && <span className="msg-err" role="alert">{msg} {!user && <Link className="linkbtn" href={'/login?next=' + (typeof window !== 'undefined' ? encodeURIComponent(window.location.pathname) : '/')}>Log in</Link>}</span>}
