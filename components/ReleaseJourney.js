@@ -53,7 +53,7 @@ export default function ReleaseJourney({ chapters = [], bookTitle = 'this story'
         <ol>
           {timeline.map((chapter, index) => (
             <li key={chapter.id} className={index === 0 ? 'release-latest' : ''}>
-              <span className="release-dot" aria-hidden="true">{index === 0 ? '✦' : ''}</span>
+              <span className="release-dot" aria-hidden="true">{index === 0 ? '' : ''}</span>
               <div className="release-chapter-copy">
                 <strong>Chapter {chapter.chapter_number}{chapter.title ? ' · ' + chapter.title : ''}</strong>
                 <span>{releaseDate(activityTime(chapter))}</span>
