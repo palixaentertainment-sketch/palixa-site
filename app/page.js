@@ -338,6 +338,7 @@ export default function Home() {
     return (
       <PwaHome
         user={user}
+        creatorBook={creatorBook}
         continueReading={continueReading}
         followedUpdates={followedUpdates}
         picks={picks}
