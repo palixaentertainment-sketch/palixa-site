@@ -54,6 +54,17 @@ export default function Header() {
   const pathname = usePathname() || '/';
   const router = useRouter();
   const [q, setQ] = useState('');
+  const [showInstall, setShowInstall] = useState(true);
+
+  useEffect(() => {
+    const standalone = () => window.matchMedia('(display-mode: standalone)').matches || window.matchMedia('(display-mode: minimal-ui)').matches || window.navigator.standalone === true;
+    const sync = () => setShowInstall(!standalone());
+    sync();
+    window.addEventListener('appinstalled', () => setShowInstall(false));
+    const media = window.matchMedia('(display-mode: standalone)');
+    media.addEventListener?.('change', sync);
+    return () => media.removeEventListener?.('change', sync);
+  }, []);
   const [fridayAnnouncement, setFridayAnnouncement] = useState(null);
   const isAuthor = profile && (profile.role === 'author' || profile.role === 'admin');
   const isAdmin = profile && profile.role === 'admin';
@@ -85,7 +96,7 @@ export default function Header() {
           ))}
         </nav>
         <div className="topright">
-          <button type="button" className="get-app-trigger get-app-desktop" onClick={openInstallApp} aria-label="Get the Palixia app">↓ Get the App</button>
+          {showInstall && <button type="button" className="get-app-trigger get-app-desktop" onClick={openInstallApp} aria-label="Get the Palixia app">↓ Get the App</button>}
           <form className="hsearch" onSubmit={search} role="search">
             <label className="sr-only" htmlFor="hq">Search books, authors or genres</label>
             <input id="hq" type="search" placeholder="Search" value={q} onChange={(e) => setQ(e.target.value)} />
@@ -111,7 +122,7 @@ export default function Header() {
                 <div className="pop">
                   <div className="who"><b>{profile ? profile.name : 'Your account'}</b><span className="fine">{profile ? '@' + profile.username : ''}</span></div>
                   <Link href="/profile">Profile</Link>
-                  <button type="button" onClick={openInstallApp}>Install Palixia App</button>
+                  {showInstall && <button type="button" onClick={openInstallApp}>Install Palixia App</button>}
                   <Link href="/sparks">My Sparks Wallet</Link>
                   <Link href="/library">Library</Link>
                   <Link href="/offline">My Books · Offline</Link>
