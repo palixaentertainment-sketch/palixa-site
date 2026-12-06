@@ -3318,3 +3318,8 @@ body:has(.editorial-home) .navlinks a[aria-current="page"]{border-bottom-color:#
  body:has(.editorial-home) .guestlinks{margin-left:auto;order:4}
  body:has(.editorial-home) .topright>.get-app-trigger{order:2}
 }
+
+.editorial-home .editorial-book-cover .ctags,.editorial-home .editorial-spotlight-cover .ctags{display:none}
+.editorial-home .cover:not(.has-img){background:#e7e3da!important;color:#25231f}
+.editorial-home .cover:not(.has-img) .cv-title{color:#25231f}
+.editorial-home .cover:not(.has-img) .cv-by,.editorial-home .cover:not(.has-img) .cv-type{color:#625e55}
