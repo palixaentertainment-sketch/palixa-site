@@ -3305,7 +3305,16 @@ html.palixia-standalone .get-app-trigger, html.palixia-standalone .get-app-mobil
 @media(max-width:58rem){.editorial-book-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:42rem){.editorial-home{gap:2.1rem;padding-top:1rem}.editorial-intro{gap:.9rem}.editorial-section-heading{align-items:start}.editorial-section-heading>a{font-size:.75rem}.editorial-book-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:1.35rem .85rem}.editorial-book-copy h3{font-size:1.08rem}.editorial-book-hook{-webkit-line-clamp:2;font-size:.76rem}.editorial-author-spotlight{grid-template-columns:minmax(0,1fr);gap:1.2rem}.editorial-spotlight-cover{width:min(58%,14rem)}.editorial-sparks{grid-template-columns:minmax(0,1fr);gap:1.4rem}.editorial-rights-note{grid-column:1}.editorial-writer-cta{align-items:flex-start;flex-direction:column;padding:1.3rem}.editorial-home .newsletter-signup{grid-template-columns:minmax(0,1fr)}}
 
-.editorial-site-links{display:flex;flex-wrap:wrap;align-items:center;gap:1.1rem;padding-bottom:.15rem}
-.editorial-site-links a{color:#57534b;font-size:.78rem;font-weight:600}
-.editorial-site-links a:last-child{color:#1f4e3d;text-decoration:underline;text-underline-offset:3px}
-@media(min-width:52rem){.editorial-site-links{gap:1.35rem}}
+
+body:has(.editorial-home){background:#faf9f6;color:#1a1918}
+body:has(.editorial-home) .top{background:#faf9f6;border-bottom-color:#e6e4df}
+body:has(.editorial-home) .navlinks a[aria-current="page"]{border-bottom-color:#1f4e3d;color:#1f4e3d}
+.header-publish-link{color:#1f4e3d;font-size:.88rem;font-weight:700}
+@media(max-width:51.99rem){
+ body:has(.editorial-home) .top .wrap{flex-wrap:wrap;gap:.55rem}
+ body:has(.editorial-home) .topright{display:contents}
+ body:has(.editorial-home) .hsearch{display:flex;order:5;flex:1 1 100%;width:100%}
+ body:has(.editorial-home) .hsearch input{width:100%;flex:1;min-height:2.6rem}
+ body:has(.editorial-home) .guestlinks{margin-left:auto;order:4}
+ body:has(.editorial-home) .topright>.get-app-trigger{order:2}
+}
