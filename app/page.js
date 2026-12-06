@@ -404,6 +404,7 @@ export default function Home() {
         continueReading={continueReading}
         followedUpdates={followedUpdates}
         picks={picks}
+        readerPicks={visibleReaderPicks}
         recommendationNote={recommendationNote}
         trending={data?.trending || []}
         freshStories={freshStories}
