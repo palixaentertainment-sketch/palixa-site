@@ -3500,3 +3500,55 @@ html.palixia-standalone .get-app-trigger, html.palixia-standalone .get-app-mobil
     margin-right:-.15rem;
   }
 }
+
+
+/* Continue Reading: show two compact cards at once, then swipe horizontally. */
+.home-continue-panel {
+  display:grid;
+  grid-auto-flow:column;
+  grid-template-columns:none;
+  grid-auto-columns:calc((100% - .85rem) / 2);
+  gap:.85rem;
+  overflow-x:auto;
+  overflow-y:hidden;
+  overscroll-behavior-x:contain;
+  scroll-snap-type:x mandatory;
+  -webkit-overflow-scrolling:touch;
+  scrollbar-width:thin;
+}
+.home-continue-card {
+  min-width:0;
+  scroll-snap-align:start;
+}
+@media (max-width:600px) {
+  .home-continue-panel {
+    grid-auto-columns:calc((100% - .65rem) / 2);
+    gap:.65rem;
+    padding:.65rem;
+  }
+  .home-continue-card {
+    grid-template-columns:minmax(0,1fr);
+    align-content:start;
+    align-items:start;
+    gap:.45rem;
+    padding:.55rem;
+  }
+  .home-continue-card > .cover {
+    width:100%;
+    max-width:5rem;
+    aspect-ratio:2 / 3;
+    justify-self:start;
+  }
+  .home-continue-details { gap:.28rem; }
+  .home-continue-details h3 { font-size:.8rem; line-height:1.2; }
+  .home-continue-author { font-size:.68rem; }
+  .home-continue-progress { height:5px; margin-top:.12rem; }
+  .home-continue-meta { align-items:flex-start; flex-direction:column; gap:.2rem; font-size:.65rem; }
+  .home-continue-action { font-size:.7rem; }
+}
+@media (max-width:360px) {
+  .home-continue-panel { grid-auto-columns:calc((100% - .55rem) / 2); gap:.55rem; padding:.55rem; }
+  .home-continue-card { padding:.45rem; }
+  .home-continue-card > .cover { max-width:4.25rem; }
+  .home-continue-details h3 { font-size:.75rem; }
+}
