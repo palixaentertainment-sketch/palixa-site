@@ -41,7 +41,7 @@ export default function Home() {
   const [benefitIndex, setBenefitIndex] = useState(0);
   const [comingSoonBooks, setComingSoonBooks] = useState([]);
   const publishBenefits = [
-    { icon: '✦', title: 'Free to publish', text: 'Share your stories without a publishing fee.' },
+    { icon: '', title: 'Free to publish', text: 'Share your stories without a publishing fee.' },
     { icon: '♡', title: 'You keep your rights', text: 'Your original work remains yours.' },
     { icon: '⌕', title: 'Get discovered', text: 'Help new readers find your books and stories.' },
     { icon: '▤', title: 'Your own author page', text: 'Showcase your work in one place.' },
@@ -434,16 +434,16 @@ export default function Home() {
       <section className="home-motion-banner" aria-label="Palixia highlights">
         <div className="home-motion-track">
           <div className="home-motion-content">
-            <span>READ · PUBLISH · CONNECT</span><i aria-hidden="true">✦</i>
-            <span>A home for independent stories</span><i aria-hidden="true">✦</i>
-            <span>Read freely. Discover something new.</span><i aria-hidden="true">✦</i>
-            <span>Support writers with Sparks</span><i aria-hidden="true">✦</i>
+            <span>READ · PUBLISH · CONNECT</span><i aria-hidden="true"></i>
+            <span>A home for independent stories</span><i aria-hidden="true"></i>
+            <span>Read freely. Discover something new.</span><i aria-hidden="true"></i>
+            <span>Support writers with Sparks</span><i aria-hidden="true"></i>
           </div>
           <div className="home-motion-content" aria-hidden="true">
-            <span>READ · PUBLISH · CONNECT</span><i>✦</i>
-            <span>A home for independent stories</span><i>✦</i>
-            <span>Read freely. Discover something new.</span><i>✦</i>
-            <span>Support writers with Sparks</span><i>✦</i>
+            <span>READ · PUBLISH · CONNECT</span><i></i>
+            <span>A home for independent stories</span><i></i>
+            <span>Read freely. Discover something new.</span><i></i>
+            <span>Support writers with Sparks</span><i></i>
           </div>
         </div>
       </section>
