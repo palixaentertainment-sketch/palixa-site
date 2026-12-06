@@ -21,6 +21,6 @@ export default function MessagesIcon({ user }) {
   }, [load]);
   return <Link href="/messages" className="notification-bell" aria-label={count ? `Messages, ${count} unread` : 'Messages'} title="Messages">
     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5.5h18v13H3z" /><path d="m4 7 8 6 8-6" /></svg>
-    {count > 0 && <span className="notification-count">{count > 99 ? '99+' : count}</span>}
+    {count > 0 && <span className="notification-count">{count > 9 ? '9+' : count}</span>}
   </Link>;
 }
