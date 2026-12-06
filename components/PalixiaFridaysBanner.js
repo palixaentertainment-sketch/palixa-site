@@ -44,7 +44,7 @@ export default function PalixiaFridaysBanner() {
   return (
     <section className="fridays-home-banner" aria-label="Palixia Fridays">
       <div className="fridays-home-banner-copy">
-        <span className="fridays-home-banner-kicker"><span className="fridays-home-banner-mark" aria-hidden="true">✦</span> Palixia Fridays</span>
+        <span className="fridays-home-banner-kicker"><span className="fridays-home-banner-mark" aria-hidden="true"></span> Palixia Fridays</span>
         <h2>{title}</h2>
         <p>{detail}</p>
       </div>
