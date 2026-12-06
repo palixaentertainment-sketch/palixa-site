@@ -46,15 +46,6 @@ export default function HomepagePromotionalBanners() {
       <div className="promo-banner-stage" aria-live="off">
         {banner.link_url ? <a className="promo-banner-image-link" href={banner.link_url} aria-label={banner.alt_text || 'Open Palixia promotion'}>{content}</a> : content}
       </div>
-      {banners.length > 1 && (
-        <div className="promo-banner-controls" aria-label="Promotion controls">
-          <button type="button" className="promo-banner-arrow prev" aria-label="Previous promotion" onClick={() => move(-1)}>‹</button>
-          <div className="promo-banner-dots" aria-label="Choose promotion">
-            {banners.map((item, index) => <button key={item.id} type="button" className={index === activeIndex ? 'active' : ''} aria-label={'Show promotion ' + (index + 1)} aria-pressed={index === activeIndex} onClick={() => setActiveIndex(index)} />)}
-          </div>
-          <button type="button" className="promo-banner-arrow next" aria-label="Next promotion" onClick={() => move(1)}>›</button>
-        </div>
-      )}
     </section>
   );
 }
