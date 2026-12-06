@@ -103,7 +103,7 @@ export default function Header() {
               <NotificationsBell user={user} />
               <MessagesIcon user={user} />
               <Link className="authlinks linkbtn" href="/library">Library</Link>
-              <Link className="authlinks linkbtn" href="/offline">Offline books</Link>
+              <Link className="authlinks linkbtn" href="/offline">Downloaded Chapters</Link>
               {isAuthor && <Link className="authlinks linkbtn" href="/dashboard">Dashboard</Link>}
               {isAdmin && <Link className="authlinks linkbtn" href="/admin">Admin</Link>}
               <details className="menu" key={pathname}>
@@ -113,7 +113,7 @@ export default function Header() {
                   <Link href="/profile">Profile</Link>
                   <Link href="/sparks">My Sparks Wallet</Link>
                   <Link href="/library">Library</Link>
-                  <Link href="/offline">My Books · Offline</Link>
+                  <Link href="/offline">Downloaded Chapters</Link>
                   {isAuthor ? <Link href="/dashboard">Author dashboard</Link> : <Link href="/profile#author">Become an author</Link>}
                   {isAdmin && <Link href="/admin">Admin dashboard</Link>}
                   {isAdmin && <Link href="/admin/messages">Send Palixia Messages</Link>}

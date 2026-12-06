@@ -9,6 +9,7 @@ import { friendly } from '@/lib/errors';
 import LikeButton from '@/components/LikeButton';
 import Comments from '@/components/Comments';
 import { cleanRichHtml, richTextToDisplayHtml } from '@/lib/richText';
+import { getOfflineChapter, removeOfflineChapter, saveOfflineChapter } from '@/lib/offlineChapters';
 
 function load(key, fallback) {
   try { const v = window.localStorage.getItem(key); return v === null ? fallback : v; } catch (e) { return fallback; }
@@ -34,6 +35,8 @@ export default function Reader() {
   const [pct, setPct] = useState(0);
   const [msg, setMsg] = useState('');
   const [chapterHtml, setChapterHtml] = useState('');
+  const [offlineSaved, setOfflineSaved] = useState(false);
+  const [offlineBusy, setOfflineBusy] = useState(false);
   const barRef = useRef(null);
   const frac = useRef(0);
   const saveTimer = useRef(null);
@@ -90,6 +93,17 @@ export default function Reader() {
   }, [id, user]);
 
   useEffect(() => { fetchAll(); }, [fetchAll]);
+
+  useEffect(() => {
+    let active = true;
+    if (!id) return undefined;
+    getOfflineChapter(String(id)).then((saved) => {
+      if (active) setOfflineSaved(Boolean(saved));
+    }).catch(() => {
+      if (active) setOfflineSaved(false);
+    });
+    return () => { active = false; };
+  }, [id]);
 
   useEffect(() => {
     if (!chapterListOpen) return undefined;
@@ -194,6 +208,48 @@ export default function Reader() {
     return () => window.removeEventListener('pagehide', leave);
   }, [saveProgress]);
 
+  async function downloadCurrentChapter() {
+    if (!user) { setMsg('Log in to download chapters for offline reading.'); return; }
+    if (!navigator.onLine) { setMsg('Connect to the internet before downloading this chapter.'); return; }
+    if (!ch || !book || ch.status !== 'published' || book.status !== 'published') {
+      setMsg('Only published chapters can be downloaded.');
+      return;
+    }
+    if (book.book_type === 'comic' && !pagesLoaded) {
+      setMsg('Please wait for this chapter’s pages to finish loading.');
+      return;
+    }
+    setOfflineBusy(true);
+    setMsg('');
+    try {
+      let savedPages = [];
+      if (book.book_type === 'comic') {
+        savedPages = await Promise.all(pages.map(async (page) => {
+          const response = await fetch(page.image_url);
+          if (!response.ok) throw new Error('A comic page could not be downloaded. Please try again.');
+          return { ...page, image_blob: await response.blob() };
+        }));
+      }
+      const { data: author } = await supabase.from('profiles').select('name').eq('id', book.author_id).maybeSingle();
+      await saveOfflineChapter({
+        id: ch.id, book_id: book.id, chapter_number: ch.chapter_number, title: ch.title,
+        content: ch.content || '', book_title: book.title, author_name: author?.name || '',
+        book_type: book.book_type, user_id: user.id, pages: savedPages,
+      });
+      setOfflineSaved(true);
+      setMsg('Chapter downloaded. Find it in My Books → Downloaded Chapters.');
+    } catch (error) {
+      setMsg(error?.message || 'The chapter could not be downloaded. Please try again.');
+    } finally { setOfflineBusy(false); }
+  }
+
+  async function removeCurrentDownload() {
+    try {
+      await removeOfflineChapter(ch.id);
+      setOfflineSaved(false);
+      setMsg('Offline download removed from this device.');
+    } catch { setMsg('Could not remove this download. Please try again.'); }
+  }
   async function toggleBookmark() {
     if (!user) { setMsg('Log in to bookmark chapters.'); return; }
     setMsg('');
@@ -279,7 +335,8 @@ export default function Reader() {
           </div>
           <button type="button" className="rbtn rchapters-toggle" aria-expanded={chapterListOpen} aria-controls="reader-chapter-list" onClick={() => setChapterListOpen((open) => !open)}>Chapters <span>{total || '—'}</span></button>
           <button type="button" className="rbtn" aria-pressed={panel} aria-expanded={panel} onClick={() => setPanel(!panel)}>Aa</button>
-          <button type="button" className="rbtn" aria-pressed={marked} onClick={toggleBookmark} aria-label={marked ? 'Remove bookmark' : 'Bookmark this chapter'}>{marked ? 'Saved' : 'Mark'}</button>
+          <button type="button" className="rbtn" aria-pressed={marked} onClick={toggleBookmark} aria-label={marked ? 'Remove bookmark' : 'Bookmark this chapter'}><button type="button" className="rbtn" onClick={offlineSaved ? removeCurrentDownload : downloadCurrentChapter} disabled={offlineBusy || (book.book_type === 'comic' && !pagesLoaded)} aria-label={offlineSaved ? 'Remove offline chapter download' : 'Download chapter for offline reading'}>{offlineBusy ? 'Saving…' : offlineSaved ? 'Downloaded ✓' : '↓ Download'}</button>
+          {marked ? 'Saved' : 'Mark'}</button>
         </div>
       </header>
       {chapterListOpen && (
