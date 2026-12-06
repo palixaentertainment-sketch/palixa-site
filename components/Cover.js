@@ -11,7 +11,7 @@ const PAIRS = [
 ];
 
 // Accepts a row from the book_cards view, or a books row with an embedded profiles object.
-export default function Cover({ b }) {
+export default function Cover({ b, showTags = true }) {
   const title = b.title || '';
   const author = b.author_name || (b.profiles && b.profiles.name) || '';
   const sum = Array.from(title).reduce((a, c) => a + c.charCodeAt(0), 0);
@@ -41,7 +41,7 @@ export default function Cover({ b }) {
           // eslint-disable-next-line @next/next/no-img-element
           <img src={b.cover_url} alt={'Cover of ' + title} loading="lazy" decoding="async" />
         )}
-        {tags}
+        {showTags && tags}
       </div>
     );
   }
@@ -50,7 +50,7 @@ export default function Cover({ b }) {
       <span className="cv-type">{b.book_type === 'comic' ? 'Comic' : 'Book'}</span>
       <span className="cv-title">{title}</span>
       <span className="cv-by">{author}</span>
-      {tags}
+      {showTags && tags}
     </div>
   );
 }
