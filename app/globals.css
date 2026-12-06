@@ -3343,3 +3343,79 @@ html.palixia-standalone .get-app-trigger, html.palixia-standalone .get-app-mobil
   .home-continue-card > .cover { width:4.1rem; }
   .home-continue-details h3 { font-size:.88rem; }
 }
+
+
+/* Mobile homepage polish: bring the book-first concept closer to the approved phone reference. */
+@media (max-width: 51.99rem) {
+  .home-discovery {
+    gap: 1.65rem;
+    padding: .65rem 0 calc(5.5rem + env(safe-area-inset-bottom));
+  }
+  .home-shelf-section .sechead {
+    align-items: center;
+    gap: .65rem;
+    margin-bottom: .72rem;
+  }
+  .home-shelf-section .sechead .h2 {
+    font-size: 1.3rem;
+    letter-spacing: -.04em;
+  }
+  .home-section-kicker {
+    font-size: .56rem;
+    letter-spacing: .12em;
+  }
+  .home-book-shelf {
+    grid-auto-columns: 8.6rem;
+    gap: .82rem;
+    padding: 0 .05rem .7rem;
+    scroll-padding-inline: .05rem;
+    -webkit-overflow-scrolling: touch;
+  }
+  .home-discovery .reader-book-cover,
+  .home-discovery .reader-book-cover .cover {
+    border-radius: 10px;
+  }
+  .home-discovery .reader-book-info h3 {
+    font-size: .85rem;
+    line-height: 1.3;
+  }
+  .home-discovery .reader-book-author { font-size: .75rem; }
+  .home-continue-panel {
+    gap: .68rem;
+    padding: .78rem;
+    border-radius: 19px;
+  }
+  .home-continue-card {
+    grid-template-columns: 4.55rem minmax(0,1fr);
+    gap: .82rem;
+    padding: .72rem;
+    border-radius: 14px;
+  }
+  .home-continue-card > .cover { width: 4.55rem; }
+  .home-continue-details { gap: .4rem; }
+  .home-continue-details h3 { font-size: .91rem; }
+  .home-continue-author { font-size: .76rem; }
+  .home-continue-progress { height: 6px; }
+  .home-continue-meta { font-size: .71rem; }
+  .home-continue-action { font-size: .78rem; }
+  .home-creator-week {
+    grid-template-columns: minmax(0,1fr) 7.1rem;
+    gap: .85rem;
+    padding: 1rem;
+    border-radius: 17px;
+  }
+  .home-creator-week .creator-week-cover { max-width: 7.1rem; }
+  .home-genres .genres { gap: .55rem; }
+  .home-genres .gcard {
+    min-height: 2.45rem;
+    padding: .58rem .88rem;
+    font-size: .78rem;
+  }
+}
+@media (max-width: 23rem) {
+  .home-book-shelf { grid-auto-columns: 7.95rem; }
+  .home-continue-card { grid-template-columns: 4.15rem minmax(0,1fr); gap: .72rem; }
+  .home-continue-card > .cover { width: 4.15rem; }
+  .home-creator-week { grid-template-columns: minmax(0,1fr) 6.2rem; }
+  .home-creator-week .creator-week-cover { max-width: 6.2rem; }
+}
