@@ -16,7 +16,7 @@ import PalixiaDaily from '@/components/PalixiaDaily';
 import PwaHome from '@/components/PwaHome';
 
 // Keep catalogue list queries lean: the view also exposes computed chapter_count/search fields.
-const BOOK_CARD_FIELDS = 'id,author_id,title,description,cover_url,book_type,tags,reads,featured,is_sample,created_at,genre_id,genre_name,genre_slug,author_name,author_username,author_avatar,story_status,chapter_count';
+const BOOK_CARD_FIELDS = 'id,author_id,title,description,cover_url,book_type,tags,reads,featured,is_sample,created_at,genre_id,genre_name,genre_slug,author_name,author_username,author_avatar,story_status';
 
 export default function Home() {
   const { user } = useAuth();
@@ -141,7 +141,7 @@ export default function Home() {
           .from('book_cards')
           .select(BOOK_CARD_FIELDS)
           .order('reads', { ascending: false })
-          .limit(16);
+          .limit(8);
         if (trendingError) throw trendingError;
         if (cancelled) return;
         setData({ trending: trendingData || [] });
@@ -168,7 +168,7 @@ export default function Home() {
     };
 
     loadOptional('Featured stories',
-      supabase.from('book_cards').select(BOOK_CARD_FIELDS).eq('featured', true).order('reads', { ascending: false }).limit(12),
+      supabase.from('book_cards').select(BOOK_CARD_FIELDS).eq('featured', true).order('reads', { ascending: false }).limit(6),
       (featuredData) => setFeaturedStories(featuredData));
     loadOptional('Fresh stories',
       supabase.from('book_cards').select(BOOK_CARD_FIELDS).order('created_at', { ascending: false }).limit(8),
@@ -386,13 +386,6 @@ export default function Home() {
 
   const featured = data && featuredStories.length ? featuredStories : data ? data.trending.slice(0, 3) : [];
   const spotlightBook = creatorBook || data?.trending?.[0] || null;
-  const trySomethingStories = data?.trending?.slice(0, 8) || [];
-  const trySomethingIds = new Set(trySomethingStories.map((book) => book.id));
-  const featuredOutsideFirstShelf = featuredStories.filter((book) => !trySomethingIds.has(book.id));
-  const topPicksPool = [...featuredOutsideFirstShelf, ...(data?.trending?.slice(8, 16) || [])];
-  const topPicksStories = [...new Map(topPicksPool
-    .filter((book) => book?.id && !trySomethingIds.has(book.id))
-    .map((book) => [book.id, book])).values()].slice(0, 8);
   const picks = user ? (recommended.length ? recommended : (data ? data.trending.slice(0, 8) : [])) : [];
 
   if (isInstalledPwa) {
