@@ -429,6 +429,8 @@ export default function Home() {
         </div>
       )}
 
+      <HomepagePromotionalBanners />
+
       <section className="home-motion-banner" aria-label="Palixia highlights">
         <div className="home-motion-track">
           <div className="home-motion-content">
