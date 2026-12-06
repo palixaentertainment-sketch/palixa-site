@@ -1,26 +1,30 @@
 /*
- * Palixia home: app-style rows of real covers (Wattpad-like), dark with an orange accent.
+ * Palixia home: app-style rows of real covers (Wattpad-like), white and purple like the logo.
  * Everything is scoped to pages that contain .wp-home, so no other page changes.
- * It follows the existing theme switch: dark = near-black + orange, light = white + orange.
+ * Light = white + logo violet. Dark (existing theme switch) = deep violet-black + soft violet.
  */
 
-/* Light theme: keep the white page, swap the purple accent for orange on the home page only. */
+/* Light theme: white page, logo violet (#5200c8) as the accent, pale lavender surfaces, pink dot as a small touch. */
 body:has(.wp-home) {
-  --accent: #d4420a;
+  --accent: #5200c8;
   --accent-fg: #ffffff;
-  --soft: #f4efe9;
-  --line: #eadfd5;
+  --surface: #faf7ff;
+  --soft: #f1eafc;
+  --line: #e4d9f7;
+  --fg: #1b1033;
+  --muted: #62597a;
+  --dot: #fad0d0;
 }
-/* Dark theme: warm near-black, orange highlight. Header and bottom nav follow because they use the same tokens. */
+/* Dark theme: keeps the site's existing dark violet tokens; only the accent is tuned to read well on dark. */
 :root[data-theme="dark"] body:has(.wp-home) {
-  --bg: #0c0910;
-  --surface: #15111c;
-  --soft: #1d1926;
-  --line: #2a2433;
-  --fg: #f4f2f7;
-  --muted: #a8a2b5;
-  --accent: #ff5a1f;
-  --accent-fg: #1a0b05;
+  --bg: #100c18;
+  --surface: #181225;
+  --soft: #231a35;
+  --line: #342847;
+  --fg: #eee8fb;
+  --muted: #b0a4c7;
+  --accent: #b99aff;
+  --accent-fg: #160d25;
 }
 
 .wp-home { display: grid; gap: 2.1rem; padding-top: 0.6rem; }
