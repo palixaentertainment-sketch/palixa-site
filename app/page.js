@@ -4,16 +4,9 @@ import Link from 'next/link';
 import PublishLink from '@/components/PublishLink';
 import { supabase, configured } from '@/lib/supabase';
 import { useAuth } from '@/lib/auth';
-import { fmtNum } from '@/lib/format';
-import { genreStyle } from '@/lib/genres';
 import Cover from '@/components/Cover';
-import BookCard from '@/components/BookCard';
-import Avatar from '@/components/Avatar';
-import PalixiaFridaysBanner from '@/components/PalixiaFridaysBanner';
-import HomepagePromotionalBanners from '@/components/HomepagePromotionalBanners';
-import ComingSoonPreview from '@/components/ComingSoonPreview';
-import PalixiaDaily from '@/components/PalixiaDaily';
 import PwaHome from '@/components/PwaHome';
+import NewsletterSignup from '@/components/NewsletterSignup';
 
 // Keep catalogue list queries lean: the view also exposes computed chapter_count/search fields.
 const BOOK_CARD_FIELDS = 'id,author_id,title,description,cover_url,book_type,tags,reads,featured,is_sample,created_at,genre_id,genre_name,genre_slug,author_name,author_username,author_avatar,story_status';
@@ -21,24 +14,20 @@ const BOOK_CARD_FIELDS = 'id,author_id,title,description,cover_url,book_type,tag
 export default function Home() {
   const { user } = useAuth();
   const [isInstalledPwa, setIsInstalledPwa] = useState(false);
-  const [installPrompt, setInstallPrompt] = useState(null);
-  const [installHelp, setInstallHelp] = useState('');
   const [data, setData] = useState(null);
   const [featuredStories, setFeaturedStories] = useState([]);
   const [freshStories, setFreshStories] = useState([]);
   const [quickReads, setQuickReads] = useState([]);
   const [originals, setOriginals] = useState([]);
   const [genres, setGenres] = useState([]);
-  const [authors, setAuthors] = useState([]);
   const [continueReading, setContinueReading] = useState([]);
   const [followedUpdates, setFollowedUpdates] = useState([]);
   const [recommended, setRecommended] = useState([]);
   const [recommendationNote, setRecommendationNote] = useState('');
   const [failed, setFailed] = useState(false);
   const [creatorBook, setCreatorBook] = useState(null);
-  const [creatorDescriptionExpanded, setCreatorDescriptionExpanded] = useState(false);
-  const [benefitIndex, setBenefitIndex] = useState(0);
-  const [comingSoonBooks, setComingSoonBooks] = useState([]);
+  const [chapterMeta, setChapterMeta] = useState({});
+  const [creatorBio, setCreatorBio] = useState('');
   const publishBenefits = [
     { icon: '✦', title: 'Free to publish', text: 'Share your stories without a publishing fee.' },
     { icon: '♡', title: 'You keep your rights', text: 'Your original work remains yours.' },
@@ -60,69 +49,7 @@ export default function Home() {
     };
   }, []);
 
-  useEffect(() => {
-    const captureInstallPrompt = (event) => {
-      event.preventDefault();
-      setInstallPrompt(event);
-    };
-    const handleInstalled = () => {
-      setInstallPrompt(null);
-      setIsInstalledPwa(true);
-      setInstallHelp('');
-    };
-    window.addEventListener('beforeinstallprompt', captureInstallPrompt);
-    window.addEventListener('appinstalled', handleInstalled);
-    return () => {
-      window.removeEventListener('beforeinstallprompt', captureInstallPrompt);
-      window.removeEventListener('appinstalled', handleInstalled);
-    };
-  }, []);
 
-  const handleInstallApp = async () => {
-    if (!installPrompt) {
-      const ua = window.navigator.userAgent || '';
-      const isIOS = /iPad|iPhone|iPod/.test(ua);
-      const isAndroid = /Android/.test(ua);
-      const isSafari = /^((?!chrome|android).)*safari/i.test(ua);
-      if (isIOS) {
-        setInstallHelp('On iPhone or iPad: open this page in Safari, tap the Share button, then choose “Add to Home Screen”.');
-      } else if (isAndroid) {
-        setInstallHelp('On Android: open Palixia in Chrome, tap ⋮ in the top-right corner, then choose “Install app”. If you see “Add to Home screen” instead, choose that. If neither appears, update Chrome and reload Palixia.');
-      } else if (isSafari) {
-        setInstallHelp('In Safari: use the Share menu and choose “Add to Dock” or “Add to Home Screen”, if available on your device.');
-      } else {
-        setInstallHelp('Your browser has not offered its install prompt yet. Open the browser menu and look for “Install Palixia” or “Install app”.');
-      }
-      return;
-    }
-    try {
-      await installPrompt.prompt();
-      const choice = await installPrompt.userChoice;
-      if (choice?.outcome === 'accepted') {
-        setInstallPrompt(null);
-        setInstallHelp('');
-      } else {
-        setInstallHelp('No problem. You can install Palixia whenever you are ready.');
-      }
-    } catch (error) {
-      console.warn('[Palixia install] Native install prompt failed:', error);
-      setInstallHelp('The automatic install prompt is unavailable right now. Open your browser menu and choose “Install app” or “Add to Home screen”.');
-    }
-  };
-
-  useEffect(() => {
-    let cancelled = false;
-    if (!configured) return () => { cancelled = true; };
-    supabase.from('coming_soon_books')
-      .select('id,title,author_name,description,cover_url,release_date')
-      .eq('status', 'upcoming')
-      .order('release_date', { ascending: true, nullsFirst: false })
-      .limit(4)
-      .then(({ data, error }) => {
-        if (!cancelled && !error) setComingSoonBooks(data || []);
-      });
-    return () => { cancelled = true; };
-  }, []);
 
   useEffect(() => {
     let cancelled = false;
@@ -185,9 +112,6 @@ export default function Home() {
         const homepageGenreSlugs = new Set(['romance', 'thriller', 'crime', 'mystery', 'fantasy', 'horror', 'drama', 'sci-fi', 'short-stories']);
         setGenres(genreData.filter((genre) => homepageGenreSlugs.has(genre.slug)));
       });
-    loadOptional('Popular authors',
-      supabase.rpc('popular_authors', { lim: 8 }),
-      (authorData) => setAuthors(authorData));
     loadOptional('Palixia Originals',
       supabase.from('palixia_originals_home_cards_v2').select(BOOK_CARD_FIELDS).order('created_at', { ascending: false }).limit(8),
       (originalData) => setOriginals(originalData));
@@ -409,205 +333,123 @@ export default function Home() {
     );
   }
 
+  const publicStories = [...(data?.trending || []), ...freshStories]
+    .filter((book, index, all) => book?.id && all.findIndex((item) => item.id === book.id) === index)
+    .slice(0, 12);
+
+  useEffect(() => {
+    let cancelled = false;
+    if (!configured || !publicStories.length) return () => { cancelled = true; };
+    Promise.all(publicStories.map(async (book) => {
+      const { data: latest, count, error } = await supabase.from('chapters')
+        .select('id,updated_at', { count: 'exact' }).eq('book_id', book.id)
+        .eq('status', 'published').order('updated_at', { ascending: false }).limit(1).maybeSingle();
+      if (error) return [book.id, null];
+      return [book.id, { count: count || 0, updatedAt: latest?.updated_at || null }];
+    })).then((entries) => { if (!cancelled) setChapterMeta(Object.fromEntries(entries)); })
+      .catch((error) => console.warn('[Palixia home] Chapter metadata could not load:', error));
+    return () => { cancelled = true; };
+  }, [configured, publicStories.map((book) => book.id).join('|')]);
+
+  useEffect(() => {
+    let cancelled = false;
+    if (!configured || !creatorBook?.author_id) { setCreatorBio(''); return () => { cancelled = true; }; }
+    supabase.from('profiles').select('bio').eq('id', creatorBook.author_id).maybeSingle()
+      .then(({ data: profile, error }) => { if (!cancelled && !error) setCreatorBio(profile?.bio || ''); })
+      .catch(() => { if (!cancelled) setCreatorBio(''); });
+    return () => { cancelled = true; };
+  }, [creatorBook?.author_id]);
+
+  const timeAgo = (value) => {
+    if (!value) return '';
+    const seconds = Math.max(0, Math.floor((Date.now() - new Date(value).getTime()) / 1000));
+    if (seconds < 3600) return `Updated ${Math.max(1, Math.floor(seconds / 60))}m ago`;
+    if (seconds < 86400) return `Updated ${Math.floor(seconds / 3600)}h ago`;
+    if (seconds < 604800) return `Updated ${Math.floor(seconds / 86400)}d ago`;
+    return `Updated ${new Date(value).toLocaleDateString(undefined, { month: 'short', day: 'numeric' })}`;
+  };
+
   return (
-    <>
-      <section className="homehero">
-        <div className="homehero-copy">
-          <span className="home-eyebrow">A HOME FOR INDEPENDENT STORIES</span>
-          <h1>Every story deserves a reader.</h1>
-          <p>Discover original stories from independent authors around the world. Find your next favourite, keep your place as you read, and follow the writers you love.</p>
-          <div className="row homehero-actions">
-            <Link className="btn" href="/discover">Find your next read</Link>
-            <PublishLink className="btn ghost">Publish your story</PublishLink>
+    <main className="editorial-home">
+      <section className="editorial-intro" aria-labelledby="editorial-title">
+        <div className="editorial-intro-copy">
+          <p className="editorial-kicker">PALIXIA · INDEPENDENT FICTION</p>
+          <h1 id="editorial-title">Stories worth staying up for.</h1>
+          <p>Read independent web fiction for free. Publish your chapters and receive reader tips through Sparks.</p>
+        </div>
+        <nav className="editorial-genre-nav" aria-label="Browse by genre">
+          {[
+            ['Fantasy', 'fantasy'], ['Sci-Fi', 'sci-fi'], ['Romance', 'romance'],
+            ['Thriller', 'thriller'], ['Mystery', 'mystery'], ['Slice of Life', 'slice-of-life'],
+          ].map(([label, slug]) => <Link key={slug} href={'/discover?genre=' + slug}>{label}</Link>)}
+        </nav>
+      </section>
+
+      {failed && <p className="editorial-notice" role="status">Stories could not load just now. Please refresh and try again.</p>}
+
+      {publicStories.length > 0 && (
+        <section className="editorial-stories" aria-labelledby="editorial-stories-title">
+          <div className="editorial-section-heading">
+            <div><h2 id="editorial-stories-title">Trending &amp; recently updated</h2><p>What readers are opening and writers are adding to.</p></div>
+            <Link href="/discover">Browse all stories <span aria-hidden="true">→</span></Link>
           </div>
-          {!isInstalledPwa && (
-            <div className="home-install-wrap">
-              <button type="button" className="home-install-button" onClick={handleInstallApp}>
-                <span aria-hidden="true">↓</span> {installPrompt ? 'Install Palixia' : 'Download the Palixia App'}
-              </button>
-              {installHelp && <p className="home-install-help" role="status">{installHelp}</p>}
+          <div className="editorial-book-grid">
+            {publicStories.map((book) => {
+              const meta = chapterMeta[book.id];
+              const status = ({ ongoing: 'Ongoing', completed: 'Completed', hiatus: 'On hiatus' })[book.story_status] || 'Ongoing';
+              return (
+                <article className="editorial-book" key={book.id}>
+                  <Link className="editorial-book-cover" href={'/book/' + book.id} aria-label={'Read ' + book.title}><Cover b={book} /></Link>
+                  <div className="editorial-book-copy">
+                    <div className="editorial-book-byline"><span>{book.genre_name || (Array.isArray(book.tags) ? book.tags[0] : '') || 'Fiction'}</span><span>{status}</span></div>
+                    <h3><Link href={'/book/' + book.id}>{book.title}</Link></h3>
+                    <p className="editorial-author">by {book.author_name || 'Palixia author'}</p>
+                    {meta && <p className="editorial-book-meta">{meta.count} {meta.count === 1 ? 'chapter' : 'chapters'}{meta.updatedAt ? ' · ' + timeAgo(meta.updatedAt) : ''}</p>}
+                    {book.description && <p className="editorial-book-hook">{book.description}</p>}
+                  </div>
+                </article>
+              );
+            })}
+          </div>
+        </section>
+      )}
+
+      {creatorBook && (
+        <section className="editorial-author-spotlight" aria-labelledby="spotlight-title">
+          <Link className="editorial-spotlight-cover" href={'/book/' + creatorBook.id} aria-label={'Read ' + creatorBook.title}><Cover b={creatorBook} /></Link>
+          <div className="editorial-spotlight-copy">
+            <p className="editorial-kicker">THIS WEEK ON PALIXIA</p>
+            <h2 id="spotlight-title">{creatorBook.author_name || 'Featured writer'}</h2>
+            {creatorBio && <p className="editorial-author-bio">{creatorBio}</p>}
+            <div className="editorial-spotlight-story">
+              <span>Featured story</span><h3>{creatorBook.title}</h3>
+              {creatorBook.description && <p>{creatorBook.description}</p>}
             </div>
-          )}
-          <p className="homehero-free-note">Read for free. Publishing is free too. Readers can support the authors they love through Sparks.</p>
+            <Link className="editorial-text-link" href={'/book/' + creatorBook.id}>Read Chapter 1 <span aria-hidden="true">→</span></Link>
+          </div>
+        </section>
+      )}
+
+      <section className="editorial-sparks" aria-labelledby="sparks-title">
+        <div className="editorial-sparks-intro">
+          <p className="editorial-kicker">READER SUPPORT</p>
+          <h2 id="sparks-title">A simple way to back the writers you read.</h2>
+          <p>Sparks are reader tips. They are optional, and reading stories on Palixia remains free.</p>
         </div>
-        <div className="homehero-art" aria-hidden="true">
-          <div className="hero-book hero-book-back"><span>NEW WORLDS</span><b>Find a story<br />that stays.</b></div>
-          <div className="hero-book hero-book-front"><span>PALIXIA PICKS</span><b>Turn the<br />next page.</b><small>READ SOMETHING DIFFERENT</small></div>
-          <div className="hero-spark">✦</div>
-        </div>
+        <ol className="editorial-sparks-steps">
+          <li><span>01</span><div><h3>Get Sparks</h3><p>Choose a Sparks package and add it to your wallet.</p></div></li>
+          <li><span>02</span><div><h3>Tip an author</h3><p>Send Sparks to a writer whose work you want to support.</p></div></li>
+          <li><span>03</span><div><h3>Support their work</h3><p>Authors receive 90% of each tip. Palixia keeps 10% to support the platform.</p></div></li>
+        </ol>
+        <p className="editorial-rights-note">Publishing is free. Authors keep 100% of their story rights.</p>
       </section>
 
-      <section className="wrapped-home-banner" aria-label="Palixia Wrapped 2026">
-        <div className="wrapped-home-orbit" aria-hidden="true">✦</div>
-        <div className="wrapped-home-copy">
-          <span className="wrapped-home-eyebrow">YOUR YEAR IN STORIES · 2026</span>
-          <h2>Your Palixia Wrapped is here.</h2>
-          <p>Look back at the stories you explored, the chapters you opened and the authors you read this year.</p>
-        </div>
-        <Link href="/wrapped" className="wrapped-home-button">View my Wrapped <span aria-hidden="true">→</span></Link>
+      <section className="editorial-writer-cta">
+        <div><p className="editorial-kicker">FOR WRITERS</p><h2>Put your next chapter out into the world.</h2><p>Publish your work for free, keep your rights, and let readers support you through Sparks.</p></div>
+        <PublishLink className="editorial-writer-button">Upload your first chapter <span aria-hidden="true">→</span></PublishLink>
       </section>
 
-      <PalixiaDaily />
-
-      <HomepagePromotionalBanners />
-
-      <PalixiaFridaysBanner />
-
-      {comingSoonBooks.length > 0 && (
-        <section>
-          <div className="sechead"><div><h2 className="h2">Coming Soon</h2><p className="fine">A first look at stories on the way.</p></div></div>
-          <div className="shelf">
-            {comingSoonBooks.map((b) => (
-              <article key={b.id} className="bcard">
-                <div style={{ position: 'relative', aspectRatio: '3 / 4', overflow: 'hidden', borderRadius: '.5rem', background: 'var(--soft)' }}>
-                  <img src={b.cover_url} alt={b.title + ' cover'} loading="lazy" style={{ width: '100%', height: '100%', objectFit: 'contain', display: 'block' }} />
-                  <span style={{ position: 'absolute', top: '.5rem', left: '.5rem', background: 'var(--accent)', color: 'white', borderRadius: '999px', padding: '.25rem .5rem', fontSize: '.68rem', fontWeight: 700 }}>COMING SOON</span>
-                </div>
-                <div><h3>{b.title}</h3><span className="sub">{b.author_name}</span>{b.release_date && <p className="sub">Expected {new Date(b.release_date + 'T12:00:00').toLocaleDateString(undefined, { month: 'short', year: 'numeric' })}</p>}<ComingSoonPreview book={b} /></div>
-              </article>
-            ))}
-          </div>
-        </section>
-      )}
-
-      <section className="publish-benefits">
-        <div className="publish-benefits-intro">
-          <span className="home-eyebrow">FOR THE STORYTELLERS</span>
-          <h2 className="h2">Why publish on Palixia?</h2>
-          <p className="fine">Share your work, reach new readers, and build your place in a community that loves stories.</p>
-        </div>
-        <div className="publish-benefits-slider" aria-roledescription="carousel" aria-label="Reasons to publish on Palixia">
-          <article className="publish-benefit-card" aria-live="polite">
-            <span aria-hidden="true">{publishBenefits[benefitIndex].icon}</span>
-            <div><h3>{publishBenefits[benefitIndex].title}</h3><p>{publishBenefits[benefitIndex].text}</p></div>
-          </article>
-          <div className="publish-benefits-controls">
-            <button type="button" className="benefit-arrow" aria-label="Previous benefit" onClick={() => setBenefitIndex((i) => (i - 1 + publishBenefits.length) % publishBenefits.length)}>‹</button>
-            <div className="benefit-dots" aria-label="Choose a benefit">
-              {publishBenefits.map((benefit, i) => <button key={benefit.title} type="button" className={i === benefitIndex ? 'benefit-dot active' : 'benefit-dot'} aria-label={benefit.title} aria-pressed={i === benefitIndex} onClick={() => setBenefitIndex(i)} />)}
-            </div>
-            <button type="button" className="benefit-arrow" aria-label="Next benefit" onClick={() => setBenefitIndex((i) => (i + 1) % publishBenefits.length)}>›</button>
-          </div>
-        </div>
-      </section>
-
-      <section className="creator-week">
-        <div className="creator-week-copy">
-          <span className="home-eyebrow">CREATOR OF THE WEEK</span>
-          {creatorBook ? (
-            <>
-              <h2 className="h2">{creatorBook.author_name || 'Meet a Palixia creator'}</h2>
-              <p className="fine">Discover a story from the Palixia community.</p>
-              <h3>{creatorBook.title}</h3>
-              <p className={creatorDescriptionExpanded ? 'creator-week-description expanded' : 'creator-week-description'}>{creatorBook.description || 'Discover this story on Palixia.'}</p>
-              {(creatorBook.description || '').length > 140 && <button type="button" className="creator-week-read-more" aria-expanded={creatorDescriptionExpanded} onClick={() => setCreatorDescriptionExpanded((expanded) => !expanded)}>{creatorDescriptionExpanded ? 'Read less' : 'Read more'}</button>}
-              <Link className="btn small" href={'/book/' + creatorBook.id}>Read the book</Link>
-            </>
-          ) : (
-            <>
-              <h2 className="h2">Your story could be next.</h2>
-              <p className="fine">We're making room for creators and their stories. Publish your book on Palixia and be part of the community.</p>
-              <PublishLink className="btn">Publish your story</PublishLink>
-            </>
-          )}
-        </div>
-        {creatorBook && (
-          <Link className="creator-week-cover" href={'/book/' + creatorBook.id} aria-label={'Read ' + creatorBook.title}>
-            <Cover b={creatorBook} />
-          </Link>
-        )}
-      </section>
-
-      {!configured && <p className="notice">Palixia is not connected to its database yet. Follow the setup steps in README.md, then reload this page.</p>}
-      {failed && <p className="notice">Some stories could not load right now. Please refresh the page and try again.</p>}
-      {data === null && <p className="muted">Loading stories...</p>}
-
-      {data && data.trending.length === 0 && configured && !failed && (
-        <div className="empty">
-          <div><b>No stories are published yet.</b><p>Be the first. Create an author account and publish a book.</p></div>
-          <PublishLink className="btn">Publish your story</PublishLink>
-        </div>
-      )}
-
-      {user && continueReading.length > 0 && (
-        <section>
-          <div className="sechead"><div><h2 className="h2">Pick up where you left off</h2><p className="fine">Your reading, right where you stopped.</p></div><Link href="/library">Your library</Link></div>
-          <div className="shelf">
-            {continueReading.map((b) => (
-              <Link key={b.id} href={b.chapter_id ? '/read/' + b.chapter_id : '/book/' + b.id} className="bcard continue-card">
-                <Cover b={b} />
-                <div><h3>{b.title}</h3><span className="sub">{b.author_name}</span><div className="progress"><b style={{ width: (b.progress || 0) + '%' }} /></div><span className="sub">{b.progress || 0}% read · Continue</span></div>
-              </Link>
-            ))}
-          </div>
-        </section>
-      )}
-
-      {user && followedUpdates.length > 0 && (
-        <section>
-          <div className="sechead">
-            <div><h2 className="h2">New chapters from authors you follow</h2><p className="fine">The writers you follow have added something new.</p></div>
-            <Link href="/library">Your library</Link>
-          </div>
-          <div className="shelf">
-            {followedUpdates.map((chapter) => (
-              <Link key={chapter.id} href={'/read/' + chapter.id} className="bcard">
-                <Cover b={{ id: chapter.book_id, title: chapter.book_title, cover_url: chapter.cover_url, book_type: chapter.book_type, is_sample: chapter.is_sample, author_name: chapter.author_name }} />
-                <div>
-                  <h3>{chapter.book_title}</h3>
-                  <span className="sub">{chapter.author_name}</span>
-                  <span className="sub">{chapter.title || 'New chapter'}</span>
-                  <span className="sub">Read new chapter →</span>
-                </div>
-              </Link>
-            ))}
-          </div>
-        </section>
-      )}
-
-      {user && (
-        <section>
-          <div className="sechead"><div><h2 className="h2">Picked for you</h2><p className="fine">{recommendationNote || 'Finding stories you might enjoy.'}</p></div><Link href="/discover">Explore all</Link></div>
-          {picks.length > 0 ? <div className="shelf">{picks.map((b) => <BookCard key={b.id} b={b} />)}</div> : <p className="muted">More recommendations will appear as stories are published.</p>}
-        </section>
-      )}
-
-      {featured.length > 0 && (
-        <section>
-          <div className="sechead"><div><h2 className="h2">Featured stories</h2><p className="fine">A few stories we think you should know.</p></div><Link href="/discover">Explore</Link></div>
-          <div className="featured">
-            {featured.map((b) => (
-              <article className="fcard" key={b.id}>
-                <Link href={'/book/' + b.id} aria-label={'Open ' + b.title}><Cover b={b} /></Link>
-                <div><p className="mono">{b.genre_name || 'Story'}</p><h3>{b.title}</h3><p className="fine">by {b.author_name}</p><p>{b.description}</p><Link className="btn small" href={'/book/' + b.id}>Read story</Link></div>
-              </article>
-            ))}
-          </div>
-        </section>
-      )}
-
-      {originals.length > 0 && (
-        <section className="palixia-originals">
-          <div className="sechead"><div><h2 className="h2">Palixia Originals</h2><p className="fine">Stories created by Palixia, made for our readers.</p></div><Link href="/discover">Explore stories</Link></div>
-          <div className="shelf">{originals.map((b) => <BookCard key={b.id} b={b} badge="PALIXIA ORIGINAL" />)}</div>
-        </section>
-      )}
-
-      {data && data.trending.length > 0 && (
-        <section><div className="sechead"><div><h2 className="h2">Trending now</h2><p className="fine">Popular with readers.</p></div><Link href="/discover?sort=most_read">See all</Link></div><div className="shelf">{data.trending.map((b) => <BookCard key={b.id} b={b} />)}</div></section>
-      )}
-
-      {freshStories.length > 0 && (
-        <section><div className="sechead"><div><h2 className="h2">Just released</h2><p className="fine">Fresh stories and new chapters to discover.</p></div><Link href="/discover?sort=newest">See all</Link></div><div className="shelf">{freshStories.map((b) => <BookCard key={b.id} b={b} />)}</div></section>
-      )}
-
-      {genres.length > 0 && (
-        <section><div className="sechead"><div><h2 className="h2">Find your kind of story</h2><p className="fine">Browse by the mood or genre you love.</p></div><Link href="/categories">All genres</Link></div><div className="genres">{genres.map((g) => <Link key={g.id} href={'/discover?genre=' + g.slug} className="gcard" style={genreStyle(g.slug)}>{g.name}</Link>)}</div></section>
-      )}
-
-
-
-      <section className="home-cta"><div><span className="home-eyebrow">MADE FOR STORYTELLERS</span><h2>Have a story to share?</h2><p>Publish for free and let readers around the world discover your work.</p></div><PublishLink className="btn">Start publishing</PublishLink></section>
-    </>
+      <NewsletterSignup />
+    </main>
   );
 }
