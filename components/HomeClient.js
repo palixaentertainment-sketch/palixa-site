@@ -377,7 +377,7 @@ export default function Home({ initialTrending = [], initialTrendingLoaded = fal
         <section>
           <div className="sechead">
             <div><h2 className="h2">New chapters from authors you follow</h2><p className="fine">The writers you follow have added something new.</p></div>
-            <Link href="/authors">Discover writers</Link>
+            <Link href="/profile">Following</Link>
           </div>
           <div className="shelf">
             {followedUpdates.map((chapter) => (
