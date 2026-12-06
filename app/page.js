@@ -5,7 +5,6 @@ import PublishLink from '@/components/PublishLink';
 import { supabase, configured } from '@/lib/supabase';
 import { useAuth } from '@/lib/auth';
 import { fmtNum } from '@/lib/format';
-import { genreStyle } from '@/lib/genres';
 import Cover from '@/components/Cover';
 import BookCard from '@/components/BookCard';
 import Avatar from '@/components/Avatar';
@@ -14,6 +13,9 @@ import HomepagePromotionalBanners from '@/components/HomepagePromotionalBanners'
 import ComingSoonPreview from '@/components/ComingSoonPreview';
 import PalixiaDaily from '@/components/PalixiaDaily';
 import PwaHome from '@/components/PwaHome';
+import WpShelf from '@/components/WpShelf';
+import WpBookCard from '@/components/WpBookCard';
+import './home-wp.css';
 
 // Keep catalogue list queries lean: the view also exposes computed chapter_count/search fields.
 const BOOK_CARD_FIELDS = 'id,author_id,title,description,cover_url,book_type,tags,reads,featured,is_sample,created_at,genre_id,genre_name,genre_slug,author_name,author_username,author_avatar,story_status';
@@ -410,14 +412,15 @@ export default function Home() {
   }
 
   return (
-    <>
-      <section className="homehero">
-        <div className="homehero-copy">
-          <span className="home-eyebrow">A HOME FOR INDEPENDENT STORIES</span>
-          <h1>Every story deserves a reader.</h1>
-          <p>Discover original stories from independent authors around the world. Find your next favourite, keep your place as you read, and follow the writers you love.</p>
-          <div className="row homehero-actions">
-            <Link className="btn" href="/discover">Find your next read</Link>
+    <div className="wp-home">
+      {user ? <h1 className="wp-sr">Palixia</h1> : (
+        <section className="wp-welcome">
+          <div>
+            <h1>Read for free. Publish for free.</h1>
+            <p>Original stories from independent authors around the world. Readers can support the writers they love through Sparks.</p>
+          </div>
+          <div className="wp-welcome-actions">
+            <Link className="btn" href="/discover">Start reading</Link>
             <PublishLink className="btn ghost">Publish your story</PublishLink>
           </div>
           {!isInstalledPwa && (
@@ -428,14 +431,66 @@ export default function Home() {
               {installHelp && <p className="home-install-help" role="status">{installHelp}</p>}
             </div>
           )}
-          <p className="homehero-free-note">Read for free. Publishing is free too. Readers can support the authors they love through Sparks.</p>
+        </section>
+      )}
+
+      {user && continueReading[0] && (
+        <Link className="wp-resume" href={continueReading[0].chapter_id ? '/read/' + continueReading[0].chapter_id : '/book/' + continueReading[0].id}>
+          <span className="wp-resume-cover"><Cover b={continueReading[0]} /></span>
+          <span className="wp-resume-text">
+            <b>{continueReading[0].title}</b>
+            <small>{continueReading[0].author_name}</small>
+            <span className="wp-bar"><i style={{ width: (continueReading[0].progress || 0) + '%' }} /></span>
+          </span>
+          <span className="wp-resume-btn">Continue reading</span>
+        </Link>
+      )}
+
+      {!configured && <p className="notice">Palixia is not connected to its database yet. Follow the setup steps in README.md, then reload this page.</p>}
+      {failed && <p className="notice">Some stories could not load right now. Please refresh the page and try again.</p>}
+      {data === null && <p className="muted">Loading stories...</p>}
+
+      {data && data.trending.length === 0 && configured && !failed && (
+        <div className="empty">
+          <div><b>No stories are published yet.</b><p>Be the first. Create an author account and publish a book.</p></div>
+          <PublishLink className="btn">Publish your story</PublishLink>
         </div>
-        <div className="homehero-art" aria-hidden="true">
-          <div className="hero-book hero-book-back"><span>NEW WORLDS</span><b>Find a story<br />that stays.</b></div>
-          <div className="hero-book hero-book-front"><span>PALIXIA PICKS</span><b>Turn the<br />next page.</b><small>READ SOMETHING DIFFERENT</small></div>
-          <div className="hero-spark">✦</div>
-        </div>
-      </section>
+      )}
+
+      {user && continueReading.length > 0 && (
+        <WpShelf title="Continue reading" note="Your reading, right where you stopped." href="/library" linkLabel="Your library">
+          {continueReading.map((b) => (
+            <Link key={b.id} href={b.chapter_id ? '/read/' + b.chapter_id : '/book/' + b.id} className="wp-card">
+              <div className="wp-cover"><Cover b={b} /></div>
+              <h3>{b.title}</h3>
+              <span className="wp-author">{b.author_name}</span>
+              <div className="wp-progress"><span className="wp-bar"><i style={{ width: (b.progress || 0) + '%' }} /></span><span>{b.progress || 0}% read</span></div>
+            </Link>
+          ))}
+        </WpShelf>
+      )}
+
+      {user && followedUpdates.length > 0 && (
+        <WpShelf title="New chapters from authors you follow" note="The writers you follow have added something new." href="/library" linkLabel="Your library">
+          {followedUpdates.map((chapter) => (
+            <Link key={chapter.id} href={'/read/' + chapter.id} className="wp-card">
+              <div className="wp-cover"><Cover b={{ id: chapter.book_id, title: chapter.book_title, cover_url: chapter.cover_url, book_type: chapter.book_type, is_sample: chapter.is_sample, author_name: chapter.author_name }} /></div>
+              <h3>{chapter.book_title}</h3>
+              <span className="wp-author">{chapter.title || 'New chapter'}</span>
+            </Link>
+          ))}
+        </WpShelf>
+      )}
+
+      {user && (
+        picks.length > 0
+          ? <WpShelf title="Picked for you" note={recommendationNote || 'Finding stories you might enjoy.'} href="/discover" linkLabel="Explore all">{picks.map((b) => <WpBookCard key={b.id} b={b} />)}</WpShelf>
+          : <p className="muted">More recommendations will appear as stories are published.</p>
+      )}
+
+      {data && data.trending.length > 0 && (
+        <WpShelf title="Trending now" note="Popular with readers." href="/discover?sort=most_read">{data.trending.map((b) => <WpBookCard key={b.id} b={b} />)}</WpShelf>
+      )}
 
       <section className="wrapped-home-banner" aria-label="Palixia Wrapped 2026">
         <div className="wrapped-home-orbit" aria-hidden="true">✦</div>
@@ -453,6 +508,32 @@ export default function Home() {
 
       <PalixiaFridaysBanner />
 
+      {freshStories.length > 0 && (
+        <WpShelf title="Just released" note="Fresh stories and new chapters to discover." href="/discover?sort=newest">{freshStories.map((b) => <WpBookCard key={b.id} b={b} />)}</WpShelf>
+      )}
+
+      {originals.length > 0 && (
+        <WpShelf title="Palixia Originals" note="Stories created by Palixia, made for our readers." href="/discover" linkLabel="Explore stories">{originals.map((b) => <WpBookCard key={b.id} b={b} badge="PALIXIA ORIGINAL" />)}</WpShelf>
+      )}
+
+      {quickReads.length > 0 && (
+        <WpShelf title="Quick reads" note="Short stories you can finish in one sitting." href="/discover?genre=short-stories">{quickReads.map((b) => <WpBookCard key={b.id} b={b} />)}</WpShelf>
+      )}
+
+      {featured.length > 0 && (
+        <section>
+          <div className="sechead"><div><h2 className="h2">Featured stories</h2><p className="fine">A few stories we think you should know.</p></div><Link href="/discover">Explore</Link></div>
+          <div className="featured">
+            {featured.map((b) => (
+              <article className="fcard" key={b.id}>
+                <Link href={'/book/' + b.id} aria-label={'Open ' + b.title}><Cover b={b} /></Link>
+                <div><p className="mono">{b.genre_name || 'Story'}</p><h3>{b.title}</h3><p className="fine">by {b.author_name}</p><p>{b.description}</p><Link className="btn small" href={'/book/' + b.id}>Read story</Link></div>
+              </article>
+            ))}
+          </div>
+        </section>
+      )}
+
       {comingSoonBooks.length > 0 && (
         <section>
           <div className="sechead"><div><h2 className="h2">Coming Soon</h2><p className="fine">A first look at stories on the way.</p></div></div>
@@ -467,6 +548,13 @@ export default function Home() {
               </article>
             ))}
           </div>
+        </section>
+      )}
+
+      {genres.length > 0 && (
+        <section className="wp-shelf">
+          <div className="wp-shelf-head"><div><h2>Browse by genre</h2></div><Link href="/categories">All genres</Link></div>
+          <div className="wp-chips">{genres.map((g) => <Link key={g.id} href={'/discover?genre=' + g.slug} className="wp-chip">{g.name}</Link>)}</div>
         </section>
       )}
 
@@ -518,96 +606,7 @@ export default function Home() {
         )}
       </section>
 
-      {!configured && <p className="notice">Palixia is not connected to its database yet. Follow the setup steps in README.md, then reload this page.</p>}
-      {failed && <p className="notice">Some stories could not load right now. Please refresh the page and try again.</p>}
-      {data === null && <p className="muted">Loading stories...</p>}
-
-      {data && data.trending.length === 0 && configured && !failed && (
-        <div className="empty">
-          <div><b>No stories are published yet.</b><p>Be the first. Create an author account and publish a book.</p></div>
-          <PublishLink className="btn">Publish your story</PublishLink>
-        </div>
-      )}
-
-      {user && continueReading.length > 0 && (
-        <section>
-          <div className="sechead"><div><h2 className="h2">Pick up where you left off</h2><p className="fine">Your reading, right where you stopped.</p></div><Link href="/library">Your library</Link></div>
-          <div className="shelf">
-            {continueReading.map((b) => (
-              <Link key={b.id} href={b.chapter_id ? '/read/' + b.chapter_id : '/book/' + b.id} className="bcard continue-card">
-                <Cover b={b} />
-                <div><h3>{b.title}</h3><span className="sub">{b.author_name}</span><div className="progress"><b style={{ width: (b.progress || 0) + '%' }} /></div><span className="sub">{b.progress || 0}% read · Continue</span></div>
-              </Link>
-            ))}
-          </div>
-        </section>
-      )}
-
-      {user && followedUpdates.length > 0 && (
-        <section>
-          <div className="sechead">
-            <div><h2 className="h2">New chapters from authors you follow</h2><p className="fine">The writers you follow have added something new.</p></div>
-            <Link href="/library">Your library</Link>
-          </div>
-          <div className="shelf">
-            {followedUpdates.map((chapter) => (
-              <Link key={chapter.id} href={'/read/' + chapter.id} className="bcard">
-                <Cover b={{ id: chapter.book_id, title: chapter.book_title, cover_url: chapter.cover_url, book_type: chapter.book_type, is_sample: chapter.is_sample, author_name: chapter.author_name }} />
-                <div>
-                  <h3>{chapter.book_title}</h3>
-                  <span className="sub">{chapter.author_name}</span>
-                  <span className="sub">{chapter.title || 'New chapter'}</span>
-                  <span className="sub">Read new chapter →</span>
-                </div>
-              </Link>
-            ))}
-          </div>
-        </section>
-      )}
-
-      {user && (
-        <section>
-          <div className="sechead"><div><h2 className="h2">Picked for you</h2><p className="fine">{recommendationNote || 'Finding stories you might enjoy.'}</p></div><Link href="/discover">Explore all</Link></div>
-          {picks.length > 0 ? <div className="shelf">{picks.map((b) => <BookCard key={b.id} b={b} />)}</div> : <p className="muted">More recommendations will appear as stories are published.</p>}
-        </section>
-      )}
-
-      {featured.length > 0 && (
-        <section>
-          <div className="sechead"><div><h2 className="h2">Featured stories</h2><p className="fine">A few stories we think you should know.</p></div><Link href="/discover">Explore</Link></div>
-          <div className="featured">
-            {featured.map((b) => (
-              <article className="fcard" key={b.id}>
-                <Link href={'/book/' + b.id} aria-label={'Open ' + b.title}><Cover b={b} /></Link>
-                <div><p className="mono">{b.genre_name || 'Story'}</p><h3>{b.title}</h3><p className="fine">by {b.author_name}</p><p>{b.description}</p><Link className="btn small" href={'/book/' + b.id}>Read story</Link></div>
-              </article>
-            ))}
-          </div>
-        </section>
-      )}
-
-      {originals.length > 0 && (
-        <section className="palixia-originals">
-          <div className="sechead"><div><h2 className="h2">Palixia Originals</h2><p className="fine">Stories created by Palixia, made for our readers.</p></div><Link href="/discover">Explore stories</Link></div>
-          <div className="shelf">{originals.map((b) => <BookCard key={b.id} b={b} badge="PALIXIA ORIGINAL" />)}</div>
-        </section>
-      )}
-
-      {data && data.trending.length > 0 && (
-        <section><div className="sechead"><div><h2 className="h2">Trending now</h2><p className="fine">Popular with readers.</p></div><Link href="/discover?sort=most_read">See all</Link></div><div className="shelf">{data.trending.map((b) => <BookCard key={b.id} b={b} />)}</div></section>
-      )}
-
-      {freshStories.length > 0 && (
-        <section><div className="sechead"><div><h2 className="h2">Just released</h2><p className="fine">Fresh stories and new chapters to discover.</p></div><Link href="/discover?sort=newest">See all</Link></div><div className="shelf">{freshStories.map((b) => <BookCard key={b.id} b={b} />)}</div></section>
-      )}
-
-      {genres.length > 0 && (
-        <section><div className="sechead"><div><h2 className="h2">Find your kind of story</h2><p className="fine">Browse by the mood or genre you love.</p></div><Link href="/categories">All genres</Link></div><div className="genres">{genres.map((g) => <Link key={g.id} href={'/discover?genre=' + g.slug} className="gcard" style={genreStyle(g.slug)}>{g.name}</Link>)}</div></section>
-      )}
-
-
-
       <section className="home-cta"><div><span className="home-eyebrow">MADE FOR STORYTELLERS</span><h2>Have a story to share?</h2><p>Publish for free and let readers around the world discover your work.</p></div><PublishLink className="btn">Start publishing</PublishLink></section>
-    </>
+    </div>
   );
 }
