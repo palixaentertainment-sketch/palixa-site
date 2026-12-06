@@ -6,6 +6,7 @@ import { useAuth } from '@/lib/auth';
 import { supabase, configured } from '@/lib/supabase';
 import Avatar from '@/components/Avatar';
 import Logo from '@/components/Logo';
+import PublishLink from '@/components/PublishLink';
 import NotificationsBell from '@/components/NotificationsBell';
 import MessagesIcon from '@/components/MessagesIcon';
 import ThemeToggle from '@/components/ThemeToggle';
@@ -94,6 +95,7 @@ export default function Header() {
           {LINKS.map(([href, label]) => (
             <Link key={href} href={href} aria-current={(href === '/' ? pathname === '/' : pathname.startsWith(href)) ? 'page' : undefined}>{label}</Link>
           ))}
+          <PublishLink className="header-publish-link">Publish</PublishLink>
         </nav>
         <div className="topright">
           {showInstall && <button type="button" className="get-app-trigger get-app-desktop" onClick={openInstallApp} aria-label="Get the Palixia app">↓ Get the App</button>}
