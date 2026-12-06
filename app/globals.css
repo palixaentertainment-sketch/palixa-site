@@ -3473,3 +3473,30 @@ html.palixia-standalone .get-app-trigger, html.palixia-standalone .get-app-mobil
   background: #9b72d0;
   opacity: .24;
 }
+
+
+/* Continue Reading is a horizontal, swipeable shelf rather than a vertical list. */
+.home-continue-panel {
+  display:grid;
+  grid-auto-flow:column;
+  grid-auto-columns:minmax(17rem, 21rem);
+  grid-template-columns:none;
+  gap:.85rem;
+  overflow-x:auto;
+  overflow-y:hidden;
+  overscroll-behavior-x:contain;
+  scroll-snap-type:x mandatory;
+  scrollbar-width:thin;
+  padding:.9rem;
+}
+.home-continue-card {
+  scroll-snap-align:start;
+  min-width:0;
+}
+@media (max-width:600px) {
+  .home-continue-panel {
+    grid-auto-columns:minmax(0, 84vw);
+    padding:.75rem;
+    margin-right:-.15rem;
+  }
+}
