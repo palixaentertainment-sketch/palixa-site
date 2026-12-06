@@ -43,9 +43,9 @@ export default function NewsletterSignup() {
   return (
     <section className="newsletter-signup" aria-labelledby="newsletter-heading">
       <div className="newsletter-copy">
-        <span className="newsletter-eyebrow">THE PALIXIA LETTER</span>
-        <h2 id="newsletter-heading">Stay in the story.</h2>
-        <p>Get occasional updates about new stories, featured authors and what’s happening on Palixia.</p>
+        <span className="newsletter-eyebrow">FRIDAY CHAPTER ROUNDUP</span>
+        <h2 id="newsletter-heading">Three chapters for your Friday.</h2>
+        <p>Get our Friday roundup of the top 3 new chapters on Palixia.</p>
       </div>
       <form className="newsletter-form" onSubmit={handleSubmit}>
         <label className="sr-only" htmlFor="newsletter-email">Email address</label>
