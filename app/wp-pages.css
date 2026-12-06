@@ -54,3 +54,54 @@
 
 /* ---------- Bottom navigation: clearer active tab ---------- */
 .bn[aria-current="page"] { font-weight: 800; }
+
+/* =====================================================================
+   Whole-site pass: header, buttons, forms, cards, bottom nav, footer.
+   Styling only; applies to Library, Community, Profile, login/signup, etc.
+   ===================================================================== */
+
+/* Headings */
+.h1 { font-weight: 800; letter-spacing: -0.03em; }
+.h2 { font-weight: 800; letter-spacing: -0.02em; }
+.sechead .h2 { font-size: 1.35rem; }
+
+/* Header: cleaner, bolder active link */
+.top { background: color-mix(in srgb, var(--bg) 92%, transparent); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); }
+.top .wrap { padding-block: 0.8rem; }
+.navlinks a { font-weight: 700; color: var(--muted); }
+.navlinks a:hover { color: var(--fg); }
+.navlinks a[aria-current="page"] { color: var(--accent); border-bottom-width: 3px; }
+.hsearch input { border-radius: 999px 0 0 999px; background: var(--soft); border-color: transparent; padding-left: 1rem; }
+.hsearch button { border-radius: 0 999px 999px 0; border-color: transparent; background: var(--soft); }
+.menu .pop { border-radius: 14px; box-shadow: 0 18px 40px -18px rgba(46, 16, 101, 0.45); }
+
+/* Buttons and pills */
+.btn { border-radius: 999px; font-weight: 700; }
+.btn.ghost { background: transparent; box-shadow: inset 0 0 0 1.5px var(--line); color: var(--fg); }
+.btn.ghost:hover { background: var(--soft); }
+.btn.ghost.on { background: var(--soft); color: var(--accent); box-shadow: inset 0 0 0 1.5px var(--accent); }
+.badge { border-radius: 8px; }
+
+/* Forms: soft, rounded fields (login, signup, profile, publish) */
+.in { border-radius: 12px; background: var(--soft); border-color: transparent; }
+.in:focus, .in:focus-visible { background: var(--bg); border-color: var(--accent); outline: none; box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 22%, transparent); }
+.field label { font-weight: 700; }
+
+/* Cards and panels */
+.card, .notice, .empty { border-radius: 16px; }
+.card { background: var(--surface); border: 1px solid var(--line); }
+.community-space-card, .libitem, .arow, .gcard { border-radius: 16px; }
+.libitem { background: var(--surface); }
+.progress { height: 4px; }
+
+/* Bottom navigation: top bar marks the active tab */
+.bottomnav { box-shadow: 0 -8px 24px -18px rgba(46, 16, 101, 0.4); }
+.bn { position: relative; font-weight: 700; }
+.bn[aria-current="page"]::before { content: ""; position: absolute; top: 0; left: 32%; right: 32%; height: 3px; border-radius: 0 0 3px 3px; background: var(--accent); }
+
+/* Footer */
+.foot { background: var(--surface); }
+.foot a:hover { color: var(--accent); }
+
+/* Homepage banners keep their own colours, only the shape is unified */
+.palixia-daily, .fridays-home-banner, .wrapped-home-banner, .promo-banner-carousel { border-radius: 18px; }
