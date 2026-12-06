@@ -424,7 +424,7 @@ export default function Home({ initialTrending = [], initialTrendingLoaded = fal
       )}
 
       {data && data.trending.length > 0 && (
-        <section><div className="sechead"><div><h2 className="h2">Trending now</h2><p className="fine">Popular with readers.</p></div><Link href="/discover?sort=most_read">See all</Link></div><div className="shelf">{data.trending.map((b) => <BookCard key={b.id} b={b} />)}</div></section>
+        <section><div className="sechead"><div><h2 className="h2">🔥 Trending now</h2><p className="fine">Popular with readers.</p></div><Link href="/discover?sort=most_read">See all</Link></div><div className="shelf">{data.trending.map((b) => <BookCard key={b.id} b={b} />)}</div></section>
       )}
 
       {freshStories.length > 0 && (
