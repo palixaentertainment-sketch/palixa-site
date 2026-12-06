@@ -3176,3 +3176,71 @@ html.palixia-standalone .get-app-trigger, html.palixia-standalone .get-app-mobil
 .home-install-button:hover { background:rgba(124,58,237,.14); transform:translateY(-1px); }
 .home-install-button span { font-size:1.15rem; line-height:1; }
 .home-install-help { max-width:28rem; margin:0; color:var(--muted); font-size:.78rem; line-height:1.5; }
+
+
+/* Mobile refinement: preserve the existing Palixia visual design and page structure. */
+@media (max-width: 51.99rem) {
+  html, body { max-width: 100%; overflow-x: clip; }
+  body { -webkit-tap-highlight-color: transparent; }
+  .wrap { padding-inline: 14px; }
+  .page {
+    width: 100%;
+    min-width: 0;
+    padding-block: 1rem 2.5rem;
+    gap: 1.45rem;
+  }
+  .page > *, .page section, .page article { min-width: 0; }
+  .top .wrap { gap: .65rem; padding-block: .55rem; }
+  .logo-header { height: 2.1rem; }
+  .topright { gap: .4rem; min-width: 0; }
+  .guestlinks { gap: .35rem; }
+  .guestlinks .btn { min-height: 2.65rem; padding-inline: .75rem; font-size: .88rem; }
+  .bottomnav .wrap { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+  .bn { min-width: 0; min-height: 3.6rem; padding: .45rem .08rem .35rem; font-size: .64rem; line-height: 1.15; }
+  .bn span, .bn small { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .bn svg { width: 1.25rem; height: 1.25rem; }
+  .sechead { align-items: center; gap: .6rem; }
+  .sechead .h2 { min-width: 0; font-size: clamp(1.18rem, 5vw, 1.45rem); }
+  .sechead a { flex: none; font-size: .82rem; }
+  .grid { grid-template-columns: repeat(auto-fill, minmax(min(6.4rem, calc(50% - .5rem)), 1fr)); gap: .95rem .65rem; }
+  .shelf { grid-auto-columns: minmax(0, 7.35rem); gap: .7rem; margin-inline: 0; }
+  .featured { grid-auto-columns: min(94%, 34rem); gap: .75rem; }
+  .fcard { grid-template-columns: 5.6rem minmax(0, 1fr); gap: .8rem; padding: .8rem; }
+  .fcard h3 { font-size: 1.12rem; }
+  .hero { padding: 1.35rem 1rem; gap: 1.1rem; }
+  .hero h1 { font-size: clamp(2rem, 9vw, 2.8rem); }
+  .hero p { font-size: .96rem; line-height: 1.55; }
+  .hero .row { gap: .55rem; }
+  .hero .row .btn { flex: 1 1 9rem; }
+  .card { padding: 1rem; gap: .9rem; }
+  .row { row-gap: .55rem; }
+  .row > .btn, .row > button.btn, .row > a.btn { min-height: 2.75rem; }
+  .in, input, select, textarea { max-width: 100%; }
+  .field, .field > * { min-width: 0; }
+  .coverpick { grid-template-columns: minmax(5.5rem, 7rem) minmax(0, 1fr); gap: .8rem; }
+  .tablewrap { max-width: 100%; -webkit-overflow-scrolling: touch; }
+  .tablewrap table { min-width: 34rem; }
+  .bhead { grid-template-columns: minmax(6.4rem, 8rem) minmax(0, 1fr); gap: .85rem; align-items: center; }
+  .bhead .h1 { font-size: clamp(1.45rem, 6vw, 2rem); line-height: 1.08; }
+  .facts { gap: .65rem .9rem; }
+  .chap a { grid-template-columns: 2.2rem minmax(0, 1fr) auto; gap: .45rem; }
+  .rbar .wrap { gap: .4rem; }
+  .rbtn { min-width: 2.75rem; min-height: 2.75rem; padding-inline: .55rem; }
+  .rbody { padding-block: 1rem 1.5rem; }
+  .rtext { padding-inline: 16px; font-size: clamp(1rem, 4.2vw, 1.12rem); }
+  .rtext h1 { font-size: clamp(1.55rem, 7vw, 1.9rem); }
+  .rnav { padding-inline: 14px; }
+  .foot { padding: 1.8rem 14px 1rem; }
+  .foot-inner { gap: 1.5rem .9rem; }
+}
+@media (max-width: 23rem) {
+  .wrap { padding-inline: 11px; }
+  .top .wrap { gap: .4rem; }
+  .logo-header { height: 1.85rem; }
+  .guestlinks .btn { padding-inline: .58rem; font-size: .82rem; }
+  .bn { font-size: .58rem; }
+  .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .fcard { grid-template-columns: 5rem minmax(0, 1fr); gap: .65rem; padding: .7rem; }
+  .bhead { grid-template-columns: 6.1rem minmax(0, 1fr); gap: .7rem; }
+  .foot-inner { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
