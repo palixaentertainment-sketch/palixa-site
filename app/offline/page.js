@@ -37,16 +37,6 @@ async function saveChapters(rows) {
     tx.onerror = () => reject(tx.error);
   });
 }
-async function removeChapter(chapterId) {
-  const db = await openDb();
-  return new Promise((resolve, reject) => {
-    const tx = db.transaction(STORE, 'readwrite');
-    tx.objectStore(STORE).delete(chapterId);
-    tx.oncomplete = resolve;
-    tx.onerror = () => reject(tx.error);
-  });
-}
-
 async function removeBookChapters(bookId) {
   const rows = await savedChapters();
   const db = await openDb();
@@ -159,24 +149,11 @@ export default function OfflineBooksPage() {
           <article className="offline-card" key={b.id}>
             <div className="offline-cover"><span>{b.title}</span></div>
             <div className="offline-details"><h3>{b.title}</h3><p className="fine">{b.author_name}</p><p className="fine">{b.chapters.length} {b.chapters.length === 1 ? 'chapter' : 'chapters'} saved</p>
-              <div className="offline-chapter-list">{b.chapters.map((ch) => (
-                <div className="offline-chapter-row" key={ch.id}>
-                  <span>{ch.chapter_number}. {ch.title || 'Chapter ' + ch.chapter_number}</span>
-                  <button type="button" className="btn ghost small" onClick={async () => { await removeChapter(ch.id); await refreshDownloads(); }}>Remove</button>
-                </div>
-              ))}</div>
-              <div className="row"><Link className="btn small" href={'/offline/read/' + b.id}>Read offline</Link><button type="button" className="btn ghost small" onClick={() => removeDownload(b.id)}>Remove</button></div>
-            </div>
-          </article>
-        ))}</div> : <div className="empty offline-empty"><b>No downloads yet</b><p className="muted">Stories you save for offline reading will appear here.</p></div>}
-      </section>
-
-      {online && <section className="stack" style={{ gap: '.8rem' }}>
-        <div className="sechead"><div><h2 className="h2">Cloud</h2><p className="fine">Books in your Palixia library</p></div></div>
+              
         {notDownloaded.length ? <div className="offline-list">{notDownloaded.map((b) => (
           <article className="offline-card" key={b.id}>
             <div className="offline-cover"><span>{b.title}</span></div>
-            <div className="offline-details"><h3>{b.title}</h3><p className="fine">{b.author_name}</p><Link className="btn small" href={"/book/" + b.id}>Open story · Download chapters individually</Link></div>
+            <div className="offline-details"><h3>{b.title}</h3><p className="fine">{b.author_name}</p><button className="btn small" type="button" disabled={busy === b.id} onClick={() => downloadBook(b)}>{busy === b.id ? 'Downloading…' : '↓ Download book'}</button></div>
           </article>
         ))}</div> : <p className="muted">No other books in your library yet. Save a book or start reading one to find it here.</p>}
       </section>}
@@ -188,9 +165,6 @@ export default function OfflineBooksPage() {
         .offline-cover { flex:0 0 5rem; width:5rem; aspect-ratio:2/3; border-radius:5px; padding:.45rem; display:flex; align-items:center; justify-content:center; text-align:center; overflow:hidden; background:linear-gradient(145deg,#30105e,#8c65d8); color:#fff; font-family:var(--read); font-size:.72rem; font-weight:700; }
         .offline-details { min-width:0; display:grid; gap:.35rem; }
         .offline-details h3 { font-size:1rem; overflow-wrap:anywhere; }
-        .offline-chapter-list { display:grid; gap:.35rem; margin-top:.35rem; }
-        .offline-chapter-row { display:flex; align-items:center; justify-content:space-between; gap:.6rem; padding:.45rem 0; border-top:1px solid var(--line); font-size:.86rem; }
-        .offline-chapter-row span { min-width:0; overflow-wrap:anywhere; }
 
         .offline-empty { border:1px dashed var(--line); border-radius:10px; padding:1.5rem; display:grid; gap:.4rem; }
       `}</style>
