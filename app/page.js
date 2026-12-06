@@ -344,6 +344,7 @@ export default function Home() {
         picks={picks}
         recommendationNote={recommendationNote}
         trending={data?.trending || []}
+        freshStories={freshStories}
         originals={originals}
         featured={featured}
         genres={genres}
