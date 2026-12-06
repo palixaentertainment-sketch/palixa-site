@@ -441,7 +441,7 @@ export default function Home() {
 
       <HomepagePromotionalBanners />
 
-      <section className="home-motion-banner" aria-label="Palixia highlights">
+      <Link href="/discover" className="home-motion-banner" aria-label="Discover stories on Palixia" title="Discover stories">
         <div className="home-motion-track">
           <div className="home-motion-content">
             <span>READ · PUBLISH · CONNECT</span><i aria-hidden="true"></i>
@@ -456,7 +456,7 @@ export default function Home() {
             <span>Support writers with Sparks</span><i></i>
           </div>
         </div>
-      </section>
+      </Link>
 
       {data && data.trending.length > 0 && (
         <section className="home-shelf-section home-trending">
@@ -495,7 +495,7 @@ export default function Home() {
 
       {user && followedUpdates.length > 0 && (
         <section className="home-shelf-section">
-          <div className="sechead"><div><span className="home-section-kicker">FROM YOUR FAVOURITE WRITERS</span><h2 className="h2">New chapters</h2></div><Link href="/authors">Discover writers</Link></div>
+          <div className="sechead"><div><span className="home-section-kicker">FROM YOUR FAVOURITE WRITERS</span><h2 className="h2">New chapters</h2></div><Link href="/profile">Following</Link></div>
           <div className="shelf home-book-shelf">
             {followedUpdates.map((chapter) => (
               <Link key={chapter.id} href={'/read/' + chapter.id} className="bcard">

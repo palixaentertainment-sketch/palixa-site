@@ -66,6 +66,7 @@ export default function Header() {
     return () => media.removeEventListener?.('change', sync);
   }, []);
   const [fridayAnnouncement, setFridayAnnouncement] = useState(null);
+  const profileAvatar = profile?.avatar_url && !/(?:palixia[-_]?logo|\/brand\/|icon-512|favicon)/i.test(profile.avatar_url) ? profile.avatar_url : null;
   const isAuthor = profile && (profile.role === 'author' || profile.role === 'admin');
   const isAdmin = profile && profile.role === 'admin';
 
@@ -118,7 +119,7 @@ export default function Header() {
               {isAuthor && <Link className="authlinks linkbtn" href="/dashboard">Dashboard</Link>}
               {isAdmin && <Link className="authlinks linkbtn" href="/admin">Admin</Link>}
               <details className="menu" key={pathname}>
-                <summary aria-label="Account menu"><Avatar src={profile && profile.avatar_url} name={profile ? profile.name : '?'} size="2.2rem" /></summary>
+                <summary aria-label="Account menu"><Avatar src={profileAvatar} name={profile ? profile.name : '?'} size="2.2rem" /></summary>
                 <div className="pop">
                   <div className="who"><b>{profile ? profile.name : 'Your account'}</b><span className="fine">{profile ? '@' + profile.username : ''}</span></div>
                   <Link href="/profile">Profile</Link>

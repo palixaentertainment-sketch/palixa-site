@@ -59,7 +59,7 @@ export default function PwaHome({
 
       {user && followedUpdates.length > 0 && (
         <section>
-          <div className="sechead"><div><h2 className="h2">New chapters from authors you follow</h2><p className="fine">Fresh updates from your favourite writers.</p></div><Link href="/authors">Discover writers</Link></div>
+          <div className="sechead"><div><h2 className="h2">New chapters from authors you follow</h2><p className="fine">Fresh updates from your favourite writers.</p></div><Link href="/profile">Following</Link></div>
           <div className="shelf">
             {followedUpdates.map((chapter) => (
               <Link key={chapter.id} href={'/read/' + chapter.id} className="bcard">
