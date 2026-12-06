@@ -178,7 +178,7 @@ export default function Home() {
       supabase.from('book_cards').select(BOOK_CARD_FIELDS).order('created_at', { ascending: false }).limit(8),
       (freshData) => setFreshStories(freshData));
     loadOptional('Readers picks',
-      supabase.from('book_cards').select(BOOK_CARD_FIELDS).order('reads', { ascending: false }).limit(20),
+      supabase.from('book_cards').select(BOOK_CARD_FIELDS).order('reads', { ascending: false }).limit(40),
       (pickData) => setReaderPicks(pickData));
     loadOptional('Quick reads',
       supabase.from('book_cards').select(BOOK_CARD_FIELDS).eq('genre_slug', 'short-stories').order('reads', { ascending: false }).limit(8),
@@ -393,7 +393,17 @@ export default function Home() {
 
   const featured = data && featuredStories.length ? featuredStories : data ? data.trending.slice(0, 3) : [];
   const trendingIds = new Set((data?.trending || []).map((book) => book.id));
-  const visibleReaderPicks = readerPicks.filter((book) => !trendingIds.has(book.id)).slice(0, 8);
+  // Keep the public discovery shelf varied: show at most one book per author.
+  const visibleReaderPicks = [];
+  const seenPickAuthors = new Set();
+  for (const book of readerPicks) {
+    if (trendingIds.has(book.id)) continue;
+    const authorKey = book.author_id || (book.author_name || '').trim().toLowerCase() || book.id;
+    if (seenPickAuthors.has(authorKey)) continue;
+    seenPickAuthors.add(authorKey);
+    visibleReaderPicks.push(book);
+    if (visibleReaderPicks.length === 8) break;
+  }
   const picks = user ? (recommended.length ? recommended : (data ? data.trending.slice(0, 8) : [])) : [];
 
   if (isInstalledPwa) {
@@ -485,7 +495,7 @@ export default function Home() {
 
       {user && followedUpdates.length > 0 && (
         <section className="home-shelf-section">
-          <div className="sechead"><div><span className="home-section-kicker">FROM YOUR FAVOURITE WRITERS</span><h2 className="h2">New chapters</h2></div><Link href="/library">Your library</Link></div>
+          <div className="sechead"><div><span className="home-section-kicker">FROM YOUR FAVOURITE WRITERS</span><h2 className="h2">New chapters</h2></div><Link href="/authors">Discover writers</Link></div>
           <div className="shelf home-book-shelf">
             {followedUpdates.map((chapter) => (
               <Link key={chapter.id} href={'/read/' + chapter.id} className="bcard">
