@@ -410,114 +410,7 @@ export default function Home() {
   }
 
   return (
-    <>
-      <section className="homehero">
-        <div className="homehero-copy">
-          <span className="home-eyebrow">A HOME FOR INDEPENDENT STORIES</span>
-          <h1>Every story deserves a reader.</h1>
-          <p>Discover original stories from independent authors around the world. Find your next favourite, keep your place as you read, and follow the writers you love.</p>
-          <div className="row homehero-actions">
-            <Link className="btn" href="/discover">Find your next read</Link>
-            <PublishLink className="btn ghost">Publish your story</PublishLink>
-          </div>
-          {!isInstalledPwa && (
-            <div className="home-install-wrap">
-              <button type="button" className="home-install-button" onClick={handleInstallApp}>
-                <span aria-hidden="true">↓</span> {installPrompt ? 'Install Palixia' : 'Download the Palixia App'}
-              </button>
-              {installHelp && <p className="home-install-help" role="status">{installHelp}</p>}
-            </div>
-          )}
-          <p className="homehero-free-note">Read for free. Publishing is free too. Readers can support the authors they love through Sparks.</p>
-        </div>
-        <div className="homehero-art" aria-hidden="true">
-          <div className="hero-book hero-book-back"><span>NEW WORLDS</span><b>Find a story<br />that stays.</b></div>
-          <div className="hero-book hero-book-front"><span>PALIXIA PICKS</span><b>Turn the<br />next page.</b><small>READ SOMETHING DIFFERENT</small></div>
-          <div className="hero-spark">✦</div>
-        </div>
-      </section>
-
-      <section className="wrapped-home-banner" aria-label="Palixia Wrapped 2026">
-        <div className="wrapped-home-orbit" aria-hidden="true">✦</div>
-        <div className="wrapped-home-copy">
-          <span className="wrapped-home-eyebrow">YOUR YEAR IN STORIES · 2026</span>
-          <h2>Your Palixia Wrapped is here.</h2>
-          <p>Look back at the stories you explored, the chapters you opened and the authors you read this year.</p>
-        </div>
-        <Link href="/wrapped" className="wrapped-home-button">View my Wrapped <span aria-hidden="true">→</span></Link>
-      </section>
-
-      <PalixiaDaily />
-
-      <HomepagePromotionalBanners />
-
-      <PalixiaFridaysBanner />
-
-      {comingSoonBooks.length > 0 && (
-        <section>
-          <div className="sechead"><div><h2 className="h2">Coming Soon</h2><p className="fine">A first look at stories on the way.</p></div></div>
-          <div className="shelf">
-            {comingSoonBooks.map((b) => (
-              <article key={b.id} className="bcard">
-                <div style={{ position: 'relative', aspectRatio: '3 / 4', overflow: 'hidden', borderRadius: '.5rem', background: 'var(--soft)' }}>
-                  <img src={b.cover_url} alt={b.title + ' cover'} loading="lazy" style={{ width: '100%', height: '100%', objectFit: 'contain', display: 'block' }} />
-                  <span style={{ position: 'absolute', top: '.5rem', left: '.5rem', background: 'var(--accent)', color: 'white', borderRadius: '999px', padding: '.25rem .5rem', fontSize: '.68rem', fontWeight: 700 }}>COMING SOON</span>
-                </div>
-                <div><h3>{b.title}</h3><span className="sub">{b.author_name}</span>{b.release_date && <p className="sub">Expected {new Date(b.release_date + 'T12:00:00').toLocaleDateString(undefined, { month: 'short', year: 'numeric' })}</p>}<ComingSoonPreview book={b} /></div>
-              </article>
-            ))}
-          </div>
-        </section>
-      )}
-
-      <section className="publish-benefits">
-        <div className="publish-benefits-intro">
-          <span className="home-eyebrow">FOR THE STORYTELLERS</span>
-          <h2 className="h2">Why publish on Palixia?</h2>
-          <p className="fine">Share your work, reach new readers, and build your place in a community that loves stories.</p>
-        </div>
-        <div className="publish-benefits-slider" aria-roledescription="carousel" aria-label="Reasons to publish on Palixia">
-          <article className="publish-benefit-card" aria-live="polite">
-            <span aria-hidden="true">{publishBenefits[benefitIndex].icon}</span>
-            <div><h3>{publishBenefits[benefitIndex].title}</h3><p>{publishBenefits[benefitIndex].text}</p></div>
-          </article>
-          <div className="publish-benefits-controls">
-            <button type="button" className="benefit-arrow" aria-label="Previous benefit" onClick={() => setBenefitIndex((i) => (i - 1 + publishBenefits.length) % publishBenefits.length)}>‹</button>
-            <div className="benefit-dots" aria-label="Choose a benefit">
-              {publishBenefits.map((benefit, i) => <button key={benefit.title} type="button" className={i === benefitIndex ? 'benefit-dot active' : 'benefit-dot'} aria-label={benefit.title} aria-pressed={i === benefitIndex} onClick={() => setBenefitIndex(i)} />)}
-            </div>
-            <button type="button" className="benefit-arrow" aria-label="Next benefit" onClick={() => setBenefitIndex((i) => (i + 1) % publishBenefits.length)}>›</button>
-          </div>
-        </div>
-      </section>
-
-      <section className="creator-week">
-        <div className="creator-week-copy">
-          <span className="home-eyebrow">CREATOR OF THE WEEK</span>
-          {creatorBook ? (
-            <>
-              <h2 className="h2">{creatorBook.author_name || 'Meet a Palixia creator'}</h2>
-              <p className="fine">Discover a story from the Palixia community.</p>
-              <h3>{creatorBook.title}</h3>
-              <p className={creatorDescriptionExpanded ? 'creator-week-description expanded' : 'creator-week-description'}>{creatorBook.description || 'Discover this story on Palixia.'}</p>
-              {(creatorBook.description || '').length > 140 && <button type="button" className="creator-week-read-more" aria-expanded={creatorDescriptionExpanded} onClick={() => setCreatorDescriptionExpanded((expanded) => !expanded)}>{creatorDescriptionExpanded ? 'Read less' : 'Read more'}</button>}
-              <Link className="btn small" href={'/book/' + creatorBook.id}>Read the book</Link>
-            </>
-          ) : (
-            <>
-              <h2 className="h2">Your story could be next.</h2>
-              <p className="fine">We're making room for creators and their stories. Publish your book on Palixia and be part of the community.</p>
-              <PublishLink className="btn">Publish your story</PublishLink>
-            </>
-          )}
-        </div>
-        {creatorBook && (
-          <Link className="creator-week-cover" href={'/book/' + creatorBook.id} aria-label={'Read ' + creatorBook.title}>
-            <Cover b={creatorBook} />
-          </Link>
-        )}
-      </section>
-
+    <main className="home-discovery">
       {!configured && <p className="notice">Palixia is not connected to its database yet. Follow the setup steps in README.md, then reload this page.</p>}
       {failed && <p className="notice">Some stories could not load right now. Please refresh the page and try again.</p>}
       {data === null && <p className="muted">Loading stories...</p>}
@@ -529,10 +422,17 @@ export default function Home() {
         </div>
       )}
 
+      {data && data.trending.length > 0 && (
+        <section className="home-shelf-section home-trending">
+          <div className="sechead"><div><span className="home-section-kicker">WHAT READERS ARE INTO</span><h2 className="h2">Trending now</h2></div><Link href="/discover?sort=most_read">See all</Link></div>
+          <div className="shelf home-book-shelf">{data.trending.map((b) => <BookCard key={b.id} b={b} />)}</div>
+        </section>
+      )}
+
       {user && continueReading.length > 0 && (
-        <section>
-          <div className="sechead"><div><h2 className="h2">Pick up where you left off</h2><p className="fine">Your reading, right where you stopped.</p></div><Link href="/library">Your library</Link></div>
-          <div className="shelf">
+        <section className="home-shelf-section">
+          <div className="sechead"><div><span className="home-section-kicker">YOUR READING SPACE</span><h2 className="h2">Continue reading</h2></div><Link href="/library">Your library</Link></div>
+          <div className="shelf home-book-shelf home-continue-shelf">
             {continueReading.map((b) => (
               <Link key={b.id} href={b.chapter_id ? '/read/' + b.chapter_id : '/book/' + b.id} className="bcard continue-card">
                 <Cover b={b} />
@@ -544,21 +444,13 @@ export default function Home() {
       )}
 
       {user && followedUpdates.length > 0 && (
-        <section>
-          <div className="sechead">
-            <div><h2 className="h2">New chapters from authors you follow</h2><p className="fine">The writers you follow have added something new.</p></div>
-            <Link href="/library">Your library</Link>
-          </div>
-          <div className="shelf">
+        <section className="home-shelf-section">
+          <div className="sechead"><div><span className="home-section-kicker">FROM YOUR FAVOURITE WRITERS</span><h2 className="h2">New chapters</h2></div><Link href="/library">Your library</Link></div>
+          <div className="shelf home-book-shelf">
             {followedUpdates.map((chapter) => (
               <Link key={chapter.id} href={'/read/' + chapter.id} className="bcard">
                 <Cover b={{ id: chapter.book_id, title: chapter.book_title, cover_url: chapter.cover_url, book_type: chapter.book_type, is_sample: chapter.is_sample, author_name: chapter.author_name }} />
-                <div>
-                  <h3>{chapter.book_title}</h3>
-                  <span className="sub">{chapter.author_name}</span>
-                  <span className="sub">{chapter.title || 'New chapter'}</span>
-                  <span className="sub">Read new chapter →</span>
-                </div>
+                <div><h3>{chapter.book_title}</h3><span className="sub">{chapter.author_name}</span><span className="sub">{chapter.title || 'New chapter'}</span></div>
               </Link>
             ))}
           </div>
@@ -566,48 +458,54 @@ export default function Home() {
       )}
 
       {user && (
-        <section>
-          <div className="sechead"><div><h2 className="h2">Picked for you</h2><p className="fine">{recommendationNote || 'Finding stories you might enjoy.'}</p></div><Link href="/discover">Explore all</Link></div>
-          {picks.length > 0 ? <div className="shelf">{picks.map((b) => <BookCard key={b.id} b={b} />)}</div> : <p className="muted">More recommendations will appear as stories are published.</p>}
+        <section className="home-shelf-section">
+          <div className="sechead"><div><span className="home-section-kicker">A LITTLE MORE YOUR TASTE</span><h2 className="h2">Picked for you</h2></div><Link href="/discover">Explore all</Link></div>
+          {picks.length > 0 ? <div className="shelf home-book-shelf">{picks.map((b) => <BookCard key={b.id} b={b} />)}</div> : <p className="muted">More recommendations will appear as stories are published.</p>}
+        </section>
+      )}
+
+      {creatorBook && (
+        <section className="creator-week home-creator-week">
+          <div className="creator-week-copy">
+            <span className="home-section-kicker">A WRITER WORTH KNOWING</span>
+            <h2 className="h2">Creator of the week</h2>
+            <h3>{creatorBook.author_name || 'Meet a Palixia creator'}</h3>
+            <p className="fine">{creatorBook.title}</p>
+            <p className="creator-week-description">{creatorBook.description || 'Discover this story on Palixia.'}</p>
+            <Link className="btn small" href={'/book/' + creatorBook.id}>Meet the creator</Link>
+          </div>
+          <Link className="creator-week-cover" href={'/book/' + creatorBook.id} aria-label={'Read ' + creatorBook.title}><Cover b={creatorBook} /></Link>
         </section>
       )}
 
       {featured.length > 0 && (
-        <section>
-          <div className="sechead"><div><h2 className="h2">Featured stories</h2><p className="fine">A few stories we think you should know.</p></div><Link href="/discover">Explore</Link></div>
-          <div className="featured">
-            {featured.map((b) => (
-              <article className="fcard" key={b.id}>
-                <Link href={'/book/' + b.id} aria-label={'Open ' + b.title}><Cover b={b} /></Link>
-                <div><p className="mono">{b.genre_name || 'Story'}</p><h3>{b.title}</h3><p className="fine">by {b.author_name}</p><p>{b.description}</p><Link className="btn small" href={'/book/' + b.id}>Read story</Link></div>
-              </article>
-            ))}
-          </div>
+        <section className="home-shelf-section">
+          <div className="sechead"><div><span className="home-section-kicker">SELECTED FOR DISCOVERY</span><h2 className="h2">Featured stories</h2></div><Link href="/discover">Explore</Link></div>
+          <div className="shelf home-book-shelf">{featured.map((b) => <BookCard key={b.id} b={b} />)}</div>
         </section>
       )}
 
       {originals.length > 0 && (
-        <section className="palixia-originals">
-          <div className="sechead"><div><h2 className="h2">Palixia Originals</h2><p className="fine">Stories created by Palixia, made for our readers.</p></div><Link href="/discover">Explore stories</Link></div>
-          <div className="shelf">{originals.map((b) => <BookCard key={b.id} b={b} badge="PALIXIA ORIGINAL" />)}</div>
+        <section className="home-shelf-section palixia-originals">
+          <div className="sechead"><div><span className="home-section-kicker">MADE AT PALIXIA</span><h2 className="h2">Palixia Originals</h2></div><Link href="/discover">Explore stories</Link></div>
+          <div className="shelf home-book-shelf">{originals.map((b) => <BookCard key={b.id} b={b} badge="PALIXIA ORIGINAL" />)}</div>
         </section>
       )}
 
-      {data && data.trending.length > 0 && (
-        <section><div className="sechead"><div><h2 className="h2">Trending now</h2><p className="fine">Popular with readers.</p></div><Link href="/discover?sort=most_read">See all</Link></div><div className="shelf">{data.trending.map((b) => <BookCard key={b.id} b={b} />)}</div></section>
-      )}
-
       {freshStories.length > 0 && (
-        <section><div className="sechead"><div><h2 className="h2">Just released</h2><p className="fine">Fresh stories and new chapters to discover.</p></div><Link href="/discover?sort=newest">See all</Link></div><div className="shelf">{freshStories.map((b) => <BookCard key={b.id} b={b} />)}</div></section>
+        <section className="home-shelf-section">
+          <div className="sechead"><div><span className="home-section-kicker">NEW TO THE SHELVES</span><h2 className="h2">Just released</h2></div><Link href="/discover?sort=newest">See all</Link></div>
+          <div className="shelf home-book-shelf">{freshStories.map((b) => <BookCard key={b.id} b={b} />)}</div>
+        </section>
       )}
 
       {genres.length > 0 && (
-        <section><div className="sechead"><div><h2 className="h2">Find your kind of story</h2><p className="fine">Browse by the mood or genre you love.</p></div><Link href="/categories">All genres</Link></div><div className="genres">{genres.map((g) => <Link key={g.id} href={'/discover?genre=' + g.slug} className="gcard" style={genreStyle(g.slug)}>{g.name}</Link>)}</div></section>
+        <section className="home-shelf-section home-genres">
+          <div className="sechead"><div><span className="home-section-kicker">FIND YOUR NEXT MOOD</span><h2 className="h2">Browse genres</h2></div><Link href="/categories">All genres</Link></div>
+          <div className="genres">{genres.map((g) => <Link key={g.id} href={'/discover?genre=' + g.slug} className="gcard" style={genreStyle(g.slug)}>{g.name}</Link>)}</div>
+        </section>
       )}
-
-
-
-      <section className="home-cta"><div><span className="home-eyebrow">MADE FOR STORYTELLERS</span><h2>Have a story to share?</h2><p>Publish for free and let readers around the world discover your work.</p></div><PublishLink className="btn">Start publishing</PublishLink></section>
-    </>
+    </main>
   );
+}
 }
