@@ -8,7 +8,7 @@ import HomepagePromotionalBanners from '@/components/HomepagePromotionalBanners'
 import PalixiaFridaysBanner from '@/components/PalixiaFridaysBanner';
 
 export default function PwaHome({
-  user, continueReading = [], followedUpdates = [], picks = [],
+  user, creatorBook, continueReading = [], followedUpdates = [], picks = [],
   recommendationNote = '', trending = [], originals = [], featured = [], genres = [],
 }) {
   return (
@@ -17,6 +17,28 @@ export default function PwaHome({
         <span className="home-eyebrow">PALIXIA · YOUR READING SPACE</span>
         <h1 className="h1">{user ? 'Welcome back.' : 'Welcome to Palixia.'}</h1>
         <p className="fine">{user ? 'Your next favourite story is waiting.' : 'Find your next favourite story and explore independent voices.'}</p>
+      </section>
+
+      <section className="creator-week pwa-creator-week">
+        <div className="creator-week-copy">
+          <span className="home-eyebrow">CREATOR OF THE WEEK</span>
+          {creatorBook ? (
+            <>
+              <h2 className="h2">{creatorBook.author_name || 'Meet a Palixia creator'}</h2>
+              <p className="fine">Discover a story from the Palixia community.</p>
+              <h3>{creatorBook.title}</h3>
+              <p className="creator-week-description">{creatorBook.description || 'Discover this story on Palixia.'}</p>
+              <Link className="btn small" href={'/book/' + creatorBook.id}>Read the book</Link>
+            </>
+          ) : (
+            <>
+              <h2 className="h2">Your story could be next.</h2>
+              <p className="fine">Meet creators and discover stories from the Palixia community.</p>
+              <PublishLink className="btn small">Publish your story</PublishLink>
+            </>
+          )}
+        </div>
+        {creatorBook && <Link className="creator-week-cover" href={'/book/' + creatorBook.id} aria-label={'Read ' + creatorBook.title}><Cover b={creatorBook} /></Link>}
       </section>
 
       {user && continueReading.length > 0 && (
