@@ -3127,3 +3127,16 @@ html.palixia-standalone .get-app-trigger, html.palixia-standalone .get-app-mobil
 }
 .writer-editor img { cursor: pointer; }
 .rformatted img { width: auto; }
+
+
+/* Installed PWA home: compact, reading-first layout. Website homepage is unchanged. */
+.pwa-home { gap:1.35rem; padding-top:1rem; }
+.pwa-welcome { display:grid; gap:.35rem; padding:.35rem 0 .5rem; }
+.pwa-welcome .home-eyebrow { color:var(--accent); font-size:.67rem; font-weight:750; letter-spacing:.11em; }
+.pwa-welcome .h1 { font-size:clamp(1.8rem,7vw,2.35rem); letter-spacing:-.045em; }
+.pwa-welcome .fine { font-size:.9rem; }
+.pwa-more { display:grid; gap:1.1rem; padding-top:.25rem; border-top:1px solid var(--line); }
+@media(min-width:52rem) {
+  .pwa-home { gap:2rem; }
+  .pwa-welcome { padding-top:.75rem; }
+}
