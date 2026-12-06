@@ -24,7 +24,7 @@ function getPersonality(stats) {
     return { name: 'The Story Seeker', line: 'Your next great story is still out there.', symbol: '✧' };
   }
   if (stats.activeDays >= 30 && stats.books >= 5) {
-    return { name: 'The World Hopper', line: 'One world was never going to be enough for you.', symbol: '✦' };
+    return { name: 'The World Hopper', line: 'One world was never going to be enough for you.', symbol: '' };
   }
   if (stats.chapters >= 30) {
     return { name: 'The Chapter Chaser', line: 'Once a story catches you, you keep turning pages.', symbol: '↗' };
@@ -35,7 +35,7 @@ function getPersonality(stats) {
   if (stats.books >= 3) {
     return { name: 'The Curious Explorer', line: 'You like discovering somewhere new to read.', symbol: '✧' };
   }
-  return { name: 'The First-page Finder', line: 'Every reading journey begins with one story.', symbol: '✦' };
+  return { name: 'The First-page Finder', line: 'Every reading journey begins with one story.', symbol: '' };
 }
 
 function WrappedExperience() {
@@ -399,7 +399,7 @@ function WrappedExperience() {
   }
 
   if (loading) {
-    return <main className="wrapped-shell"><div className="wrapped-loading"><span className="wrapped-mark">✦</span><p>Gathering your year in stories…</p></div></main>;
+    return <main className="wrapped-shell"><div className="wrapped-loading"><span className="wrapped-mark"></span><p>Gathering your year in stories…</p></div></main>;
   }
 
   const current = slides[slide].key;
@@ -457,7 +457,7 @@ function WrappedExperience() {
             <div className="wrapped-big-number">{number(reader.books.length)}</div>
             <h2>books explored<br /><em>this year.</em></h2>
             <p className="wrapped-lead">{reader.books.length ? 'Every book was a door into somewhere new.' : 'Your next story is waiting to be discovered.'}</p>
-            <div className="wrapped-orbit" aria-hidden="true"><i /><i /><i /><b>✦</b></div>
+            <div className="wrapped-orbit" aria-hidden="true"><i /><i /><i /><b></b></div>
           </article>
         )}
 
@@ -529,7 +529,7 @@ function WrappedExperience() {
                   <div className="wrapped-discovery-book" key={book.id}>
                     {book.cover_url
                       ? <img src={book.cover_url} alt={book.title + ' cover'} />
-                      : <div className="wrapped-cover-placeholder">✦</div>}
+                      : <div className="wrapped-cover-placeholder"></div>}
                     <span>{book.title}</span>
                   </div>
                 ))}
@@ -552,7 +552,7 @@ function WrappedExperience() {
                 <div className="wrapped-most-read-cover">
                   {reader.featuredBook.cover_url
                     ? <img src={reader.featuredBook.cover_url} alt={reader.featuredBook.title + ' cover'} />
-                    : <span>✦</span>}
+                    : <span></span>}
                 </div>
                 <div className="wrapped-most-read-caption">
                   <span>YOUR MOST-READ BOOK OF 2026</span>
@@ -585,7 +585,7 @@ function WrappedExperience() {
                       <strong>{author.name}</strong>
                       <small>{number(author.count)} recorded reading activities</small>
                     </div>
-                    <span className="wrapped-author-star" aria-hidden="true">{index === 0 ? '✦' : '✧'}</span>
+                    <span className="wrapped-author-star" aria-hidden="true">{index === 0 ? '' : '✧'}</span>
                   </div>
                 ))}
               </div>
