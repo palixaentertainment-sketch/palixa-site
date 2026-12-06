@@ -3247,3 +3247,20 @@ html.palixia-standalone .get-app-trigger, html.palixia-standalone .get-app-mobil
   .home-community-cover { max-width:5.75rem; }
   .wrapped-home-year { width:3.25rem; height:3.25rem; font-size:.68rem; }
 }
+
+
+/* Homepage book-shelf polish */
+@media (max-width: 520px) {
+  .home-stories-head { flex-direction:row; align-items:center; justify-content:space-between; }
+  .home-stories-head > div { display:block; }
+}
+.home-stories-head { display:flex; align-items:center; justify-content:space-between; gap:1rem; }
+.home-stories-head > a { flex:0 0 auto; }
+.home-stories .shelf.scrollbar-none { scrollbar-width:none; -ms-overflow-style:none; }
+.home-stories .shelf.scrollbar-none::-webkit-scrollbar { display:none; width:0; height:0; }
+.reader-book-card h3 { overflow-wrap:normal; word-break:normal; hyphens:none; }
+.reader-book-meta { display:flex; flex-wrap:wrap; align-items:center; gap:.28rem .4rem; min-width:0; margin-top:.08rem; }
+.reader-book-genre { margin-top:0; }
+.reader-book-status { color:var(--muted); font-size:.68rem; line-height:1.4; }
+.reader-book-status::before { content:"·"; margin-right:.35rem; }
+.reader-book-count { color:var(--muted); font-size:.66rem; line-height:1.4; white-space:nowrap; }
