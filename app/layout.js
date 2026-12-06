@@ -1,4 +1,6 @@
 import './globals.css';
+import './home-wp.css';
+import './wp-pages.css';
 import Providers from '@/components/Providers';
 import ServiceWorkerRegistration from '@/components/ServiceWorkerRegistration';
 import VisitorTracker from '@/components/VisitorTracker';

@@ -1,0 +1,56 @@
+/*
+ * Palixia: shared white + purple look for the main pages (Discover, book page, Library, author pages).
+ * Styling only. No data, login or payment code is touched.
+ */
+
+/* Logo violet becomes the site accent in light mode. Dark mode keeps its own softer violet from globals.css. */
+:root { --accent: #5200c8; --accent-deep: #2e1065; --soft: #f1eafc; --line: #e4d9f7; --surface: #faf7ff; }
+
+/* ---------- Shared book card spacing on grids ---------- */
+.grid .wp-card { min-width: 0; }
+.discover-book-grid { grid-template-columns: repeat(auto-fill, minmax(8.2rem, 1fr)); gap: 1.4rem 1rem; }
+@media (min-width: 900px) { .discover-book-grid { grid-template-columns: repeat(auto-fill, minmax(10rem, 1fr)); } }
+
+/* ---------- Discover ---------- */
+.discover-intro .h1 { font-weight: 800; letter-spacing: -0.03em; }
+.discover-search .in { border-radius: 999px; padding-inline: 1.1rem; min-height: 3rem; background: var(--soft); border-color: transparent; }
+.discover-search .btn { border-radius: 999px; min-height: 3rem; }
+.discover-filter-grid .in { border-radius: 12px; background: var(--soft); border-color: transparent; }
+.discover-shelf .sechead .h2, .discover-shelves .h2 { font-weight: 800; letter-spacing: -0.02em; }
+.chip { border-radius: 10px; background: var(--soft); box-shadow: none; font-weight: 600; }
+.chip[aria-current="true"], .chip[aria-pressed="true"] { background: var(--accent); color: #fff; }
+
+/* ---------- Book page: centred cover, stat pills, big Read button ---------- */
+.book-detail-page .bhead { grid-template-columns: 1fr; justify-items: center; text-align: center; gap: 1.1rem; }
+.book-detail-page .bhead > :first-child { width: min(11.5rem, 52vw); }
+.book-detail-page .bhead .cover { border-radius: 14px; box-shadow: 0 18px 34px -18px rgba(46, 16, 101, 0.55); }
+.book-detail-page .bhead .stack { justify-items: center; }
+.book-detail-page .bhead .h1 { margin: 0.2rem 0 0.2rem; font-weight: 800; }
+.book-detail-page .facts { justify-content: center; gap: 0.5rem; }
+.book-detail-page .facts div { min-width: 0; padding: 0.45rem 0.95rem; border-radius: 12px; background: var(--soft); text-align: center; }
+.book-detail-page .facts dd { font-size: 1rem; font-weight: 800; }
+.book-detail-page > .row { justify-content: center; gap: 0.6rem; }
+/* Read Now / Continue reading goes first and fills the row */
+.book-detail-page > .row > a.btn:not(.ghost), .book-detail-page > .row > button.btn:not(.ghost):disabled { order: -1; flex: 1 1 100%; min-height: 3.1rem; border-radius: 999px; font-size: 1.02rem; font-weight: 800; }
+.book-detail-page > .row .btn.ghost { border-radius: 999px; }
+.book-detail-page .h2 { font-weight: 800; letter-spacing: -0.02em; }
+.book-detail-page .chap { padding: 0; margin: 0; list-style: none; border: 1px solid var(--line); border-radius: 14px; overflow: hidden; background: var(--surface); }
+.book-detail-page .chap a { padding: 0.9rem 1rem; }
+.book-detail-page .chap a:hover { background: var(--soft); }
+.book-detail-page .authorbox { border-radius: 16px; }
+@media (min-width: 760px) {
+  .book-detail-page .bhead { grid-template-columns: minmax(10rem, 13rem) minmax(0, 1fr); justify-items: start; text-align: left; align-items: end; }
+  .book-detail-page .bhead .stack { justify-items: start; }
+  .book-detail-page .facts { justify-content: flex-start; }
+  .book-detail-page > .row { justify-content: flex-start; }
+  .book-detail-page > .row > a.btn:not(.ghost), .book-detail-page > .row > button.btn:not(.ghost):disabled { flex: 0 1 18rem; }
+}
+
+/* ---------- Library, author and other pages that use .bcard / .cover ---------- */
+.bcard h3 { font-weight: 800; }
+.cover { border-radius: 10px; }
+.authorbox, .arow { border-radius: 14px; }
+.progress { background: var(--line); border-radius: 2px; }
+
+/* ---------- Bottom navigation: clearer active tab ---------- */
+.bn[aria-current="page"] { font-weight: 800; }
