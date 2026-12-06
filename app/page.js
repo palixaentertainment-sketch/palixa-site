@@ -24,6 +24,7 @@ export default function Home() {
   const [data, setData] = useState(null);
   const [featuredStories, setFeaturedStories] = useState([]);
   const [freshStories, setFreshStories] = useState([]);
+  const [quickReads, setQuickReads] = useState([]);
   const [originals, setOriginals] = useState([]);
   const [genres, setGenres] = useState([]);
   const [authors, setAuthors] = useState([]);
@@ -123,6 +124,9 @@ export default function Home() {
     loadOptional('Fresh stories',
       supabase.from('book_cards').select(BOOK_CARD_FIELDS).order('created_at', { ascending: false }).limit(8),
       (freshData) => setFreshStories(freshData));
+    loadOptional('Quick reads',
+      supabase.from('book_cards').select(BOOK_CARD_FIELDS).eq('genre_slug', 'short-stories').order('reads', { ascending: false }).limit(8),
+      (quickReadData) => setQuickReads(quickReadData));
     loadOptional('Genres',
       supabase.from('genres').select('*').order('sort'),
       (genreData) => {
@@ -345,6 +349,7 @@ export default function Home() {
         recommendationNote={recommendationNote}
         trending={data?.trending || []}
         freshStories={freshStories}
+        quickReads={quickReads}
         originals={originals}
         featured={featured}
         genres={genres}
