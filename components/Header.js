@@ -44,9 +44,9 @@ async function getFridayAnnouncement() {
 const LINKS = [
   ['/', 'Home'],
   ['/discover', 'Discover'],
-  ['/community', 'Community'],
+  ['/categories', 'Genres'],
   ['/authors', 'Authors'],
-  ['/about', 'About'],
+  ['/community', 'Community'],
 ];
 
 export default function Header() {
@@ -99,14 +99,14 @@ export default function Header() {
           {showInstall && <button type="button" className="get-app-trigger get-app-desktop" onClick={openInstallApp} aria-label="Get the Palixia app">↓ Get the App</button>}
           <form className="hsearch" onSubmit={search} role="search">
             <label className="sr-only" htmlFor="hq">Search books, authors or genres</label>
-            <input id="hq" type="search" placeholder="Search" value={q} onChange={(e) => setQ(e.target.value)} />
+            <input id="hq" type="search" placeholder="Search books, authors, or genres" value={q} onChange={(e) => setQ(e.target.value)} />
             <button type="submit" aria-label="Search">Go</button>
           </form>
           <ThemeToggle />
           {!loading && !user && (
             <div className="guestlinks">
-              <Link className="btn ghost small" href="/login">Log in</Link>
-              <Link className="btn small" href="/signup">Sign up</Link>
+              <Link className="btn ghost small" href="/login">Sign in</Link>
+              <Link className="btn small" href="/signup?as=author">Start writing</Link>
             </div>
           )}
           {!loading && user && (
@@ -140,7 +140,7 @@ export default function Header() {
       </div>
       {fridayAnnouncement && (
         <div className="fridays-site-announcement">
-          <span className="fridays-announcement-mark" aria-hidden="true">✦</span>
+          
           <span><b>{huntUpcoming ? 'Coming up on Palixia Fridays:' : 'Palixia Fridays is live:'}</b> {fridayAnnouncement.title}</span>
           <Link href="/fridays">{huntUpcoming ? 'Get ready' : 'Join the hunt'} <span aria-hidden="true">→</span></Link>
         </div>
