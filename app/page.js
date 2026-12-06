@@ -314,24 +314,6 @@ export default function Home() {
   const featured = data && featuredStories.length ? featuredStories : data ? data.trending.slice(0, 3) : [];
   const picks = user ? (recommended.length ? recommended : (data ? data.trending.slice(0, 8) : [])) : [];
 
-  if (isInstalledPwa) {
-    return (
-      <PwaHome
-        user={user}
-        creatorBook={creatorBook}
-        continueReading={continueReading}
-        followedUpdates={followedUpdates}
-        picks={picks}
-        recommendationNote={recommendationNote}
-        trending={data?.trending || []}
-        freshStories={freshStories}
-        quickReads={quickReads}
-        originals={originals}
-        featured={featured}
-        genres={genres}
-      />
-    );
-  }
 
   const publicStories = [...(data?.trending || []), ...freshStories]
     .filter((book, index, all) => book?.id && all.findIndex((item) => item.id === book.id) === index)
@@ -369,9 +351,30 @@ export default function Home() {
     return `Updated ${new Date(value).toLocaleDateString(undefined, { month: 'short', day: 'numeric' })}`;
   };
 
+  if (isInstalledPwa) {
+    return (
+      <PwaHome
+        user={user}
+        creatorBook={creatorBook}
+        continueReading={continueReading}
+        followedUpdates={followedUpdates}
+        picks={picks}
+        recommendationNote={recommendationNote}
+        trending={data?.trending || []}
+        freshStories={freshStories}
+        quickReads={quickReads}
+        originals={originals}
+        featured={featured}
+        genres={genres}
+      />
+    );
+  }
+
+
   return (
     <main className="editorial-home">
       <section className="editorial-intro" aria-labelledby="editorial-title">
+        <nav className="editorial-site-links" aria-label="Explore Palixia"><Link href="/discover">Discover</Link><Link href="/categories">Genres</Link><Link href="/authors">Authors</Link><PublishLink>Publish</PublishLink></nav>
         <div className="editorial-intro-copy">
           <p className="editorial-kicker">PALIXIA · INDEPENDENT FICTION</p>
           <h1 id="editorial-title">Stories worth staying up for.</h1>
