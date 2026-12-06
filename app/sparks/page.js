@@ -67,14 +67,14 @@ function SparksWallet() {
           <span className="sparks-label">YOUR AVAILABLE BALANCE</span>
           <span className="sparks-private">ACCOUNT BALANCE</span>
         </div>
-        <div className="sparks-total">{loading ? '…' : balance.toLocaleString('en-NG')} <span>✦</span></div>
+        <div className="sparks-total">{loading ? '…' : balance.toLocaleString('en-NG')} <span></span></div>
         <p>Use your Sparks to support authors whose stories you enjoy.</p>
-        <div className="sparks-balance-foot"><span>✦</span> Your wallet activity is private to your account.</div>
+        <div className="sparks-balance-foot"><span></span> Your wallet activity is private to your account.</div>
         <span className="sparks-orbit sparks-orbit-one" aria-hidden="true" />
         <span className="sparks-orbit sparks-orbit-two" aria-hidden="true" />
         </section>
         <aside className="sparks-reader-prompt">
-          <span className="sparks-reader-prompt-icon" aria-hidden="true">✦</span>
+          <span className="sparks-reader-prompt-icon" aria-hidden="true"></span>
           <span className="sparks-eyebrow">MAKE A STORY'S DAY</span>
           <h2>Found a story you love?</h2>
           <p>Send Sparks to show an author that their words matter. Your support activity is saved here, so you can keep track of every gift.</p>
@@ -115,16 +115,16 @@ function SparksWallet() {
             {history.map((entry) => {
               const debit = entry.entry_type === 'tip_debit';
               return <div className="sparks-transaction" key={entry.id}>
-                <span className={`sparks-transaction-icon ${debit ? 'debit' : 'credit'}`}>{debit ? '↗' : '✦'}</span>
+                <span className={`sparks-transaction-icon ${debit ? 'debit' : 'credit'}`}>{debit ? '↗' : ''}</span>
                 <div className="sparks-transaction-info"><b>{entry.description || (entry.entry_type === 'purchase_credit' ? 'Sparks top-up' : debit ? 'Author support' : 'Sparks activity')}</b><small>{new Date(entry.created_at).toLocaleString()}</small></div>
-                <strong className={debit ? 'debit-text' : 'credit-text'}>{debit ? '−' : '+'}{Number(entry.sparks_amount).toLocaleString('en-NG')} ✦</strong>
+                <strong className={debit ? 'debit-text' : 'credit-text'}>{debit ? '−' : '+'}{Number(entry.sparks_amount).toLocaleString('en-NG')} </strong>
               </div>;
             })}
           </div>
         )}
       </section>
 
-      <section className="sparks-explainer"><span className="sparks-explainer-mark">✦</span><div><b>A little support goes a long way</b><p>Sparks are reader credits you can send to authors whose stories mean something to you. Your wallet balance and gifting history are private.</p></div></section>
+      <section className="sparks-explainer"><span className="sparks-explainer-mark"></span><div><b>A little support goes a long way</b><p>Sparks are reader credits you can send to authors whose stories mean something to you. Your wallet balance and gifting history are private.</p></div></section>
     </main>
   );
 }
