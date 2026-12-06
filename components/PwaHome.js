@@ -19,6 +19,8 @@ export default function PwaHome({
         <p className="fine">{user ? 'Your next favourite story is waiting.' : 'Find your next favourite story and explore independent voices.'}</p>
       </section>
 
+      <HomepagePromotionalBanners />
+
       <section className="creator-week pwa-creator-week">
         <div className="creator-week-copy">
           <span className="home-eyebrow">CREATOR OF THE WEEK</span>
@@ -102,7 +104,6 @@ export default function PwaHome({
       <section className="pwa-more">
         <div className="sechead"><div><h2 className="h2">More from Palixia</h2><p className="fine">Community updates, special features and new things to explore.</p></div></div>
         <PalixiaDaily />
-        <HomepagePromotionalBanners />
         <PalixiaFridaysBanner />
         <div className="home-cta"><div><span className="home-eyebrow">MADE FOR STORYTELLERS</span><h2>Have a story to share?</h2><p>Publish for free and let readers around the world discover your work.</p></div><PublishLink className="btn">Start publishing</PublishLink></div>
       </section>
