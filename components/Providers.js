@@ -18,16 +18,18 @@ export default function Providers({ children }) {
   const signingIn = pathname.startsWith('/login') || pathname.startsWith('/signup');
   return (
     <AuthProvider>
-      <InstallAppPrompt />
-      <CommunityAnnouncement />
-      {reading ? (
-        children
+      {!signingIn && !reading && <><InstallAppPrompt /><CommunityAnnouncement /></>}
+      {reading ? children : signingIn ? (
+        <div className="auth-experience">
+          <AuthHeader />
+          <main className="auth-page-shell">{children}</main>
+        </div>
       ) : (
         <>
-          {signingIn ? <AuthHeader /> : <Header />}
+          <Header />
           <main className="wrap page">{children}</main>
           <footer className="foot">
-            {!signingIn && <NewsletterSignup />}
+            <NewsletterSignup />
             <div className="foot-inner">
               <div className="foot-brand">
                 <Logo size="footer" />
@@ -40,33 +42,18 @@ export default function Providers({ children }) {
               </div>
               <div className="foot-column">
                 <h2 className="foot-heading">Quick Links</h2>
-                <Link href="/">Home</Link>
-                <Link href="/discover">Discover</Link>
-                <Link href="/community">Community</Link>
-                <Link href="/library">My Library</Link>
-                <PublishLink className="">Publish on Palixia</PublishLink>
+                <Link href="/">Home</Link><Link href="/discover">Discover</Link><Link href="/community">Community</Link><Link href="/library">My Library</Link><PublishLink className="">Publish on Palixia</PublishLink>
               </div>
               <div className="foot-column">
                 <h2 className="foot-heading">Resources</h2>
-                <Link href="/about">About Palixia</Link>
-                <Link href="/roadmap">Development Roadmap</Link>
-                <Link href="/authors">Explore Authors</Link>
-                <Link href="/help">Help Centre</Link>
-                <Link href="/contact">Contact Us</Link>
-                <Link href="/community-guidelines">Community Guidelines</Link>
+                <Link href="/about">About Palixia</Link><Link href="/roadmap">Development Roadmap</Link><Link href="/authors">Explore Authors</Link><Link href="/help">Help Centre</Link><Link href="/contact">Contact Us</Link><Link href="/community-guidelines">Community Guidelines</Link>
               </div>
               <div className="foot-column">
                 <h2 className="foot-heading">Legal</h2>
-                <Link href="/terms">Terms of Service</Link>
-                <Link href="/privacy">Privacy Policy</Link>
-                <Link href="/copyright">Copyright Policy</Link>
-                <Link href="/refund-policy">Payment &amp; Refund Policy</Link>
-                <Link href="/cookies">Cookie Policy</Link>
+                <Link href="/terms">Terms of Service</Link><Link href="/privacy">Privacy Policy</Link><Link href="/copyright">Copyright Policy</Link><Link href="/refund-policy">Payment &amp; Refund Policy</Link><Link href="/cookies">Cookie Policy</Link>
               </div>
             </div>
-            <div className="foot-bottom">
-              <p className="fine">&copy; {new Date().getFullYear()} Palixia. All rights reserved.</p>
-            </div>
+            <div className="foot-bottom"><p className="fine">&copy; {new Date().getFullYear()} Palixia. All rights reserved.</p></div>
           </footer>
           <MobileNav />
         </>
