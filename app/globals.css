@@ -5003,7 +5003,7 @@ body:has(.auth-experience) { padding-bottom:0; }
   padding:clamp(1.35rem,5vw,2.5rem);
   overflow-x:auto; overflow-y:hidden; overscroll-behavior-x:contain;
   touch-action:pan-x pan-y; scroll-snap-type:x mandatory; scroll-behavior:smooth;
-  column-width:100%; column-gap:0; column-fill:auto;
+  column-width:min(44rem,calc(100vw - 5rem)); column-gap:0; column-fill:auto;
   background:#f7efde; color:#382d20;
   border:1px solid #e8dcc5; border-radius:12px;
   box-shadow:0 12px 34px rgba(57,39,18,.09),inset 0 0 24px rgba(155,121,71,.045);
