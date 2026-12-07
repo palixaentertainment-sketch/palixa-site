@@ -6,6 +6,7 @@ import { supabase, configured } from '@/lib/supabase';
 import { useAuth } from '@/lib/auth';
 import Guard from '@/components/Guard';
 import Avatar from '@/components/Avatar';
+import { formatBookTitle } from '@/lib/format';
 import './groups-redesign.css';
 
 export default function GroupsPage() {
@@ -124,7 +125,7 @@ export default function GroupsPage() {
         <label className="stack">Group name<input className="input" value={name} onChange={(e) => setName(e.target.value)} maxLength={80} required placeholder="e.g. Fantasy Readers" /></label>
         <label className="stack">Description<textarea className="input" value={description} onChange={(e) => setDescription(e.target.value)} maxLength={1000} rows={3} placeholder="What is this group about?" /></label>
         <label className="stack">Group type<select className="input" value={groupType} onChange={(e) => setGroupType(e.target.value)}><option value="community">Community group</option>{canCreateBookGroup && <option value="book">Group for one of my books</option>}</select></label>
-        {groupType === 'book' && <label className="stack">Choose your book<select className="input" value={bookId} onChange={(e) => setBookId(e.target.value)} required><option value="">Select a book</option>{books.map((b) => <option key={b.id} value={b.id}>{b.title}</option>)}</select></label>}
+        {groupType === 'book' && <label className="stack">Choose your book<select className="input" value={bookId} onChange={(e) => setBookId(e.target.value)} required><option value="">Select a book</option>{books.map((b) => <option key={b.id} value={b.id}>{formatBookTitle(b.title)}</option>)}</select></label>}
         <label className="stack">Who can see it?<select className="input" value={visibility} onChange={(e) => setVisibility(e.target.value)}><option value="public">Public — anyone can join</option><option value="private">Private — invitation only (invites coming soon)</option></select></label>
         <p className="fine">You’ll automatically become the group owner. Private group invitations are not available yet, so create a public group if you want people to join now.</p>
         <button className="btn" type="submit" disabled={busy}>{busy ? 'Creating…' : 'Create group'}</button>
