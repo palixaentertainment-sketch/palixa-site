@@ -106,7 +106,7 @@ export default function TipAuthor({ authorName, authorId, bookId = null, compact
             </header>
 
             <div className="gift-recipient">
-              <span className="gift-recipient-avatar" aria-hidden="true">✦</span>
+              <span className="gift-recipient-avatar" aria-hidden="true">✨</span>
               <div>
                 <span className="gift-recipient-label">A little appreciation for</span>
                 <strong>{authorName || 'the author'}</strong>
