@@ -964,21 +964,59 @@ html.palixia-standalone .get-app-trigger, html.palixia-standalone .get-app-mobil
   color-scheme: dark;
 }
 .theme-toggle {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  flex: 0 0 auto;
-  width: 2.35rem;
-  height: 2.35rem;
-  border: 1px solid var(--line);
-  border-radius: 999px;
-  color: var(--accent);
-  background: var(--surface);
-  transition: background-color 160ms ease, border-color 160ms ease;
+  position:relative;
+  display:inline-flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:.38rem;
+  flex:0 0 auto;
+  width:5.35rem;
+  height:2.35rem;
+  padding:.28rem .42rem;
+  border:1px solid var(--line);
+  border-radius:999px;
+  color:var(--accent);
+  background:var(--surface);
+  box-shadow:inset 0 1px 2px rgba(35,15,65,.05),0 2px 7px rgba(35,15,65,.05);
+  transition:background-color 180ms ease,border-color 180ms ease,box-shadow 180ms ease;
 }
-.theme-toggle:hover { background: var(--soft); }
-.theme-toggle svg { width: 1.15rem; height: 1.15rem; stroke: currentColor; fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
-.theme-toggle:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+.theme-toggle:hover { background:var(--soft); }
+.theme-toggle-icon { display:grid; width:1.12rem; height:1.12rem; flex:0 0 1.12rem; place-items:center; opacity:.72; transition:opacity 180ms ease,color 180ms ease; }
+.theme-toggle-icon svg { display:block; width:1.05rem; height:1.05rem; stroke:currentColor; fill:none; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; }
+.theme-toggle-track {
+  position:absolute;
+  left:50%;
+  top:50%;
+  width:2.15rem;
+  height:1.18rem;
+  border:1px solid var(--line);
+  border-radius:999px;
+  background:color-mix(in srgb,var(--fg) 12%,var(--surface));
+  transform:translate(-50%,-50%);
+  transition:background-color 180ms ease,border-color 180ms ease;
+}
+.theme-toggle-knob {
+  position:absolute;
+  top:50%;
+  left:.12rem;
+  width:.88rem;
+  height:.88rem;
+  border-radius:50%;
+  background:#fff;
+  box-shadow:0 1px 4px rgba(25,12,45,.25);
+  transform:translateY(-50%);
+  transition:left 200ms cubic-bezier(.2,.8,.2,1),background-color 180ms ease;
+}
+.theme-toggle[aria-checked="true"] .theme-toggle-knob { left:1.12rem; background:#d8c3ff; }
+.theme-toggle[aria-checked="false"] .theme-toggle-moon,
+.theme-toggle[aria-checked="true"] .theme-toggle-sun { opacity:1; color:var(--accent); }
+.theme-toggle[aria-checked="true"] .theme-toggle-track { background:#39264f; border-color:#57406f; }
+.theme-toggle:focus-visible { outline:2px solid var(--accent); outline-offset:3px; }
+@media(max-width:360px) {
+  .theme-toggle { width:4.9rem; height:2.2rem; gap:.25rem; padding-inline:.32rem; }
+  .theme-toggle-track { width:1.95rem; }
+  .theme-toggle[aria-checked="true"] .theme-toggle-knob { left:1rem; }
+}
 
 /* Components with fixed light surfaces also follow the selected site theme. */
 :root[data-theme="dark"] .authbar,
