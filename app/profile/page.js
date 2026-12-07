@@ -92,24 +92,26 @@ function ProfileForm() {
   const isAuthor = profile.role === 'author' || profile.role === 'admin';
 
   return (
-    <div className="stack narrow">
-      <h1 className="h1">Profile</h1>
-      <div className="row" style={{ flexWrap: 'nowrap', gap: '1.2rem' }}>
+    <div className="stack narrow profile-page">
+      <header className="profile-page-heading"><span className="profile-eyebrow">YOUR PALIXIA ACCOUNT</span><h1 className="h1">Profile</h1><p>Manage your identity, stories and account settings.</p></header>
+      <div className="row profile-identity" style={{ flexWrap: 'nowrap', gap: '1.2rem' }}>
         <Avatar src={preview || profile.avatar_url} name={profile.name} size="5rem" />
-        <dl className="facts">
+        <dl className="facts profile-facts">
           <div><dt>Followers</dt><dd>{fmtNum(counts.followers)}</dd></div>
           <div><dt>Following</dt><dd>{fmtNum(counts.following)}</dd></div>
           <div><dt>Account</dt><dd style={{ textTransform: 'capitalize' }}>{profile.role}</dd></div>
         </dl>
       </div>
 
-      <section className="card">
+      <section className="card profile-wallet-card">
+        <div className="profile-card-heading"><span className="profile-card-kicker">YOUR BALANCE</span><span className="profile-wallet-mark">S</span></div>
         <h2 className="h2">My Sparks Wallet</h2>
         <p className="muted">Check your Sparks balance, top up when available and view your transaction history.</p>
         <Link className="btn" href="/sparks">Open Sparks Wallet</Link>
       </section>
 
-      <form className="card" onSubmit={save} noValidate>
+      <form className="card profile-edit-card" onSubmit={save} noValidate>
+        <div className="profile-section-heading"><span className="profile-card-kicker">ACCOUNT DETAILS</span><h2 className="h2">Personal information</h2><p className="muted">Keep your Palixia profile up to date.</p></div>
         <div className="field">
           <label htmlFor="avatar">Profile picture</label>
           <input id="avatar" className="in" type="file" accept="image/png,image/jpeg,image/webp" onChange={pick} />
@@ -136,7 +138,7 @@ function ProfileForm() {
         <button className="btn" type="submit" disabled={busy}>{busy ? 'Saving...' : 'Save profile'}</button>
       </form>
 
-      <section id="author" className="card">
+      <section id="author" className="card profile-tools-card">
         {isAuthor ? (
           <>
             <h2 className="h2">Author tools</h2>
@@ -157,14 +159,14 @@ function ProfileForm() {
       </section>
 
       {profile.role === 'admin' && (
-        <section className="card">
-          <h2 className="h2">Administration</h2>
+        <section className="card profile-tools-card profile-admin-card">
+          <span className="profile-card-kicker">PALIXIA MANAGEMENT</span><h2 className="h2">Administration</h2>
           <p className="muted">Manage Palixia and official verification badges.</p>
           <div><Link className="btn" href="/admin">Open Admin Dashboard</Link></div>
         </section>
       )}
 
-      <div><button type="button" className="btn ghost" onClick={signOut}>Sign out</button></div>
+      <div className="profile-signout-wrap"><button type="button" className="btn ghost profile-signout" onClick={signOut}>Sign out</button></div>
     </div>
   );
 }
