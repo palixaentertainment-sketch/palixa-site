@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import Link from 'next/link';
 import { supabase, configured } from '@/lib/supabase';
 
 export default function HomepagePromotionalBanners() {
@@ -9,6 +10,8 @@ export default function HomepagePromotionalBanners() {
   const [activeIndex, setActiveIndex] = useState(0);
   const [paused, setPaused] = useState(false);
   const [touchStart, setTouchStart] = useState(null);
+
+  const slides = [...banners, { id: 'palixia-wrapped-2026', kind: 'wrapped' }];
 
   useEffect(() => {
     let cancelled = false;
@@ -25,15 +28,26 @@ export default function HomepagePromotionalBanners() {
   }, []);
 
   useEffect(() => {
-    if (banners.length < 2 || paused) return undefined;
-    const timer = window.setInterval(() => setActiveIndex(index => (index + 1) % banners.length), seconds * 1000);
+    if (slides.length < 2 || paused) return undefined;
+    const timer = window.setInterval(() => setActiveIndex(index => (index + 1) % slides.length), seconds * 1000);
     return () => window.clearInterval(timer);
-  }, [banners.length, seconds, paused]);
+  }, [slides.length, seconds, paused]);
 
-  if (!banners.length) return null;
-  const banner = banners[activeIndex] || banners[0];
-  const move = (direction) => setActiveIndex(index => (index + direction + banners.length) % banners.length);
-  const content = <img key={banner.id} src={banner.image_url} alt={banner.alt_text || 'Palixia promotion'} loading={activeIndex === 0 ? 'eager' : 'lazy'} decoding="async" />;
+  const banner = slides[activeIndex] || slides[0];
+  const move = (direction) => setActiveIndex(index => (index + direction + slides.length) % slides.length);
+  const content = banner.kind === 'wrapped' ? (
+    <Link className="wrapped-home-banner promo-banner-wrapped-slide" href="/wrapped" aria-label="Open your personal Palixia Wrapped 2026">
+      <div className="wrapped-home-copy">
+        <span className="wrapped-home-eyebrow">PALIXIA WRAPPED · 2026</span>
+        <h2>Your year in stories.</h2>
+        <p>See the books, chapters and authors that shaped your reading year on Palixia.</p>
+        <span className="wrapped-home-button">Open your Wrap <span aria-hidden="true">→</span></span>
+      </div>
+      <span className="wrapped-home-orbit" aria-hidden="true">✧</span>
+    </Link>
+  ) : (
+    <img key={banner.id} src={banner.image_url} alt={banner.alt_text || 'Palixia promotion'} loading={activeIndex === 0 ? 'eager' : 'lazy'} decoding="async" />
+  );
 
   return (
     <section className="promo-banner-carousel" aria-label="Palixia promotions" onMouseEnter={() => setPaused(true)} onMouseLeave={() => setPaused(false)}
@@ -44,7 +58,7 @@ export default function HomepagePromotionalBanners() {
         setTouchStart(null);
       }}>
       <div className="promo-banner-stage" aria-live="off">
-        {banner.link_url ? <a className="promo-banner-image-link" href={banner.link_url} aria-label={banner.alt_text || 'Open Palixia promotion'}>{content}</a> : content}
+        {banner.kind === 'wrapped' ? content : banner.link_url ? <a className="promo-banner-image-link" href={banner.link_url} aria-label={banner.alt_text || 'Open Palixia promotion'}>{content}</a> : content}
       </div>
     </section>
   );
