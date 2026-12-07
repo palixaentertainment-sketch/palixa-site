@@ -74,7 +74,7 @@ export default function TipAuthor({ authorName, authorId, bookId = null, compact
     <section className="tip-author-wrap" style={cardStyle}>
       {!open ? (
         <div style={{ display: 'flex', alignItems: 'center', gap: '.75rem' }}>
-          <span aria-hidden="true" className="tip-author-gem">💎</span>
+          <span aria-hidden="true" className="tip-author-gem">✨</span>
           <div style={{ minWidth: 0, flex: 1 }}>
             <div style={{ fontWeight: 650 }}>Support the author</div>
             <p className="fine" style={{ margin: '.15rem 0 0' }}>Enjoying this story? Send Sparks.</p>
