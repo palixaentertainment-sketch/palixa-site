@@ -20,6 +20,7 @@ function SignupForm() {
   const [username, setUsername] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [showPassword, setShowPassword] = useState(false);
   const [bio, setBio] = useState('');
   const [country, setCountry] = useState('');
   const [err, setErr] = useState('');
@@ -99,7 +100,7 @@ function SignupForm() {
         </div>
         <div className="field">
           <label htmlFor="password">Password</label>
-          <input id="password" className="in" type="password" value={password} onChange={(e) => setPassword(e.target.value)} autoComplete="new-password" />
+          <div className="auth-password-field"><input id="password" className="in" type={showPassword ? "text" : "password"} value={password} onChange={(e) => setPassword(e.target.value)} autoComplete="new-password" /><button type="button" className="auth-password-toggle" onClick={() => setShowPassword((value) => !value)} aria-label={showPassword ? "Hide password" : "Show password"}>{showPassword ? "Hide" : "Show"}</button></div>
           <span className="fine">At least 8 characters.</span>
         </div>
         {kind === 'author' && (
