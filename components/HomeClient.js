@@ -342,7 +342,7 @@ export default function Home({ initialTrending = [], initialTrendingLoaded = fal
           )}
         </div>
         {creatorBook && (
-          <Link className="creator-week-cover" href={'/book/' + creatorBook.id} aria-label={'Read ' + creatorBook.title}>
+          <Link className="creator-week-cover" href={'/book/' + creatorBook.id} aria-label={'Read ' + formatBookTitle(creatorBook.title)}>
             <Cover b={creatorBook} />
           </Link>
         )}
@@ -384,7 +384,7 @@ export default function Home({ initialTrending = [], initialTrendingLoaded = fal
               <Link key={chapter.id} href={'/read/' + chapter.id} className="bcard">
                 <Cover b={{ id: chapter.book_id, title: chapter.book_title, cover_url: chapter.cover_url, book_type: chapter.book_type, is_sample: chapter.is_sample, author_name: chapter.author_name }} />
                 <div>
-                  <h3>{chapter.book_title}</h3>
+                  <h3>{formatBookTitle(chapter.book_title)}</h3>
                   <span className="sub">{chapter.author_name}</span>
                   <span className="sub">{chapter.title || 'New chapter'}</span>
                   <span className="sub">Read new chapter →</span>
