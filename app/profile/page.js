@@ -103,13 +103,15 @@ function ProfileForm() {
         </dl>
       </div>
 
-      <section className="card">
+      <section className="card profile-wallet-card">
+        <div className="profile-card-heading"><span className="profile-card-kicker">YOUR BALANCE</span><span className="profile-wallet-mark">S</span></div>
         <h2 className="h2">My Sparks Wallet</h2>
         <p className="muted">Check your Sparks balance, top up when available and view your transaction history.</p>
         <Link className="btn" href="/sparks">Open Sparks Wallet</Link>
       </section>
 
-      <form className="card profile-edit-card" onSubmit={save} noValidate>\n        <div className="profile-section-heading"><span className="profile-card-kicker">ACCOUNT DETAILS</span><h2 className="h2">Personal information</h2><p className="muted">Keep your Palixia profile up to date.</p></div>
+      <form className="card profile-edit-card" onSubmit={save} noValidate>
+        <div className="profile-section-heading"><span className="profile-card-kicker">ACCOUNT DETAILS</span><h2 className="h2">Personal information</h2><p className="muted">Keep your Palixia profile up to date.</p></div>
         <div className="field">
           <label htmlFor="avatar">Profile picture</label>
           <input id="avatar" className="in" type="file" accept="image/png,image/jpeg,image/webp" onChange={pick} />
@@ -157,8 +159,8 @@ function ProfileForm() {
       </section>
 
       {profile.role === 'admin' && (
-        <section className="card">
-          <h2 className="h2">Administration</h2>
+        <section className="card profile-tools-card profile-admin-card">
+          <span className="profile-card-kicker">PALIXIA MANAGEMENT</span><h2 className="h2">Administration</h2>
           <p className="muted">Manage Palixia and official verification badges.</p>
           <div><Link className="btn" href="/admin">Open Admin Dashboard</Link></div>
         </section>
