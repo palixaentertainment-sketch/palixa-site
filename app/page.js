@@ -8,7 +8,6 @@ import { fmtNum } from '@/lib/format';
 import { genreStyle } from '@/lib/genres';
 import Cover from '@/components/Cover';
 import BookCard from '@/components/BookCard';
-import PalixiaFridaysBanner from '@/components/PalixiaFridaysBanner';
 import HomepagePromotionalBanners from '@/components/HomepagePromotionalBanners';
 import PalixiaDaily from '@/components/PalixiaDaily';
 import PwaHome from '@/components/PwaHome';
@@ -109,6 +108,8 @@ export default function Home() {
 
   useEffect(() => {
     let cancelled = false;
+    const trendingCacheKey = 'palixia-home-trending-v1';
+    let hasCachedTrending = false;
     if (!configured) {
       setData({ trending: [] });
       setFeaturedStories([]);
@@ -119,8 +120,23 @@ export default function Home() {
       return () => { cancelled = true; };
     }
 
-    // Fetch the primary homepage shelf first. The page no longer waits for every
-    // secondary section, author lookup, or personalized recommendation query.
+    // Paint the last public trending shelf immediately, then refresh it quietly.
+    // This avoids making returning readers wait on the first Supabase round-trip.
+    try {
+      const cached = window.localStorage.getItem(trendingCacheKey);
+      if (cached) {
+        const parsed = JSON.parse(cached);
+        const isRecent = Number.isFinite(parsed?.savedAt) && Date.now() - parsed.savedAt < 24 * 60 * 60 * 1000;
+        if (isRecent && Array.isArray(parsed?.books)) {
+          setData({ trending: parsed.books });
+          hasCachedTrending = true;
+        }
+      }
+    } catch (cacheError) {
+      console.warn('[Palixia home] Trending cache could not be read:', cacheError);
+    }
+
+    // Fetch the primary homepage shelf first. Secondary sections never block it.
     (async () => {
       try {
         const { data: trendingData, error: trendingError } = await supabase
@@ -130,12 +146,18 @@ export default function Home() {
           .limit(8);
         if (trendingError) throw trendingError;
         if (cancelled) return;
-        setData({ trending: trendingData || [] });
+        const books = trendingData || [];
+        setData({ trending: books });
         setFailed(false);
+        try {
+          window.localStorage.setItem(trendingCacheKey, JSON.stringify({ savedAt: Date.now(), books }));
+        } catch (cacheError) {
+          console.warn('[Palixia home] Trending cache could not be saved:', cacheError);
+        }
         runOptionalQueue();
       } catch (error) {
         console.error('[Palixia home] Primary stories could not load:', error);
-        if (!cancelled) setFailed(true);
+        if (!cancelled && !hasCachedTrending) setFailed(true);
         runOptionalQueue();
       }
     })();
@@ -425,7 +447,14 @@ export default function Home() {
     <main className="home-discovery">
       {!configured && <p className="notice">Palixia is not connected to its database yet. Follow the setup steps in README.md, then reload this page.</p>}
       {failed && <p className="notice">Some stories could not load right now. Please refresh the page and try again.</p>}
-      {data === null && <p className="muted">Loading stories...</p>}
+      {data === null && configured && !failed && (
+        <section className="home-shelf-section home-trending-skeleton" aria-label="Loading trending stories">
+          <div className="sechead"><div><span className="home-section-kicker">WHAT READERS ARE INTO</span><h2 className="h2">🔥 Trending now</h2></div></div>
+          <div className="home-skeleton-shelf" aria-hidden="true">
+            {[0, 1, 2].map((item) => <div className="home-skeleton-book" key={item}><span /><i /><i /><b /></div>)}
+          </div>
+        </section>
+      )}
 
       {data && data.trending.length === 0 && configured && !failed && (
         <div className="empty">
@@ -451,6 +480,20 @@ export default function Home() {
             <span>Support writers with Sparks</span><i></i>
           </div>
         </div>
+      </Link>
+
+      <Link href="/fridays" className="home-fridays-card" aria-label="Explore Palixia Friday story hunts and investigations">
+        <span className="home-fridays-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+            <circle cx="10.8" cy="10.8" r="6.8" />
+            <path d="m16 16 5 5M8.5 10.8h4.6M10.8 8.5v4.6" />
+          </svg>
+        </span>
+        <span className="home-fridays-copy">
+          <strong>Palixia Friday</strong>
+          <small>Explore · Read · Solve — your weekly story hunt awaits.</small>
+        </span>
+        <span className="home-fridays-arrow" aria-hidden="true">→</span>
       </Link>
 
       {data && data.trending.length > 0 && (
