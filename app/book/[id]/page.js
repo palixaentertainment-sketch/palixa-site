@@ -5,7 +5,7 @@ import { useParams } from 'next/navigation';
 import { supabase } from '@/lib/supabase';
 import { useAuth } from '@/lib/auth';
 import { friendly } from '@/lib/errors';
-import { fmtNum, typeLabel } from '@/lib/format';
+import { fmtNum, typeLabel, formatBookTitle } from '@/lib/format';
 import Cover from '@/components/Cover';
 import Avatar from '@/components/Avatar';
 import Empty from '@/components/Empty';
@@ -199,7 +199,7 @@ export default function BookPage() {
         <Cover b={{ ...book, author_name: author && author.name }} showTags={false} />
         <div className="stack">
           <p className="mono book-detail-eyebrow">{book.genres ? book.genres.name : 'Story'} <span>·</span> {(book.story_status || 'ongoing') === 'completed' ? 'Completed' : (book.story_status || 'ongoing') === 'hiatus' ? 'Hiatus' : 'Ongoing'}</p>
-          <h1 className="h1">{book.title}</h1>
+          <h1 className="h1">{formatBookTitle(book.title)}</h1>
           <p className="muted">by <Link className="linkbtn" href={'/author/' + (author ? author.username : '')}>{author ? author.name : 'Unknown'}</Link>{' '}<ProfileBadge type={authorBadge} /></p>
           <dl className="facts">
             <div><dt>Chapters</dt><dd>{live.length}</dd></div>
