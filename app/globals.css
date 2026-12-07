@@ -5033,3 +5033,28 @@ body:has(.auth-experience) { padding-bottom:0; }
 @media(prefers-reduced-motion:reduce) {
   .reader .rtext.rtext-paged { scroll-behavior:auto; }
 }
+
+
+/* Subtle paper-edge curl cue while a reader advances or goes back. */
+.reader .rtext.rtext-paged { position:relative; }
+.reader .rtext.rtext-paged::after {
+  content:""; position:sticky; display:block; pointer-events:none;
+  float:right; right:0; top:0; width:2.1rem; height:100%;
+  margin-top:-100%; opacity:0;
+  background:linear-gradient(90deg,transparent 0%,rgba(99,75,43,.08) 55%,rgba(255,255,255,.62) 100%);
+  border-left:1px solid rgba(125,101,67,.12);
+  transform-origin:right center;
+}
+.reader .rtext.rtext-paged.is-turning::after { animation:palixia-paper-curl .42s ease both; }
+@keyframes palixia-paper-curl {
+  0% { opacity:0; transform:perspective(700px) rotateY(0deg) scaleX(.15); }
+  45% { opacity:1; transform:perspective(700px) rotateY(-24deg) scaleX(1); }
+  100% { opacity:0; transform:perspective(700px) rotateY(-5deg) scaleX(.2); }
+}
+.reader[data-rtheme="dark"] .rtext.rtext-paged::after {
+  background:linear-gradient(90deg,transparent 0%,rgba(0,0,0,.18) 55%,rgba(78,65,92,.62) 100%);
+  border-left-color:rgba(225,211,244,.1);
+}
+@media(prefers-reduced-motion:reduce) {
+  .reader .rtext.rtext-paged.is-turning::after { animation:none; }
+}
