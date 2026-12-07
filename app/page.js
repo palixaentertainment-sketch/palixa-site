@@ -510,31 +510,16 @@ export default function Home() {
       )}
 
       {creatorBook && (
-        <section className="creator-week home-creator-week home-author-spotlight" aria-labelledby="author-week-title">
-          <div className="author-spotlight-heading">
-            <span className="home-section-kicker">THIS WEEK ON PALIXIA</span>
-            <h2 className="h2" id="author-week-title">Author of the Week</h2>
+        <section className="creator-week home-creator-week">
+          <div className="creator-week-copy">
+            <span className="home-section-kicker">A WRITER WORTH KNOWING</span>
+            <h2 className="h2">Creator of the week</h2>
+            <h3>{creatorBook.author_name || 'Meet a Palixia creator'}</h3>
+            <p className="fine">{creatorBook.title}</p>
+            <p className="creator-week-description">{creatorBook.description || 'Discover this story on Palixia.'}</p>
+            <Link className="btn small" href={'/book/' + creatorBook.id}>Meet the creator</Link>
           </div>
-          <div className="author-spotlight-body">
-            <Link className="author-spotlight-avatar" href={creatorBook.author_username ? '/author/' + creatorBook.author_username : '/book/' + creatorBook.id} aria-label={'View ' + (creatorBook.author_name || 'featured author') + "'s profile"}>
-              {creatorBook.author_avatar
-                ? <img src={creatorBook.author_avatar} alt={creatorBook.author_name || 'Featured author'} loading="lazy" />
-                : <span aria-hidden="true">{(creatorBook.author_name || 'A').trim().charAt(0).toUpperCase()}</span>}
-            </Link>
-            <div className="author-spotlight-copy">
-              <span className="author-spotlight-label">IN THE AUTHOR'S SPOTLIGHT</span>
-              <h3>{creatorBook.author_name || 'Meet a Palixia author'}</h3>
-              <p className="author-spotlight-book-title">{creatorBook.title}</p>
-              <p className="creator-week-description">{creatorBook.description || 'Discover a story from this week’s featured author.'}</p>
-              <div className="author-spotlight-actions">
-                <Link className="btn small" href={'/book/' + creatorBook.id}>Check out their book <span aria-hidden="true">→</span></Link>
-                {creatorBook.author_username && <Link className="author-spotlight-profile" href={'/author/' + creatorBook.author_username}>View profile</Link>}
-              </div>
-            </div>
-            <Link className="creator-week-cover author-spotlight-cover" href={'/book/' + creatorBook.id} aria-label={'Check out ' + creatorBook.title}>
-              <Cover b={creatorBook} />
-            </Link>
-          </div>
+          <Link className="creator-week-cover" href={'/book/' + creatorBook.id} aria-label={'Read ' + creatorBook.title}><Cover b={creatorBook} /></Link>
         </section>
       )}
 
