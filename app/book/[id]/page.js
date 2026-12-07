@@ -263,23 +263,36 @@ export default function BookPage() {
 
       <ReleaseJourney chapters={visible} />
 
-      <section>
-        <div className="sechead"><h2 className="h2">Chapters</h2></div>
+      <section className="chapter-navigator">
+        <div className="chapter-navigator-head">
+          <div>
+            <p className="chapter-navigator-kicker">EXPLORE THE BOOK</p>
+            <h2 className="h2">Chapters</h2>
+          </div>
+          <span className="chapter-count">{visible.length} {visible.length === 1 ? 'chapter' : 'chapters'}</span>
+        </div>
         {visible.length === 0 ? (
           <p className="empty">No chapters have been published yet. Check back soon.</p>
         ) : (
-          <ol className="chap">
-            {visible.map((c) => (
-              <li key={c.id}>
-                <Link href={'/read/' + c.id}>
-                  <span className="n">{String(c.chapter_number).padStart(2, '0')}</span>
-                  <span>Chapter {c.chapter_number} &mdash; {c.title}</span>
-                  <span className="fine">
-                    {c.status === 'draft' ? <span className="badge draft">Draft</span> : !user && book.status === 'published' && c.status === 'published' ? <span className="badge">Sign in to read</span> : marked[c.id] ? <span className="badge">Bookmarked</span> : resumeId === c.id ? <span className="badge">Here</span> : null}
-                  </span>
-                </Link>
-              </li>
-            ))}
+          <ol className="chap editorial-chapters">
+            {visible.map((c) => {
+              const isCurrent = resumeId === c.id;
+              return (
+                <li key={c.id} className={isCurrent ? 'is-current' : ''}>
+                  <Link href={'/read/' + c.id} aria-current={isCurrent ? 'location' : undefined}>
+                    <span className="chapter-number">{String(c.chapter_number).padStart(2, '0')}</span>
+                    <span className="chapter-link-copy">
+                      <span className="chapter-link-title">Chapter {c.chapter_number} <span aria-hidden="true">—</span> {c.title || 'Untitled chapter'}</span>
+                      {isCurrent && <span className="chapter-current-label">Continue reading</span>}
+                    </span>
+                    <span className="chapter-link-meta">
+                      {c.status === 'draft' ? <span className="badge draft">Draft</span> : !user && book.status === 'published' && c.status === 'published' ? <span className="badge">Sign in to read</span> : marked[c.id] ? <span className="badge">Bookmarked</span> : null}
+                      <svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="m9 18 6-6-6-6" /></svg>
+                    </span>
+                  </Link>
+                </li>
+              );
+            })}
           </ol>
         )}
       </section>
