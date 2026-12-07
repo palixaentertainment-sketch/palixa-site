@@ -52,7 +52,7 @@ function ReaderActivitySection() {
       {list.map(r=><article key={r.user_id+'-'+r.book_id} className="panel" style={{padding:'.85rem 1rem',border:'1px solid var(--border, #ddd)',borderRadius:'.75rem'}}><div className="row" style={{alignItems:'center',gap:'.75rem'}}>
         {r.reader_avatar?<img src={r.reader_avatar} alt="" loading="lazy" style={{width:40,height:40,borderRadius:'50%',objectFit:'cover'}}/>:<span className="avatar">{(r.reader_name||'R').slice(0,1).toUpperCase()}</span>}
         {r.book_cover&&<img src={r.book_cover} alt="" loading="lazy" style={{width:42,height:58,objectFit:'cover',borderRadius:'.25rem'}}/>}
-        <div className="stack" style={{gap:'.15rem',minWidth:0,flex:1}}><b>{r.reader_name} <span className="fine">@{r.reader_username}</span></b><Link href={'/book/'+r.book_id}>{r.book_title}</Link><span className="fine">{r.author_name} · {Number(r.progress||0)}% complete{r.chapter_number?' · Chapter '+r.chapter_number:''}{r.chapter_title?' — '+r.chapter_title:''}</span><span className="fine">Last active: {fmt(r.updated_at)}</span></div>
+        <div className="stack" style={{gap:'.15rem',minWidth:0,flex:1}}><b>{r.reader_name} <span className="fine">@{r.reader_username}</span></b><Link href={'/book/'+r.book_id}>{formatBookTitle(r.book_title)}</Link><span className="fine">{r.author_name} · {Number(r.progress||0)}% complete{r.chapter_number?' · Chapter '+r.chapter_number:''}{r.chapter_title?' — '+r.chapter_title:''}</span><span className="fine">Last active: {fmt(r.updated_at)}</span></div>
         <span className="badge">{Number(r.progress||0)>=100?'Completed':'Reading'}</span>
       </div></article>)}
       {!list.length&&<p className="fine">No matching reading activity found.</p>}
