@@ -3611,3 +3611,76 @@ html.palixia-standalone .get-app-trigger, html.palixia-standalone .get-app-mobil
   .promo-banner-wrapped-slide .wrapped-home-button { width:max-content !important; min-height:2.5rem !important; padding:.55rem .85rem !important; }
   .promo-banner-wrapped-slide .wrapped-home-orbit { right:-3rem; top:-3.5rem; }
 }
+
+
+/* Premium Author of the Week spotlight: real author portrait, featured story and profile link. */
+.home-author-spotlight {
+  display:grid;
+  gap:.9rem;
+  padding:clamp(1rem,2.5vw,1.45rem);
+  overflow:hidden;
+  border:1px solid rgba(150,112,205,.25);
+  border-radius:20px;
+  background:
+    radial-gradient(ellipse at 100% 0%,rgba(159,115,220,.17),transparent 42%),
+    linear-gradient(130deg,#fbf8ff 0%,#f1e9fc 58%,#eee5fa 100%);
+  box-shadow:0 12px 34px rgba(56,29,85,.07);
+}
+.home-author-spotlight .author-spotlight-heading { display:grid; gap:.28rem; }
+.home-author-spotlight .author-spotlight-heading .h2 { margin:0; color:#342047; font-size:clamp(1.25rem,3vw,1.55rem); letter-spacing:-.035em; }
+.author-spotlight-body { display:grid; grid-template-columns:6.5rem minmax(0,1fr) 7.4rem; align-items:center; gap:1.05rem; min-width:0; }
+.author-spotlight-avatar {
+  display:grid;
+  width:6.5rem;
+  aspect-ratio:1;
+  place-items:center;
+  overflow:hidden;
+  border:3px solid rgba(255,255,255,.9);
+  border-radius:50%;
+  background:linear-gradient(145deg,#9b70d1,#4d2879);
+  color:#fff;
+  font-size:2.15rem;
+  font-weight:800;
+  box-shadow:0 7px 22px rgba(69,38,103,.2),0 0 0 1px rgba(111,67,157,.15);
+}
+.author-spotlight-avatar img { display:block; width:100%; height:100%; object-fit:cover; }
+.author-spotlight-copy { display:grid; gap:.38rem; min-width:0; }
+.author-spotlight-label { color:#7955a0; font-size:.58rem; font-weight:850; letter-spacing:.13em; }
+.author-spotlight-copy h3 { margin:0; color:#2f1d43; font-size:clamp(1.05rem,2.5vw,1.35rem); font-weight:800; line-height:1.18; overflow-wrap:anywhere; }
+.author-spotlight-book-title { color:#6d35a5; font-size:.83rem; font-weight:750; line-height:1.3; }
+.home-author-spotlight .creator-week-description { display:-webkit-box; overflow:hidden; margin:0; color:#70627c; font-size:.77rem; line-height:1.5; -webkit-line-clamp:3; -webkit-box-orient:vertical; }
+.author-spotlight-actions { display:flex; flex-wrap:wrap; align-items:center; gap:.65rem; margin-top:.25rem; }
+.author-spotlight-actions .btn { min-height:2.45rem; border-radius:9px; box-shadow:0 5px 13px rgba(87,48,131,.16); }
+.author-spotlight-profile { color:#68418f; font-size:.76rem; font-weight:750; text-underline-offset:3px; }
+.author-spotlight-cover { width:100%; max-width:7.4rem; justify-self:end; }
+.author-spotlight-cover .cover { overflow:hidden; border:0; border-radius:8px; box-shadow:0 12px 25px rgba(34,15,54,.22); }
+:root[data-theme="dark"] .home-author-spotlight {
+  border-color:#49345f;
+  background:radial-gradient(ellipse at 100% 0%,rgba(154,111,210,.2),transparent 42%),linear-gradient(130deg,#261a35 0%,#30203f 58%,#352346 100%);
+}
+:root[data-theme="dark"] .home-author-spotlight .author-spotlight-heading .h2,
+:root[data-theme="dark"] .author-spotlight-copy h3 { color:#f5edff; }
+:root[data-theme="dark"] .author-spotlight-label,
+:root[data-theme="dark"] .author-spotlight-profile { color:#d0b4f3; }
+:root[data-theme="dark"] .author-spotlight-book-title { color:#d7baff; }
+:root[data-theme="dark"] .home-author-spotlight .creator-week-description { color:#c9bad8; }
+@media(max-width:40rem) {
+  .home-author-spotlight { gap:.75rem; padding:.9rem; border-radius:17px; }
+  .author-spotlight-body { grid-template-columns:4.35rem minmax(0,1fr) 5.1rem; gap:.72rem; }
+  .author-spotlight-avatar { width:4.35rem; border-width:2px; font-size:1.5rem; }
+  .author-spotlight-copy { gap:.3rem; }
+  .author-spotlight-label { font-size:.51rem; letter-spacing:.1em; }
+  .author-spotlight-copy h3 { font-size:1rem; }
+  .author-spotlight-book-title { font-size:.75rem; }
+  .home-author-spotlight .creator-week-description { font-size:.7rem; -webkit-line-clamp:2; }
+  .author-spotlight-actions { gap:.5rem; }
+  .author-spotlight-actions .btn { min-height:2.3rem; padding:.35rem .62rem; font-size:.75rem; }
+  .author-spotlight-profile { font-size:.7rem; }
+  .author-spotlight-cover { max-width:5.1rem; }
+}
+@media(max-width:340px) {
+  .author-spotlight-body { grid-template-columns:3.7rem minmax(0,1fr) 4.4rem; gap:.55rem; }
+  .author-spotlight-avatar { width:3.7rem; }
+  .author-spotlight-cover { max-width:4.4rem; }
+}
+:root[data-theme="dark"] .author-spotlight-avatar { border-color:#49345f; }
