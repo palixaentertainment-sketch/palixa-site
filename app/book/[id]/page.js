@@ -228,7 +228,7 @@ export default function BookPage() {
       {msg && <p className="msg-err" role="alert">{msg} {!user && <Link className="linkbtn" href={'/login?next=/book/' + id}>Log in</Link>}</p>}
 
       <section className="stack">
-        <h2 className="h2">About this {book.book_type === 'comic' ? 'comic' : 'book'}</h2>
+        <h2 className="h2">Synopsis</h2>
         <div className="book-description" style={{ maxWidth: '40rem' }}>
           <p className={descriptionExpanded ? 'book-description-text expanded' : 'book-description-text'}>{book.description || 'The author has not added a description yet.'}</p>
           {book.description && book.description.length > 180 && (
