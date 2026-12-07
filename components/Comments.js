@@ -102,7 +102,7 @@ export default function Comments({ chapterId, authorId }) {
     </li>;
   }
   const total = rows ? rows.length : 0;
-  return <section className="comments" aria-label="Comments">
+  return <section id="comments" className="comments" aria-label="Comments">
     <h2 className="h2">Comments{total ? ' (' + total + ')' : ''}</h2>
     {user ? <Composer placeholder="Share what you thought of this chapter" onSend={(t) => post(t)} /> : <p className="fine"><Link className="linkbtn" href={'/login?next=' + encodeURIComponent(typeof window !== 'undefined' ? window.location.pathname : '/')}>Log in</Link> to join the conversation.</p>}
     {note && <p className="msg-err" role="alert">{note}</p>}
