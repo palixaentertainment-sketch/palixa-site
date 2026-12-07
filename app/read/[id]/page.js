@@ -9,6 +9,7 @@ import { friendly } from '@/lib/errors';
 import LikeButton from '@/components/LikeButton';
 import Comments from '@/components/Comments';
 import { cleanRichHtml, richTextToDisplayHtml } from '@/lib/richText';
+import { formatBookTitle } from '@/lib/format';
 
 function load(key, fallback) {
   try { const v = window.localStorage.getItem(key); return v === null ? fallback : v; } catch (e) { return fallback; }
@@ -274,7 +275,7 @@ export default function Reader() {
         <div className="wrap">
           <Link className="rbtn" href={'/book/' + book.id} aria-label="Exit reader">&larr; Exit</Link>
           <div className="rtitle">
-            <strong>{book.title}</strong>
+            <strong>{formatBookTitle(book.title)}</strong>
             <span className="fine">Chapter {ch.chapter_number} of {total || ch.chapter_number} &middot; {bookPct}% of book</span>
           </div>
           <button type="button" className="rbtn rchapters-toggle" aria-expanded={chapterListOpen} aria-controls="reader-chapter-list" onClick={() => setChapterListOpen((open) => !open)}>Chapters <span>{total || '—'}</span></button>
