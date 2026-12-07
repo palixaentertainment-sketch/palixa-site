@@ -303,7 +303,7 @@ export default function BookPage() {
             <h2>Palixia Sparks</h2>
             <p>Readers can support independent authors through Sparks on Palixia.</p>
           </div>
-          <TipAuthor authorName={author?.name} authorId={book.author_id} bookId={book.id} />
+          <TipAuthor authorName={author?.name} authorId={book.author_id} authorAvatar={author?.avatar_url} bookId={book.id} />
         </section>
       )}
 
