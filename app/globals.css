@@ -4960,3 +4960,7 @@ body:has(.auth-experience) { padding-bottom:0; }
  .auth-page-shell { width:min(100% - 1.5rem,28rem); padding-top:1rem; }
  .auth-page-shell .card { padding:1.05rem; border-radius:18px; }
 }
+
+.auth-password-field { position:relative; display:flex; align-items:center; }
+.auth-password-field .in { width:100%; padding-right:4.2rem!important; }
+.auth-password-toggle { position:absolute; right:.85rem; min-width:2.8rem; min-height:2.7rem; display:grid; place-items:center; color:var(--accent); font-size:.76rem; font-weight:750; }
