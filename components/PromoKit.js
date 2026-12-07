@@ -178,38 +178,38 @@ export default function PromoKit({ book, authorName }) {
   }
 
   return (
-    <section className="card" style={{ display: 'grid', gap: '.85rem' }}>
-      <div className="sechead" style={{ marginBottom: 0 }}>
-        <h3 className="h2" style={{ fontSize: '1.15rem' }}>Read on Palixia promo kit</h3>
-        <span className="badge">Share your book</span>
-      </div>
-      <p className="fine">Ready-made materials to help more people discover “{title}”.</p>
-      <div style={{ display: 'flex', gap: '.8rem', alignItems: 'center', minWidth: 0 }}>
-        {book.cover_url ? <img src={book.cover_url} alt="" style={{ width: '3.5rem', height: '5rem', objectFit: 'cover', borderRadius: 4, flex: 'none' }} /> : null}
-        <div style={{ minWidth: 0 }}>
-          <b style={{ display: 'block', overflowWrap: 'anywhere' }}>{title}</b>
-          <span className="fine">{author}</span>
-          <a className="linkbtn" href={bookUrl} target="_blank" rel="noreferrer" style={{ display: 'block', fontSize: '.85rem', overflowWrap: 'anywhere' }}>palixia.com/book/{book.id}</a>
+    <details className="author-promo-card">
+      <summary className="author-promo-summary">
+        <span className="author-promo-cover">
+          {book.cover_url ? <img src={book.cover_url} alt="" /> : <span aria-hidden="true">▤</span>}
+        </span>
+        <span className="author-promo-summary-copy">
+          <strong>{title}</strong>
+          <small>Ready-to-share book promotion</small>
+        </span>
+        <span className="author-promo-summary-action">Open toolkit <span aria-hidden="true">⌄</span></span>
+      </summary>
+      <div className="author-promo-content">
+        <div className="author-promo-book-link">
+          <div><b>{title}</b><span>{author}</span><a href={bookUrl} target="_blank" rel="noreferrer">palixia.com/book/{book.id}</a></div>
+          <button type="button" className="btn small" onClick={() => copy(bookUrl, 'link')}>{copied === 'link' ? 'Link copied' : 'Copy link'}</button>
         </div>
-      </div>
-      <div className="row">
-        <button type="button" className="btn small" onClick={() => copy(bookUrl, 'link')}>{copied === 'link' ? 'Link copied' : 'Copy book link'}</button>
-        <button type="button" className="btn ghost small" onClick={() => downloadGraphic()}>Download promo graphic</button>
-      </div>
-      <div style={{ display: 'grid', gap: '.4rem' }}>
-        <b style={{ fontSize: '.9rem' }}>WhatsApp / Instagram caption</b>
-        <p className="fine" style={{ whiteSpace: 'pre-wrap', padding: '.75rem', background: 'var(--surface)', borderRadius: 6 }}>{caption}</p>
-        <div className="row">
-          <button type="button" className="btn ghost small" onClick={() => copy(caption, 'caption')}>{copied === 'caption' ? 'Caption copied' : 'Copy caption'}</button>
-          <a className="btn small" href={'https://wa.me/?text=' + encodeURIComponent(caption)} target="_blank" rel="noreferrer">Share on WhatsApp</a>
+        <div className="row author-promo-actions">
+          <button type="button" className="btn ghost small" onClick={() => downloadGraphic()}>Download promotional graphic</button>
         </div>
+        <div className="author-promo-caption">
+          <div><b>WhatsApp / Instagram caption</b><p>{caption}</p></div>
+          <div className="row">
+            <button type="button" className="btn ghost small" onClick={() => copy(caption, 'caption')}>{copied === 'caption' ? 'Caption copied' : 'Copy caption'}</button>
+            <a className="btn small" href={'https://wa.me/?text=' + encodeURIComponent(caption)} target="_blank" rel="noreferrer">Share on WhatsApp</a>
+          </div>
+        </div>
+        <div className="author-promo-caption short">
+          <div><b>Short social caption</b><p>{shortCaption}</p></div>
+          <button type="button" className="btn ghost small" onClick={() => copy(shortCaption, 'short')}>{copied === 'short' ? 'Caption copied' : 'Copy short caption'}</button>
+        </div>
+        {copied === 'error' && <p className="fine" role="status">Copy wasn't available in this browser. You can select the caption and copy it manually.</p>}
       </div>
-      <div style={{ display: 'grid', gap: '.4rem' }}>
-        <b style={{ fontSize: '.9rem' }}>Short social caption</b>
-        <p className="fine" style={{ padding: '.75rem', background: 'var(--surface)', borderRadius: 6 }}>{shortCaption}</p>
-        <button type="button" className="btn ghost small" style={{ justifySelf: 'start' }} onClick={() => copy(shortCaption, 'short')}>{copied === 'short' ? 'Caption copied' : 'Copy short caption'}</button>
-      </div>
-      {copied === 'error' && <p className="fine" role="status">Copy wasn't available in this browser. You can select the caption and copy it manually.</p>}
-    </section>
+    </details>
   );
 }
