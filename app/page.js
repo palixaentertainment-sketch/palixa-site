@@ -8,10 +8,8 @@ import { fmtNum } from '@/lib/format';
 import { genreStyle } from '@/lib/genres';
 import Cover from '@/components/Cover';
 import BookCard from '@/components/BookCard';
-import Avatar from '@/components/Avatar';
 import PalixiaFridaysBanner from '@/components/PalixiaFridaysBanner';
 import HomepagePromotionalBanners from '@/components/HomepagePromotionalBanners';
-import ComingSoonPreview from '@/components/ComingSoonPreview';
 import PalixiaDaily from '@/components/PalixiaDaily';
 import PwaHome from '@/components/PwaHome';
 
@@ -30,7 +28,6 @@ export default function Home() {
   const [readerPicks, setReaderPicks] = useState([]);
   const [originals, setOriginals] = useState([]);
   const [genres, setGenres] = useState([]);
-  const [authors, setAuthors] = useState([]);
   const [continueReading, setContinueReading] = useState([]);
   const [followedUpdates, setFollowedUpdates] = useState([]);
   const [recommended, setRecommended] = useState([]);
@@ -39,7 +36,6 @@ export default function Home() {
   const [creatorBook, setCreatorBook] = useState(null);
   const [creatorDescriptionExpanded, setCreatorDescriptionExpanded] = useState(false);
   const [benefitIndex, setBenefitIndex] = useState(0);
-  const [comingSoonBooks, setComingSoonBooks] = useState([]);
   const publishBenefits = [
     { icon: '', title: 'Free to publish', text: 'Share your stories without a publishing fee.' },
     { icon: '♡', title: 'You keep your rights', text: 'Your original work remains yours.' },
@@ -110,20 +106,6 @@ export default function Home() {
       setInstallHelp('The automatic install prompt is unavailable right now. Open your browser menu and choose “Install app” or “Add to Home screen”.');
     }
   };
-
-  useEffect(() => {
-    let cancelled = false;
-    if (!configured) return () => { cancelled = true; };
-    supabase.from('coming_soon_books')
-      .select('id,title,author_name,description,cover_url,release_date')
-      .eq('status', 'upcoming')
-      .order('release_date', { ascending: true, nullsFirst: false })
-      .limit(4)
-      .then(({ data, error }) => {
-        if (!cancelled && !error) setComingSoonBooks(data || []);
-      });
-    return () => { cancelled = true; };
-  }, []);
 
   useEffect(() => {
     let cancelled = false;
@@ -212,9 +194,6 @@ export default function Home() {
         const homepageGenreSlugs = new Set(['romance', 'thriller', 'crime', 'mystery', 'fantasy', 'horror', 'drama', 'sci-fi', 'short-stories']);
         setGenres(genreData.filter((genre) => homepageGenreSlugs.has(genre.slug)));
       });
-    loadOptional('Popular authors',
-      () => supabase.rpc('popular_authors', { lim: 8 }),
-      (authorData) => setAuthors(authorData));
     loadOptional('Palixia Originals',
       () => supabase.from('palixia_originals_home_cards_v2').select(BOOK_CARD_FIELDS).order('created_at', { ascending: false }).limit(8),
       (originalData) => setOriginals(originalData));
