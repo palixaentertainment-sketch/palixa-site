@@ -261,6 +261,16 @@ export default function BookPage() {
         </div>
       </section>
 
+      {!isOwner && (
+        <section className="tip-author-section" aria-label="Support the author">
+          <div className="tip-author-section-copy">
+            <h2>Palixia Sparks</h2>
+            <p>Readers can support independent authors through Sparks on Palixia.</p>
+          </div>
+          <TipAuthor authorName={author?.name} authorId={book.author_id} authorAvatar={author?.avatar_url} bookId={book.id} />
+        </section>
+      )}
+
       <ReleaseJourney chapters={visible} />
 
       <section className="chapter-navigator">
@@ -296,16 +306,6 @@ export default function BookPage() {
           </ol>
         )}
       </section>
-
-      {!isOwner && (
-        <section className="tip-author-section" aria-label="Support the author">
-          <div className="tip-author-section-copy">
-            <h2>Palixia Sparks</h2>
-            <p>Readers can support independent authors through Sparks on Palixia.</p>
-          </div>
-          <TipAuthor authorName={author?.name} authorId={book.author_id} authorAvatar={author?.avatar_url} bookId={book.id} />
-        </section>
-      )}
 
       {author && (
         <section>
