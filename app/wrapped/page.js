@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { supabase } from '@/lib/supabase';
 import { useAuth } from '@/lib/auth';
 import Guard from '@/components/Guard';
+import { formatBookTitle } from '@/lib/format';
 
 const YEAR = 2026;
 // Wrapped is year-to-date. The end date is advanced as the year continues.
@@ -333,7 +334,7 @@ function WrappedExperience() {
       ctx.fillStyle = '#cdb0f2';
       ctx.font = '700 18px Arial';
       ctx.fillText('THE STORY THAT STAYED WITH YOU', 112, 842);
-      const bookTitle = reader.featuredBook?.title || 'More stories await';
+      const bookTitle = formatBookTitle(reader.featuredBook?.title || 'More stories await');
       drawWrapped(bookTitle, 112, 895, 850, 43, 2, '600 36px Georgia', '#ffffff');
 
       ctx.strokeStyle = 'rgba(239,222,255,.2)';
@@ -530,7 +531,7 @@ function WrappedExperience() {
                     {book.cover_url
                       ? <img src={book.cover_url} alt={book.title + ' cover'} />
                       : <div className="wrapped-cover-placeholder"></div>}
-                    <span>{book.title}</span>
+                    <span>{formatBookTitle(book.title)}</span>
                   </div>
                 ))}
               </div>
@@ -556,7 +557,7 @@ function WrappedExperience() {
                 </div>
                 <div className="wrapped-most-read-caption">
                   <span>YOUR MOST-READ BOOK OF 2026</span>
-                  <h3>{reader.featuredBook.title}</h3>
+                  <h3>{formatBookTitle(reader.featuredBook.title)}</h3>
                   <p>Out of all the stories you explored, this is the one that appeared most in your reading activity.</p>
                 </div>
               </div>
@@ -615,7 +616,7 @@ function WrappedExperience() {
               </div>
               <div className="wrapped-share-feature">
                 <span>ONE BOOK FROM YOUR YEAR</span>
-                <strong>{reader.featuredBook?.title || 'More stories await'}</strong>
+                <strong>{formatBookTitle(reader.featuredBook?.title || 'More stories await')}</strong>
               </div>
               <div className="wrapped-share-feature">
                 <span>AUTHOR YOU READ MOST</span>
