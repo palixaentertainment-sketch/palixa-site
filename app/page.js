@@ -562,7 +562,7 @@ export default function Home() {
             <p className="creator-week-description">{creatorBook.description || 'Discover this story on Palixia.'}</p>
             <Link className="btn small" href={'/book/' + creatorBook.id}>Meet the creator</Link>
           </div>
-          <Link className="creator-week-cover" href={'/book/' + creatorBook.id} aria-label={'Read ' + creatorBook.title}><Cover b={creatorBook} /></Link>
+          <Link className="creator-week-cover" href={'/book/' + creatorBook.id} aria-label={'Read ' + formatBookTitle(creatorBook.title)}><Cover b={creatorBook} /></Link>
         </section>
       )}
 
