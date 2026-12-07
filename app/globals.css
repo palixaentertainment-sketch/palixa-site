@@ -3706,3 +3706,37 @@ html.palixia-standalone .get-app-trigger, html.palixia-standalone .get-app-mobil
   .promo-banner-wrapped-slide .wrapped-home-button { width:max-content !important; min-height:2.5rem !important; padding:.55rem .85rem !important; }
   .promo-banner-wrapped-slide .wrapped-home-orbit { right:-3rem; top:-3.5rem; }
 }
+
+
+/* Palixia Friday shortcut: sits directly between the moving ribbon and Trending. */
+.home-fridays-card {
+  display:flex; align-items:center; gap:.85rem; width:100%; min-width:0;
+  padding:.9rem 1rem; border:1px solid color-mix(in srgb,var(--accent) 30%,var(--line));
+  border-radius:14px; color:var(--fg); text-decoration:none;
+  background:linear-gradient(110deg,color-mix(in srgb,var(--accent) 16%,var(--surface)),var(--surface) 72%);
+  box-shadow:0 5px 18px rgba(52,24,82,.07);
+  transition:border-color 160ms ease,transform 160ms ease,box-shadow 160ms ease;
+}
+.home-fridays-card:hover { border-color:var(--accent); transform:translateY(-1px); box-shadow:0 8px 22px rgba(52,24,82,.12); }
+.home-fridays-card:focus-visible { outline:2px solid var(--accent); outline-offset:3px; }
+.home-fridays-icon { display:grid; flex:none; place-items:center; width:2.8rem; height:2.8rem; border-radius:11px; color:#fff; background:linear-gradient(145deg,#8246c5,#55258b); }
+.home-fridays-icon svg { width:1.55rem; height:1.55rem; }
+.home-fridays-copy { display:grid; gap:.22rem; min-width:0; }
+.home-fridays-copy strong { font-size:.96rem; line-height:1.2; font-weight:800; }
+.home-fridays-copy small { color:var(--muted); font-size:.76rem; line-height:1.35; }
+.home-fridays-arrow { flex:none; margin-left:auto; color:var(--accent); font-size:1.45rem; font-weight:700; }
+.home-skeleton-shelf { display:grid; grid-auto-flow:column; grid-auto-columns:8.25rem; gap:.85rem; overflow:hidden; }
+.home-skeleton-book { display:grid; align-content:start; gap:.55rem; }
+.home-skeleton-book span { display:block; aspect-ratio:3/4; border-radius:10px; background:linear-gradient(100deg,var(--soft) 25%,color-mix(in srgb,var(--surface) 60%,var(--accent) 12%) 45%,var(--soft) 65%); background-size:220% 100%; animation:home-skeleton-shimmer 1.4s ease-in-out infinite; }
+.home-skeleton-book i,.home-skeleton-book b { display:block; height:.55rem; border-radius:99px; background:var(--soft); }
+.home-skeleton-book i:last-of-type { width:68%; }
+.home-skeleton-book b { width:44%; height:1.15rem; border-radius:99px; }
+@keyframes home-skeleton-shimmer { to { background-position-x:-220%; } }
+@media (max-width:51.99rem) {
+  .home-fridays-card { gap:.72rem; padding:.82rem .85rem; border-radius:13px; }
+  .home-fridays-icon { width:2.55rem; height:2.55rem; }
+  .home-fridays-copy strong { font-size:.9rem; }
+  .home-fridays-copy small { font-size:.7rem; }
+  .home-skeleton-shelf { grid-auto-columns:7.65rem; }
+}
+@media (prefers-reduced-motion:reduce) { .home-fridays-card { transition:none; } .home-skeleton-book span { animation:none; } }
