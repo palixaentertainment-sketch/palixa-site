@@ -4930,3 +4930,37 @@ html.palixia-standalone .get-app-trigger, html.palixia-standalone .get-app-mobil
   .profile-facts > div:hover,.profile-tools-card .btn:hover,
   .profile-wallet-card > .btn:hover,.profile-edit-card > .btn:hover { transform:none; }
 }
+
+
+/* Dedicated authentication experience: quiet, rounded and free of site navigation. */
+body:has(.auth-experience) { padding-bottom:0; }
+.auth-experience { min-height:100svh; display:flex; flex-direction:column; background:var(--bg); }
+.auth-experience .authbar { background:transparent; }
+.auth-experience .authbar .wrap { padding-block:clamp(1.5rem,5vh,3rem) 1rem; }
+.auth-page-shell { width:min(100% - 2rem, 28rem); margin:0 auto; padding:clamp(1rem,4vh,2.5rem) 0 3rem; flex:1; display:flex; align-items:flex-start; }
+.auth-page-shell > * { width:100%; }
+.auth-page-shell .authcol { max-width:100%; gap:1.15rem; }
+.auth-page-shell .h1 { font-size:clamp(1.8rem,5vw,2.25rem); letter-spacing:-.045em; }
+.auth-page-shell .card { padding:1.35rem; border:1px solid var(--line); border-radius:20px; box-shadow:0 12px 34px rgba(34,15,58,.07); }
+.auth-page-shell .field { gap:.45rem; }
+.auth-page-shell .field label,.auth-page-shell .field .lab { font-weight:650; font-size:.83rem; }
+.auth-page-shell input.in,.auth-page-shell textarea.in,.auth-page-shell select.in { min-height:3.15rem; padding:.8rem .95rem; border:1px solid var(--line); border-radius:14px; background:var(--surface); }
+.auth-page-shell textarea.in { min-height:6rem; }
+.auth-page-shell .btn { min-height:3.15rem; padding:.8rem 1.15rem; border-radius:14px; justify-content:center; }
+.auth-page-shell .btn.ghost,.auth-page-shell button.google-button { border-radius:14px; }
+.auth-page-shell .seg { border-radius:14px; overflow:hidden; }
+.auth-page-shell .seg label { border-radius:11px; }
+.auth-page-shell .muted { line-height:1.65; }
+.auth-page-shell .msg-err { min-height:0; }
+.auth-page-shell .msg-err:empty { display:none; }
+:root[data-theme="dark"] .auth-page-shell .card { background:#17121f; border-color:#3b2d4b; box-shadow:0 14px 36px rgba(0,0,0,.2); }
+:root[data-theme="dark"] .auth-page-shell input.in,:root[data-theme="dark"] .auth-page-shell textarea.in { background:#21182d; border-color:#49365e; color:#f6f0ff; }
+@media(max-width:640px) {
+ .auth-experience .authbar .wrap { padding-top:1.25rem; }
+ .auth-page-shell { width:min(100% - 1.5rem,28rem); padding-top:1rem; }
+ .auth-page-shell .card { padding:1.05rem; border-radius:18px; }
+}
+
+.auth-password-field { position:relative; display:flex; align-items:center; }
+.auth-password-field .in { width:100%; padding-right:4.2rem!important; }
+.auth-password-toggle { position:absolute; right:.85rem; min-width:2.8rem; min-height:2.7rem; display:grid; place-items:center; color:var(--accent); font-size:.76rem; font-weight:750; }
