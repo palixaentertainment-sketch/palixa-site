@@ -6,6 +6,7 @@ import { useAuth } from '@/lib/auth';
 import Guard from '@/components/Guard';
 import ProfileBadge from '@/components/ProfileBadge';
 import { friendly } from '@/lib/errors';
+import { formatBookTitle } from '@/lib/format';
 
 
 function ReaderActivitySection() {
