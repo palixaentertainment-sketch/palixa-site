@@ -21,34 +21,27 @@ export default function PwaHome({
 
       <HomepagePromotionalBanners />
 
-      {creatorBook && (
-        <section className="creator-week pwa-creator-week home-author-spotlight" aria-labelledby="pwa-author-week-title">
-          <div className="author-spotlight-heading">
-            <span className="home-eyebrow">THIS WEEK ON PALIXIA</span>
-            <h2 className="h2" id="pwa-author-week-title">Author of the Week</h2>
-          </div>
-          <div className="author-spotlight-body">
-            <Link className="author-spotlight-avatar" href={creatorBook.author_username ? '/author/' + creatorBook.author_username : '/book/' + creatorBook.id} aria-label={'View ' + (creatorBook.author_name || 'featured author') + "'s profile"}>
-              {creatorBook.author_avatar
-                ? <img src={creatorBook.author_avatar} alt={creatorBook.author_name || 'Featured author'} loading="lazy" />
-                : <span aria-hidden="true">{(creatorBook.author_name || 'A').trim().charAt(0).toUpperCase()}</span>}
-            </Link>
-            <div className="author-spotlight-copy">
-              <span className="author-spotlight-label">IN THE AUTHOR'S SPOTLIGHT</span>
-              <h3>{creatorBook.author_name || 'Meet a Palixia author'}</h3>
-              <p className="author-spotlight-book-title">{creatorBook.title}</p>
-              <p className="creator-week-description">{creatorBook.description || 'Discover a story from this week’s featured author.'}</p>
-              <div className="author-spotlight-actions">
-                <Link className="btn small" href={'/book/' + creatorBook.id}>Check out their book <span aria-hidden="true">→</span></Link>
-                {creatorBook.author_username && <Link className="author-spotlight-profile" href={'/author/' + creatorBook.author_username}>View profile</Link>}
-              </div>
-            </div>
-            <Link className="creator-week-cover author-spotlight-cover" href={'/book/' + creatorBook.id} aria-label={'Check out ' + creatorBook.title}>
-              <Cover b={creatorBook} />
-            </Link>
-          </div>
-        </section>
-      )}
+      <section className="creator-week pwa-creator-week">
+        <div className="creator-week-copy">
+          <span className="home-eyebrow">CREATOR OF THE WEEK</span>
+          {creatorBook ? (
+            <>
+              <h2 className="h2">{creatorBook.author_name || 'Meet a Palixia creator'}</h2>
+              <p className="fine">Discover a story from the Palixia community.</p>
+              <h3>{creatorBook.title}</h3>
+              <p className="creator-week-description">{creatorBook.description || 'Discover this story on Palixia.'}</p>
+              <Link className="btn small" href={'/book/' + creatorBook.id}>Read the book</Link>
+            </>
+          ) : (
+            <>
+              <h2 className="h2">Your story could be next.</h2>
+              <p className="fine">Meet creators and discover stories from the Palixia community.</p>
+              <PublishLink className="btn small">Publish your story</PublishLink>
+            </>
+          )}
+        </div>
+        {creatorBook && <Link className="creator-week-cover" href={'/book/' + creatorBook.id} aria-label={'Read ' + creatorBook.title}><Cover b={creatorBook} /></Link>}
+      </section>
 
       {user && continueReading.length > 0 && (
         <section>
