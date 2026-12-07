@@ -4,7 +4,7 @@ import Link from 'next/link';
 import PublishLink from '@/components/PublishLink';
 import { supabase, configured } from '@/lib/supabase';
 import { useAuth } from '@/lib/auth';
-import { fmtNum } from '@/lib/format';
+import { fmtNum, formatBookTitle } from '@/lib/format';
 import { genreStyle } from '@/lib/genres';
 import Cover from '@/components/Cover';
 import BookCard from '@/components/BookCard';
@@ -518,7 +518,7 @@ export default function Home() {
               <Link key={b.id} href={b.chapter_id ? '/read/' + b.chapter_id : '/book/' + b.id} className="home-continue-card">
                 <Cover b={b} />
                 <div className="home-continue-details">
-                  <h3>{b.title}</h3>
+                  <h3>{formatBookTitle(b.title)}</h3>
                   <span className="home-continue-author">{b.author_name}</span>
                   <div className="home-continue-progress" role="progressbar" aria-label={'Reading progress for ' + b.title} aria-valuenow={Math.min(100, Math.max(0, Number(b.progress) || 0))} aria-valuemin="0" aria-valuemax="100">
                     <b style={{ width: Math.min(100, Math.max(0, Number(b.progress) || 0)) + '%' }} />
@@ -538,7 +538,7 @@ export default function Home() {
             {followedUpdates.map((chapter) => (
               <Link key={chapter.id} href={'/read/' + chapter.id} className="bcard">
                 <Cover b={{ id: chapter.book_id, title: chapter.book_title, cover_url: chapter.cover_url, book_type: chapter.book_type, is_sample: chapter.is_sample, author_name: chapter.author_name }} />
-                <div><h3>{chapter.book_title}</h3><span className="sub">{chapter.author_name}</span><span className="sub">{chapter.title || 'New chapter'}</span></div>
+                <div><h3>{formatBookTitle(chapter.book_title)}</h3><span className="sub">{chapter.author_name}</span><span className="sub">{chapter.title || 'New chapter'}</span></div>
               </Link>
             ))}
           </div>
@@ -558,11 +558,11 @@ export default function Home() {
             <span className="home-section-kicker">A WRITER WORTH KNOWING</span>
             <h2 className="h2">Creator of the week</h2>
             <h3>{creatorBook.author_name || 'Meet a Palixia creator'}</h3>
-            <p className="fine">{creatorBook.title}</p>
+            <p className="fine">{formatBookTitle(creatorBook.title)}</p>
             <p className="creator-week-description">{creatorBook.description || 'Discover this story on Palixia.'}</p>
             <Link className="btn small" href={'/book/' + creatorBook.id}>Meet the creator</Link>
           </div>
-          <Link className="creator-week-cover" href={'/book/' + creatorBook.id} aria-label={'Read ' + creatorBook.title}><Cover b={creatorBook} /></Link>
+          <Link className="creator-week-cover" href={'/book/' + creatorBook.id} aria-label={'Read ' + formatBookTitle(creatorBook.title)}><Cover b={creatorBook} /></Link>
         </section>
       )}
 

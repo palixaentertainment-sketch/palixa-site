@@ -4,7 +4,7 @@ import Link from 'next/link';
 import PublishLink from '@/components/PublishLink';
 import { supabase, configured } from '@/lib/supabase';
 import { useAuth } from '@/lib/auth';
-import { fmtNum } from '@/lib/format';
+import { fmtNum, formatBookTitle } from '@/lib/format';
 import { genreStyle } from '@/lib/genres';
 import Cover from '@/components/Cover';
 import BookCard from '@/components/BookCard';
@@ -293,7 +293,7 @@ export default function Home({ initialTrending = [], initialTrendingLoaded = fal
                   <img src={b.cover_url} alt={b.title + ' cover'} loading="lazy" style={{ width: '100%', height: '100%', objectFit: 'contain', display: 'block' }} />
                   <span style={{ position: 'absolute', top: '.5rem', left: '.5rem', background: 'var(--accent)', color: 'white', borderRadius: '999px', padding: '.25rem .5rem', fontSize: '.68rem', fontWeight: 700 }}>COMING SOON</span>
                 </div>
-                <div><h3>{b.title}</h3><span className="sub">{b.author_name}</span>{b.release_date && <p className="sub">Expected {new Date(b.release_date + 'T12:00:00').toLocaleDateString(undefined, { month: 'short', year: 'numeric' })}</p>}<ComingSoonPreview book={b} /></div>
+                <div><h3>{formatBookTitle(b.title)}</h3><span className="sub">{b.author_name}</span>{b.release_date && <p className="sub">Expected {new Date(b.release_date + 'T12:00:00').toLocaleDateString(undefined, { month: 'short', year: 'numeric' })}</p>}<ComingSoonPreview book={b} /></div>
               </article>
             ))}
           </div>
@@ -328,7 +328,7 @@ export default function Home({ initialTrending = [], initialTrendingLoaded = fal
             <>
               <h2 className="h2">{creatorBook.author_name || 'Meet a Palixia creator'}</h2>
               <p className="fine">Discover a story from the Palixia community.</p>
-              <h3>{creatorBook.title}</h3>
+              <h3>{formatBookTitle(creatorBook.title)}</h3>
               <p className={creatorDescriptionExpanded ? 'creator-week-description expanded' : 'creator-week-description'}>{creatorBook.description || 'Discover this story on Palixia.'}</p>
               {(creatorBook.description || '').length > 140 && <button type="button" className="creator-week-read-more" aria-expanded={creatorDescriptionExpanded} onClick={() => setCreatorDescriptionExpanded((expanded) => !expanded)}>{creatorDescriptionExpanded ? 'Read less' : 'Read more'}</button>}
               <Link className="btn small" href={'/book/' + creatorBook.id}>Read the book</Link>
@@ -342,7 +342,7 @@ export default function Home({ initialTrending = [], initialTrendingLoaded = fal
           )}
         </div>
         {creatorBook && (
-          <Link className="creator-week-cover" href={'/book/' + creatorBook.id} aria-label={'Read ' + creatorBook.title}>
+          <Link className="creator-week-cover" href={'/book/' + creatorBook.id} aria-label={'Read ' + formatBookTitle(creatorBook.title)}>
             <Cover b={creatorBook} />
           </Link>
         )}
@@ -366,7 +366,7 @@ export default function Home({ initialTrending = [], initialTrendingLoaded = fal
             {continueReading.map((b) => (
               <Link key={b.id} href={b.chapter_id ? '/read/' + b.chapter_id : '/book/' + b.id} className="bcard continue-card">
                 <Cover b={b} />
-                <div><h3>{b.title}</h3><span className="sub">{b.author_name}</span><div className="progress"><b style={{ width: (b.progress || 0) + '%' }} /></div><span className="sub">{b.progress || 0}% read · Continue</span></div>
+                <div><h3>{formatBookTitle(b.title)}</h3><span className="sub">{b.author_name}</span><div className="progress"><b style={{ width: (b.progress || 0) + '%' }} /></div><span className="sub">{b.progress || 0}% read · Continue</span></div>
               </Link>
             ))}
           </div>
@@ -384,7 +384,7 @@ export default function Home({ initialTrending = [], initialTrendingLoaded = fal
               <Link key={chapter.id} href={'/read/' + chapter.id} className="bcard">
                 <Cover b={{ id: chapter.book_id, title: chapter.book_title, cover_url: chapter.cover_url, book_type: chapter.book_type, is_sample: chapter.is_sample, author_name: chapter.author_name }} />
                 <div>
-                  <h3>{chapter.book_title}</h3>
+                  <h3>{formatBookTitle(chapter.book_title)}</h3>
                   <span className="sub">{chapter.author_name}</span>
                   <span className="sub">{chapter.title || 'New chapter'}</span>
                   <span className="sub">Read new chapter →</span>
@@ -409,7 +409,7 @@ export default function Home({ initialTrending = [], initialTrendingLoaded = fal
             {featured.map((b) => (
               <article className="fcard" key={b.id}>
                 <Link href={'/book/' + b.id} aria-label={'Open ' + b.title}><Cover b={b} /></Link>
-                <div><p className="mono">{b.genre_name || 'Story'}</p><h3>{b.title}</h3><p className="fine">by {b.author_name}</p><p>{b.description}</p><Link className="btn small" href={'/book/' + b.id}>Read story</Link></div>
+                <div><p className="mono">{b.genre_name || 'Story'}</p><h3>{formatBookTitle(b.title)}</h3><p className="fine">by {b.author_name}</p><p>{b.description}</p><Link className="btn small" href={'/book/' + b.id}>Read story</Link></div>
               </article>
             ))}
           </div>

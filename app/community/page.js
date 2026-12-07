@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { supabase, configured } from '@/lib/supabase';
 import { useAuth } from '@/lib/auth';
 import Avatar from '@/components/Avatar';
+import { formatBookTitle } from '@/lib/format';
 
 const CATEGORIES = [
   ['all', 'All posts'],
@@ -356,7 +357,7 @@ export default function CommunityPage() {
               <label className="field community-field"><span className="sr-only">Attach a book or comic</span>
                 <select className="in" value={bookId} onChange={(e) => setBookId(e.target.value)} aria-label="Attach a published book or comic">
                   <option value="">No book or comic attached</option>
-                  {books.map((book) => <option key={book.id} value={book.id}>{book.title}{book.book_type === 'comic' ? ' · Comic' : ''}</option>)}
+                  {books.map((book) => <option key={book.id} value={book.id}>{formatBookTitle(book.title)}{book.book_type === 'comic' ? ' · Comic' : ''}</option>)}
                 </select>
               </label>
               <button className="btn" disabled={busy}>{busy ? 'Posting…' : 'Publish post'}</button>
@@ -429,7 +430,7 @@ export default function CommunityPage() {
                 </div>
               )}
               {post.image_url && <a className="community-post-image-link" href={post.image_url} target="_blank" rel="noreferrer" aria-label="Open attached image in full size"><img className="community-post-image" src={post.image_url} alt={'Image shared by ' + (post.profiles ? post.profiles.name : 'a community member')} loading="lazy" /></a>}
-              {post.books && <Link className="community-book-link" href={'/book/' + post.books.id}>📚 {post.books.title}{post.books.book_type === 'comic' ? ' · Comic' : ''} <span>Open story →</span></Link>}
+              {post.books && <Link className="community-book-link" href={'/book/' + post.books.id}>📚 {formatBookTitle(post.books.title)}{post.books.book_type === 'comic' ? ' · Comic' : ''} <span>Open story →</span></Link>}
               <div className="community-post-actions">
                 <button className={'linkbtn' + (post.liked ? ' community-liked' : '')} type="button" onClick={() => toggleLike(post)} aria-pressed={post.liked}>♥ {post.likeCount} {post.likeCount === 1 ? 'like' : 'likes'}</button>
                 <button className="linkbtn" type="button" onClick={() => openComments[post.id] ? setOpenComments((old) => ({ ...old, [post.id]: false })) : loadComments(post.id)}>💬 {post.commentCount} replies</button>

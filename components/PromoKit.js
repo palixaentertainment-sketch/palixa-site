@@ -1,10 +1,11 @@
 'use client';
 import { useState } from 'react';
+import { formatBookTitle } from '@/lib/format';
 
 export default function PromoKit({ book, authorName }) {
   const [copied, setCopied] = useState('');
   const bookUrl = typeof window !== 'undefined' ? window.location.origin + '/book/' + book.id : 'https://palixia.com/book/' + book.id;
-  const title = book.title || 'My story';
+  const title = formatBookTitle(book.title || 'My story');
   const author = authorName || 'An independent author';
   const caption = `I've published my story, “${title}”, on Palixia! 📚\n\nIf you enjoy discovering new stories, I'd love for you to give it a read. Reading is free.\n\nRead here: ${bookUrl}\n\n#ReadOnPalixia #Palixia`;
   const shortCaption = `Discover “${title}” by ${author} on Palixia. Read for free: ${bookUrl} #ReadOnPalixia`;

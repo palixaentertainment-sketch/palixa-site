@@ -6,6 +6,7 @@ import { useAuth } from '@/lib/auth';
 import Guard from '@/components/Guard';
 import Cover from '@/components/Cover';
 import Empty from '@/components/Empty';
+import { formatBookTitle } from '@/lib/format';
 
 const TABS = [['reading', 'Currently Reading'], ['saved', 'Saved'], ['history', 'Reading History'], ['journey', 'Reading Journey']];
 
@@ -215,7 +216,7 @@ function Shelf() {
               <div className="libitem" key={r.book_id}>
                 <Link href={'/book/' + r.book_id}><Cover b={cardFields(r.books)} /></Link>
                 <div className="stack" style={{ gap: '0.5rem' }}>
-                  <h3>{r.books.title}</h3>
+                  <h3>{formatBookTitle(r.books.title)}</h3>
                   <p className="fine">{r.books.profiles ? r.books.profiles.name : ''}</p>
                   <div className="progress" aria-hidden="true"><b style={{ width: r.progress + '%' }} /></div>
                   <p className="fine">{r.progress}% read</p>
@@ -344,7 +345,7 @@ function Shelf() {
             {reading.map((r) => (
               <li key={r.book_id}>
                 <Link href={'/book/' + r.book_id} style={{ gridTemplateColumns: 'minmax(0, 1fr) auto' }}>
-                  <span>{r.books.title}</span>
+                  <span>{formatBookTitle(r.books.title)}</span>
                   <span className="fine">{new Date(r.updated_at).toLocaleDateString(undefined, { day: 'numeric', month: 'short' })}</span>
                 </Link>
               </li>

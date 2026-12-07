@@ -5,6 +5,7 @@ import Link from 'next/link';
 import Guard from '@/components/Guard';
 import { supabase } from '@/lib/supabase';
 import { useAuth } from '@/lib/auth';
+import { formatBookTitle } from '@/lib/format';
 
 function naira(kobo) {
   return new Intl.NumberFormat('en-NG', { style: 'currency', currency: 'NGN', maximumFractionDigits: 2 }).format(Number(kobo || 0) / 100);
@@ -412,7 +413,7 @@ function EarningsWallet() {
         {stories.length === 0 ? <p className="fine">Publish a story to create its shareable invite link.</p> : <>
           <label className="stack" style={{gap:'.35rem'}}><span className="fine">Choose a published story</span>
             <select className="in" value={selectedStoryId} onChange={(event) => { setSelectedStoryId(event.target.value); setCopyMessage(''); }}>
-              {stories.map((story) => <option key={story.id} value={story.id}>{story.title}</option>)}
+              {stories.map((story) => <option key={story.id} value={story.id}>{formatBookTitle(story.title)}</option>)}
             </select>
           </label>
           {selectedStoryId && <p className="fine" style={{overflowWrap:'anywhere'}}>{(typeof window !== 'undefined' ? window.location.origin : 'https://www.palixia.com') + '/book/' + selectedStoryId}</p>}

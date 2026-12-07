@@ -3,7 +3,7 @@ import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { supabase } from '@/lib/supabase';
 import { useAuth } from '@/lib/auth';
-import { fmtNum, typeLabel } from '@/lib/format';
+import { fmtNum, typeLabel, formatBookTitle } from '@/lib/format';
 import Guard from '@/components/Guard';
 import Cover from '@/components/Cover';
 import Empty from '@/components/Empty';
@@ -175,7 +175,7 @@ function Dashboard() {
                     <span className="author-analytics-rank">{index + 1}</span>
                     <div className="author-analytics-cover"><Cover b={{ ...book, author_name: '' }} /></div>
                     <div className="author-analytics-main">
-                      <strong>{book.title}</strong>
+                      <strong>{formatBookTitle(book.title)}</strong>
                       <div className="author-bar-line"><span>Reads</span><div className="author-mini-track"><i style={{ width: (reads / maxBookReads * 100) + '%' }} /></div><b>{fmtNum(reads)}</b></div>
                       <div className="author-bar-line likes"><span>Likes</span><div className="author-mini-track"><i style={{ width: (likes / maxBookLikes * 100) + '%' }} /></div><b>{fmtNum(likes)}</b></div>
                     </div>
@@ -225,7 +225,7 @@ function Dashboard() {
                         <span className={'badge ' + (book.status === 'published' ? 'live' : 'draft')}>{book.status === 'published' ? 'Published' : book.status === 'draft' ? 'Draft' : 'Unpublished'}</span>
                         <span className="badge">{book.story_status === 'completed' ? 'Completed' : book.story_status === 'hiatus' ? 'On hiatus' : 'Ongoing'}</span>
                       </div>
-                      <h3>{book.title}</h3>
+                      <h3>{formatBookTitle(book.title)}</h3>
                       <span className="author-book-format">{typeLabel(book.book_type)}</span>
                       <div className="author-book-card-stats">
                         <span><b>{live}/{(book.chapters || []).length}</b> Chapters</span>
@@ -248,7 +248,7 @@ function Dashboard() {
                     const live = (book.chapters || []).filter((chapter) => chapter.status === 'published').length;
                     return (
                       <tr key={book.id}>
-                        <td><div className="tcell"><div style={{ width: '2.4rem' }}><Cover b={{ ...book, author_name: '' }} /></div><b style={{ overflowWrap: 'anywhere' }}>{book.title}</b></div></td>
+                        <td><div className="tcell"><div style={{ width: '2.4rem' }}><Cover b={{ ...book, author_name: '' }} /></div><b style={{ overflowWrap: 'anywhere' }}>{formatBookTitle(book.title)}</b></div></td>
                         <td>{typeLabel(book.book_type)}</td>
                         <td><span className={'badge ' + (book.status === 'published' ? 'live' : 'draft')}>{book.status === 'published' ? 'Published' : book.status === 'draft' ? 'Draft' : 'Unpublished'}</span></td>
                         <td><span className="badge">{book.story_status === 'completed' ? 'Completed' : book.story_status === 'hiatus' ? 'On hiatus' : 'Ongoing'}</span></td>
