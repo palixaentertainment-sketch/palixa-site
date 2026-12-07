@@ -1761,7 +1761,7 @@ html.palixia-standalone .get-app-trigger, html.palixia-standalone .get-app-mobil
 @media (max-width: 38rem) { .discover-shelf .sechead .btn { padding:.45rem .7rem; font-size:.78rem; } }
 
 
-/* Stable promotional banner viewport: slide changes never resize or refresh the page. */
+/* Stable full-width promotional banner: preserve the artwork's natural wide presentation. */
 .promo-banner-carousel {
   position:relative;
   width:100%;
@@ -1775,9 +1775,7 @@ html.palixia-standalone .get-app-trigger, html.palixia-standalone .get-app-mobil
 .promo-banner-stage {
   position:relative;
   width:100%;
-  aspect-ratio:16 / 6;
-  min-height:118px;
-  max-height:270px;
+  aspect-ratio:16 / 9;
   overflow:hidden;
   display:block;
   background:var(--surface);
@@ -1789,7 +1787,7 @@ html.palixia-standalone .get-app-trigger, html.palixia-standalone .get-app-mobil
   display:block;
   width:100%;
   height:100%;
-  animation:promo-banner-fade-in 260ms ease both;
+  animation:promo-banner-fade-in 220ms ease both;
 }
 .promo-banner-slide > img,
 .promo-banner-image-link,
@@ -1800,7 +1798,7 @@ html.palixia-standalone .get-app-trigger, html.palixia-standalone .get-app-mobil
 }
 .promo-banner-slide > img,
 .promo-banner-image-link img {
-  object-fit:contain;
+  object-fit:cover;
   object-position:center;
 }
 .promo-banner-image-link { overflow:hidden; }
@@ -1818,10 +1816,10 @@ html.palixia-standalone .get-app-trigger, html.palixia-standalone .get-app-mobil
 .promo-banner-wrapped-slide .wrapped-home-copy h2 { font-size:clamp(1.05rem,3.5vw,2rem); }
 .promo-banner-wrapped-slide .wrapped-home-copy p { font-size:clamp(.68rem,1.5vw,.9rem); line-height:1.4; }
 .promo-banner-wrapped-slide .wrapped-home-button { min-height:2.1rem !important; padding:.45rem .75rem !important; font-size:.75rem; }
-@keyframes promo-banner-fade-in { from { opacity:.65; } to { opacity:1; } }
+@keyframes promo-banner-fade-in { from { opacity:.72; } to { opacity:1; } }
 @media(max-width:38rem) {
   .promo-banner-carousel { margin:0 0 1rem; border-radius:12px; }
-  .promo-banner-stage { aspect-ratio:16 / 7; min-height:108px; max-height:205px; }
+  .promo-banner-stage { aspect-ratio:16 / 9; }
   .promo-banner-wrapped-slide { gap:.45rem !important; padding:.85rem !important; }
   .promo-banner-wrapped-slide .wrapped-home-copy { max-width:78%; }
   .promo-banner-wrapped-slide .wrapped-home-copy h2 { font-size:1.12rem; }
@@ -1829,7 +1827,6 @@ html.palixia-standalone .get-app-trigger, html.palixia-standalone .get-app-mobil
   .promo-banner-wrapped-slide .wrapped-home-button { min-height:1.9rem !important; padding:.4rem .65rem !important; font-size:.7rem; }
 }
 @media(prefers-reduced-motion:reduce) { .promo-banner-slide { animation:none; } }
-
 
 /* Keep the Send a Spark control compact on narrow book pages. */
 .tip-author-section .tip-author-wrap {
