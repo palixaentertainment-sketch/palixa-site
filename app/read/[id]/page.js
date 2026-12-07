@@ -27,11 +27,6 @@ export default function Reader() {
   const [pages, setPages] = useState([]);
   const [pagesLoaded, setPagesLoaded] = useState(false);
   const [theme, setTheme] = useState('light');
-  const [readerMode, setReaderMode] = useState('page');
-  const [readerPage, setReaderPage] = useState(1);
-  const [readerPageCount, setReaderPageCount] = useState(1);
-  const [pageTurning, setPageTurning] = useState(false);
-  const pageReaderRef = useRef(null);
   const [size, setSize] = useState(1.1);
   const [lineSpacing, setLineSpacing] = useState(1.75);
   const [panel, setPanel] = useState(false);
@@ -47,7 +42,6 @@ export default function Reader() {
 
   useEffect(() => {
     setTheme(load('palixa-rtheme', 'light') === 'dark' ? 'dark' : 'light');
-    setReaderMode(load('palixa-reader-mode', 'page') === 'scroll' ? 'scroll' : 'page');
     const s = parseFloat(load('palixa-rsize', '1.1'));
     if (s >= 0.9 && s <= 1.7) setSize(s);
     const spacing = parseFloat(load('palixa-rline', '1.75'));
@@ -194,22 +188,6 @@ export default function Reader() {
     return () => { window.removeEventListener('scroll', onScroll); clearTimeout(t); clearTimeout(saveTimer.current); };
   }, [ch, saveProgress, pages.length]);
 
-  useEffect(() => {
-    if (!ch || readerMode !== 'page') return undefined;
-    const el = pageReaderRef.current;
-    if (!el) return undefined;
-    const measure = () => syncReaderPages();
-    const frame = window.requestAnimationFrame(measure);
-    const observer = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(measure) : null;
-    if (observer) observer.observe(el);
-    window.addEventListener('resize', measure);
-    return () => {
-      window.cancelAnimationFrame(frame);
-      if (observer) observer.disconnect();
-      window.removeEventListener('resize', measure);
-    };
-  }, [ch, readerMode, chapterHtml, size, lineSpacing]);
-
   // Save on the way out of the page too.
   useEffect(() => {
     function leave() { saveProgress(); }
@@ -232,35 +210,6 @@ export default function Reader() {
   }
 
   function setThemeTo(t) { setTheme(t); store('palixa-rtheme', t); }
-  function setReaderModeTo(mode) {
-    const nextMode = mode === 'scroll' ? 'scroll' : 'page';
-    setReaderMode(nextMode);
-    store('palixa-reader-mode', nextMode);
-    setReaderPage(1);
-    if (pageReaderRef.current) pageReaderRef.current.scrollTo({ left: 0, behavior: 'auto' });
-    window.scrollTo({ top: 0, behavior: 'auto' });
-  }
-  function syncReaderPages() {
-    const el = pageReaderRef.current;
-    if (!el || readerMode !== 'page') return;
-    const width = Math.max(1, el.clientWidth);
-    const count = Math.max(1, Math.ceil(el.scrollWidth / width));
-    const current = Math.min(count, Math.max(1, Math.round(el.scrollLeft / width) + 1));
-    setReaderPageCount(count);
-    setReaderPage(current);
-    frac.current = count > 1 ? (current - 1) / (count - 1) : 1;
-    setPct(Math.round(frac.current * 100));
-    if (barRef.current) barRef.current.style.width = (frac.current * 100).toFixed(1) + '%';
-    clearTimeout(saveTimer.current);
-    saveTimer.current = setTimeout(saveProgress, 900);
-  }
-  function turnReaderPage(direction) {
-    const el = pageReaderRef.current;
-    if (!el) return;
-    setPageTurning(true);
-    el.scrollBy({ left: direction * el.clientWidth, behavior: 'smooth' });
-    window.setTimeout(() => setPageTurning(false), 420);
-  }
   function setLineSpacingTo(value) { setLineSpacing(value); store('palixa-rline', value); }
   function bump(d) {
     const next = Math.min(1.7, Math.max(0.9, Math.round((size + d) * 100) / 100));
@@ -372,7 +321,6 @@ export default function Reader() {
             )}
             <button type="button" className="rbtn" aria-pressed={theme === 'light'} onClick={() => setThemeTo('light')}>Light</button>
             <button type="button" className="rbtn" aria-pressed={theme === 'dark'} onClick={() => setThemeTo('dark')}>Dark</button>
-            {!isComic && <div className="rmode-controls" role="group" aria-label="Reading mode"><span className="rspacing-label">Reading mode</span><button type="button" className="rbtn" aria-pressed={readerMode === 'page'} onClick={() => setReaderModeTo('page')}>Page</button><button type="button" className="rbtn" aria-pressed={readerMode === 'scroll'} onClick={() => setReaderModeTo('scroll')}>Scroll</button></div>}
             {!isComic && (
               <div className="rspacing-controls" role="group" aria-label="Line spacing">
                 <span className="rspacing-label">Line spacing</span>
@@ -421,19 +369,15 @@ export default function Reader() {
             ))}
           </div>
         ) : (
-          <div className={'rpage-shell' + (readerMode === 'page' ? ' is-paged' : '')}>
-            <article ref={pageReaderRef} className={'rtext' + (readerMode === 'page' ? ' rtext-paged' : '') + (pageTurning ? ' is-turning' : '')} style={{ fontSize: size + 'rem', lineHeight: lineSpacing }}
-              onScroll={readerMode === 'page' ? syncReaderPages : undefined}
-              onCopy={(e) => e.preventDefault()}
-              onCut={(e) => e.preventDefault()}
-              onContextMenu={(e) => e.preventDefault()}
-              onSelectStart={(e) => e.preventDefault()}>
-              <h1>{ch.title}</h1>
-              {!chapterHtml && paragraphs.length === 0 && <p>This chapter has no text yet.</p>}
-              {chapterHtml ? <div className="rformatted" dangerouslySetInnerHTML={{ __html: cleanRichHtml(chapterHtml) }} /> : paragraphs.map((p, n) => <p key={n}>{p}</p>)}
-            </article>
-            {readerMode === 'page' && <div className="rpage-toolbar" aria-label="Page navigation"><button type="button" className="rbtn" onClick={() => turnReaderPage(-1)} disabled={readerPage <= 1} aria-label="Previous page">←</button><span>Page {readerPage} of {readerPageCount}</span><button type="button" className="rbtn" onClick={() => turnReaderPage(1)} disabled={readerPage >= readerPageCount} aria-label="Next page">→</button></div>}
-          </div>
+          <article className="rtext" style={{ fontSize: size + 'rem', lineHeight: lineSpacing }}
+            onCopy={(e) => e.preventDefault()}
+            onCut={(e) => e.preventDefault()}
+            onContextMenu={(e) => e.preventDefault()}
+            onSelectStart={(e) => e.preventDefault()}>
+            <h1>{ch.title}</h1>
+            {!chapterHtml && paragraphs.length === 0 && <p>This chapter has no text yet.</p>}
+            {chapterHtml ? <div className="rformatted" dangerouslySetInnerHTML={{ __html: cleanRichHtml(chapterHtml) }} /> : paragraphs.map((p, n) => <p key={n}>{p}</p>)}
+          </article>
         )}
 
         {ch.status === 'published' && book.status === 'published' && (
