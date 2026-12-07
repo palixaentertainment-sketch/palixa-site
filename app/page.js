@@ -8,10 +8,8 @@ import { fmtNum } from '@/lib/format';
 import { genreStyle } from '@/lib/genres';
 import Cover from '@/components/Cover';
 import BookCard from '@/components/BookCard';
-import Avatar from '@/components/Avatar';
 import PalixiaFridaysBanner from '@/components/PalixiaFridaysBanner';
 import HomepagePromotionalBanners from '@/components/HomepagePromotionalBanners';
-import ComingSoonPreview from '@/components/ComingSoonPreview';
 import PalixiaDaily from '@/components/PalixiaDaily';
 import PwaHome from '@/components/PwaHome';
 
@@ -30,7 +28,6 @@ export default function Home() {
   const [readerPicks, setReaderPicks] = useState([]);
   const [originals, setOriginals] = useState([]);
   const [genres, setGenres] = useState([]);
-  const [authors, setAuthors] = useState([]);
   const [continueReading, setContinueReading] = useState([]);
   const [followedUpdates, setFollowedUpdates] = useState([]);
   const [recommended, setRecommended] = useState([]);
@@ -39,7 +36,6 @@ export default function Home() {
   const [creatorBook, setCreatorBook] = useState(null);
   const [creatorDescriptionExpanded, setCreatorDescriptionExpanded] = useState(false);
   const [benefitIndex, setBenefitIndex] = useState(0);
-  const [comingSoonBooks, setComingSoonBooks] = useState([]);
   const publishBenefits = [
     { icon: '', title: 'Free to publish', text: 'Share your stories without a publishing fee.' },
     { icon: '♡', title: 'You keep your rights', text: 'Your original work remains yours.' },
@@ -113,20 +109,6 @@ export default function Home() {
 
   useEffect(() => {
     let cancelled = false;
-    if (!configured) return () => { cancelled = true; };
-    supabase.from('coming_soon_books')
-      .select('id,title,author_name,description,cover_url,release_date')
-      .eq('status', 'upcoming')
-      .order('release_date', { ascending: true, nullsFirst: false })
-      .limit(4)
-      .then(({ data, error }) => {
-        if (!cancelled && !error) setComingSoonBooks(data || []);
-      });
-    return () => { cancelled = true; };
-  }, []);
-
-  useEffect(() => {
-    let cancelled = false;
     if (!configured) {
       setData({ trending: [] });
       setFeaturedStories([]);
@@ -150,73 +132,81 @@ export default function Home() {
         if (cancelled) return;
         setData({ trending: trendingData || [] });
         setFailed(false);
+        runOptionalQueue();
       } catch (error) {
         console.error('[Palixia home] Primary stories could not load:', error);
         if (!cancelled) setFailed(true);
+        runOptionalQueue();
       }
     })();
 
-    // Secondary homepage content is independent: slow sections must not hold back
-    // the first visible book shelf.
-    const loadOptional = (label, query, apply) => {
-      Promise.resolve(query).then(({ data: resultData, error }) => {
-        if (cancelled) return;
-        if (error) {
-          console.warn('[Palixia home] ' + label + ' could not load:', error);
-          return;
+    // Queue non-critical shelves until the first stories have rendered. This avoids
+    // sending a burst of catalogue requests while the visitor is waiting for the hero shelf.
+    const optionalTasks = [];
+    let optionalQueueStarted = false;
+    let personalizationTimer;
+    const loadOptional = (label, queryFactory, apply) => {
+      optionalTasks.push(async () => {
+        try {
+          const { data: resultData, error } = await queryFactory();
+          if (cancelled) return;
+          if (error) {
+            console.warn('[Palixia home] ' + label + ' could not load:', error);
+            return;
+          }
+          apply(resultData || []);
+        } catch (error) {
+          if (!cancelled) console.warn('[Palixia home] ' + label + ' could not load:', error);
         }
-        apply(resultData || []);
-      }).catch((error) => {
-        if (!cancelled) console.warn('[Palixia home] ' + label + ' could not load:', error);
       });
+    };
+    const runOptionalQueue = () => {
+      if (optionalQueueStarted) return;
+      optionalQueueStarted = true;
+      const startQueue = async () => {
+        for (const task of optionalTasks) {
+          if (cancelled) break;
+          await task();
+        }
+      };
+      if (typeof window.requestIdleCallback === 'function') {
+        window.requestIdleCallback(() => { if (!cancelled) startQueue(); }, { timeout: 1400 });
+      } else {
+        window.setTimeout(() => { if (!cancelled) startQueue(); }, 900);
+      }
     };
 
     loadOptional('Featured stories',
-      supabase.from('book_cards').select(BOOK_CARD_FIELDS).eq('featured', true).order('reads', { ascending: false }).limit(6),
+      () => supabase.from('book_cards').select(BOOK_CARD_FIELDS).eq('featured', true).order('reads', { ascending: false }).limit(6),
       (featuredData) => setFeaturedStories(featuredData));
     loadOptional('Fresh stories',
-      supabase.from('book_cards').select(BOOK_CARD_FIELDS).order('created_at', { ascending: false }).limit(8),
+      () => supabase.from('book_cards').select(BOOK_CARD_FIELDS).order('created_at', { ascending: false }).limit(8),
       (freshData) => setFreshStories(freshData));
     loadOptional('Readers picks',
-      supabase.from('book_cards').select(BOOK_CARD_FIELDS).order('reads', { ascending: false }).limit(40),
+      () => supabase.from('book_cards').select(BOOK_CARD_FIELDS).order('reads', { ascending: false }).limit(40),
       (pickData) => setReaderPicks(pickData));
     loadOptional('Quick reads',
-      supabase.from('book_cards').select(BOOK_CARD_FIELDS).eq('genre_slug', 'short-stories').order('reads', { ascending: false }).limit(8),
+      () => supabase.from('book_cards').select(BOOK_CARD_FIELDS).eq('genre_slug', 'short-stories').order('reads', { ascending: false }).limit(8),
       (quickReadData) => setQuickReads(quickReadData));
     loadOptional('Genres',
-      supabase.from('genres').select('*').order('sort'),
+      () => supabase.from('genres').select('*').order('sort'),
       (genreData) => {
         const homepageGenreSlugs = new Set(['romance', 'thriller', 'crime', 'mystery', 'fantasy', 'horror', 'drama', 'sci-fi', 'short-stories']);
         setGenres(genreData.filter((genre) => homepageGenreSlugs.has(genre.slug)));
       });
-    loadOptional('Popular authors',
-      supabase.rpc('popular_authors', { lim: 8 }),
-      (authorData) => setAuthors(authorData));
     loadOptional('Palixia Originals',
-      supabase.from('palixia_originals_home_cards_v2').select(BOOK_CARD_FIELDS).order('created_at', { ascending: false }).limit(8),
+      () => supabase.from('palixia_originals_home_cards_v2').select(BOOK_CARD_FIELDS).order('created_at', { ascending: false }).limit(8),
       (originalData) => setOriginals(originalData));
 
-    supabase.from('creator_of_week').select('book_id').eq('id', true).maybeSingle()
-      .then(async ({ data: creatorSelection, error }) => {
-        if (cancelled) return;
-        if (error) {
-          console.warn('[Palixia home] Creator of the Week selection could not load:', error);
-          return;
-        }
-        const selectedBookId = creatorSelection?.book_id;
-        if (!selectedBookId) {
-          setCreatorBook(null);
-          return;
-        }
-        const { data: selected, error: selectedError } = await supabase
-          .from('book_cards').select(BOOK_CARD_FIELDS).eq('id', selectedBookId).maybeSingle();
-        if (cancelled) return;
-        if (selectedError) console.warn('[Palixia home] Creator of the Week book could not load:', selectedError);
-        else if (selected) setCreatorBook(selected);
-      })
-      .catch((error) => {
-        if (!cancelled) console.warn('[Palixia home] Creator of the Week could not load:', error);
-      });
+    loadOptional('Creator of the Week', async () => {
+      const { data: creatorSelection, error } = await supabase.from('creator_of_week').select('book_id').eq('id', true).maybeSingle();
+      if (error || !creatorSelection?.book_id) return { data: [], error };
+      const { data: selected, error: selectedError } = await supabase.from('book_cards').select(BOOK_CARD_FIELDS).eq('id', creatorSelection.book_id).maybeSingle();
+      if (selectedError) return { data: [], error: selectedError };
+      return { data: selected ? [selected] : [], error: null };
+    }, (creatorRows) => setCreatorBook(creatorRows[0] || null));
+
+
 
     // Personalized shelves are only requested for signed-in readers and run in the
     // background, so their larger queries never block the public homepage.
@@ -226,6 +216,7 @@ export default function Home() {
       setRecommended([]);
       setRecommendationNote('');
     } else {
+      personalizationTimer = window.setTimeout(() => {
       (async () => {
         try {
           const [progressResult, savedResult, followsResult, finishedResult, popularCandidatesResult, freshCandidatesResult] = await Promise.all([
@@ -386,9 +377,13 @@ export default function Home() {
           console.warn('[Palixia home] Personalized shelves could not load:', error);
         }
       })();
+      }, 1800);
     }
 
-    return () => { cancelled = true; };
+    return () => {
+      cancelled = true;
+      if (personalizationTimer) window.clearTimeout(personalizationTimer);
+    };
   }, [user?.id]);
 
   const featured = data && featuredStories.length ? featuredStories : data ? data.trending.slice(0, 3) : [];

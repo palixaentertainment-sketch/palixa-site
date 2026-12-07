@@ -16,15 +16,22 @@ export default function HomepagePromotionalBanners() {
   useEffect(() => {
     let cancelled = false;
     if (!configured) return () => { cancelled = true; };
-    Promise.all([
-      supabase.from('homepage_banners').select('id,image_url,alt_text,link_url').eq('is_active', true).not('image_url', 'is', null).order('sort_order', { ascending: true }).order('created_at', { ascending: false }),
-      supabase.from('homepage_banner_settings').select('display_seconds').eq('id', true).maybeSingle(),
-    ]).then(([bannerResult, settingsResult]) => {
-      if (cancelled) return;
-      if (!bannerResult.error) setBanners(bannerResult.data || []);
-      if (!settingsResult.error && settingsResult.data?.display_seconds) setSeconds(settingsResult.data.display_seconds);
-    });
-    return () => { cancelled = true; };
+    supabase.from('homepage_banners').select('id,image_url,alt_text,link_url').eq('is_active', true).not('image_url', 'is', null).order('sort_order', { ascending: true }).order('created_at', { ascending: false })
+      .then(({ data, error }) => {
+        if (cancelled) return;
+        if (!error) setBanners(data || []);
+      });
+    // Rotation settings are non-critical; fetch them after the first banner request.
+    const settingsTimer = window.setTimeout(() => {
+      supabase.from('homepage_banner_settings').select('display_seconds').eq('id', true).maybeSingle()
+        .then(({ data, error }) => {
+          if (!cancelled && !error && data?.display_seconds) setSeconds(data.display_seconds);
+        });
+    }, 1200);
+    return () => {
+      cancelled = true;
+      window.clearTimeout(settingsTimer);
+    };
   }, []);
 
   useEffect(() => {
@@ -46,7 +53,7 @@ export default function HomepagePromotionalBanners() {
       <span className="wrapped-home-orbit" aria-hidden="true">✧</span>
     </Link>
   ) : (
-    <img key={banner.id} src={banner.image_url} alt={banner.alt_text || 'Palixia promotion'} loading={activeIndex === 0 ? 'eager' : 'lazy'} decoding="async" />
+    <img key={banner.id} src={banner.image_url} alt={banner.alt_text || 'Palixia promotion'} loading={activeIndex === 0 ? 'eager' : 'lazy'} fetchPriority={activeIndex === 0 ? 'high' : 'auto'} decoding="async" />
   );
 
   return (
