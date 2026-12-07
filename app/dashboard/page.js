@@ -119,7 +119,7 @@ function Dashboard() {
             <h2>Your Word Journey</h2>
             <p>Every published word is a step forward.</p>
           </div>
-          <span className="author-panel-emblem" aria-hidden="true">✦</span>
+          <span className="author-panel-emblem" aria-hidden="true">Aa</span>
         </div>
         <div className="author-word-progress-row">
           <div><strong>{publishedWords === null ? '—' : fmtNum(publishedWords)}</strong><span>published words</span></div>
