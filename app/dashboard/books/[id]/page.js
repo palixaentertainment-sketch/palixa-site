@@ -5,7 +5,7 @@ import { useParams, useRouter } from 'next/navigation';
 import { supabase } from '@/lib/supabase';
 import { useAuth } from '@/lib/auth';
 import { friendly } from '@/lib/errors';
-import { fmtNum } from '@/lib/format';
+import { fmtNum, formatBookTitle } from '@/lib/format';
 import Guard from '@/components/Guard';
 import BookForm from '@/components/BookForm';
 import Empty from '@/components/Empty';
@@ -88,7 +88,7 @@ function Manage() {
       <div className="stack">
         <Link className="linkbtn" href="/dashboard">&larr; Dashboard</Link>
         <div className="row between">
-          <h1 className="h1" style={{ overflowWrap: 'anywhere' }}>{book.title}</h1>
+          <h1 className="h1" style={{ overflowWrap: 'anywhere' }}>{formatBookTitle(book.title)}</h1>
           <span className={'badge ' + (book.status === 'published' ? 'live' : 'draft')}>{book.status === 'published' ? 'Published' : book.status === 'draft' ? 'Draft' : 'Unpublished'}</span>
         </div>
         <dl className="facts">
