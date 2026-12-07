@@ -7,7 +7,7 @@ import { useAuth } from '@/lib/auth';
 
 const GIFT_AMOUNTS = [10, 50, 100, 200];
 
-export default function TipAuthor({ authorName, authorId, bookId = null, compact = false }) {
+export default function TipAuthor({ authorName, authorId, authorAvatar = null, bookId = null, compact = false }) {
   const { user } = useAuth();
   const [open, setOpen] = useState(false);
   const [balance, setBalance] = useState(null);
@@ -106,7 +106,7 @@ export default function TipAuthor({ authorName, authorId, bookId = null, compact
             </header>
 
             <div className="gift-recipient">
-              <span className="gift-recipient-avatar" aria-hidden="true">✨</span>
+              <span className="gift-recipient-avatar" aria-hidden="true">{authorAvatar ? <img src={authorAvatar} alt="" /> : <span>{(authorName || "A").trim().charAt(0).toUpperCase()}</span>}</span>
               <div>
                 <span className="gift-recipient-label">A little appreciation for</span>
                 <strong>{authorName || 'the author'}</strong>
@@ -201,7 +201,7 @@ export default function TipAuthor({ authorName, authorId, bookId = null, compact
         .gift-sheet-header h2 { color:#241735; font-family:var(--read,Georgia,serif); font-size:1.7rem; font-weight:700; letter-spacing:-.035em; }
         .gift-sheet-close { display:grid; width:2.8rem; height:2.8rem; flex:none; place-items:center; border-radius:50%; background:#f5eff9; color:#6428a8; font-size:1.8rem; line-height:1; }
         .gift-recipient { display:flex; align-items:center; gap:.8rem; padding:1rem 0 .85rem; }
-        .gift-recipient-avatar { display:grid; width:3.15rem; height:3.15rem; flex:none; place-items:center; border-radius:50%; background:linear-gradient(145deg,#eee2ff,#d8c3f5); color:#5e269f; font-size:1.4rem; }
+        .gift-recipient-avatar { display:grid; width:3.15rem; height:3.15rem; flex:none; place-items:center; overflow:hidden; border-radius:50%; background:linear-gradient(145deg,#eee2ff,#d8c3f5); color:#5e269f; font-size:1.15rem; font-weight:750; }\n        .gift-recipient-avatar img { width:100%; height:100%; display:block; object-fit:cover; }
         .gift-recipient > div { display:grid; gap:.12rem; }
         .gift-recipient-label { color:#786c7d; font-size:.76rem; }
         .gift-recipient strong { color:#281a37; font-size:1rem; }
