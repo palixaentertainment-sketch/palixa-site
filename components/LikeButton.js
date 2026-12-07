@@ -41,7 +41,7 @@ export default function LikeButton({ kind, id, count = 0, authorId, className = 
     return <span className="fine">{total ? fmtNum(total) + (total === 1 ? ' like' : ' likes') : ''}</span>;
   }
   return <span className="likewrap">
-    <button type="button" className={(className || 'btn ghost') + (liked ? ' on' : '')} aria-pressed={liked} onClick={toggle} disabled={busy}>
+    <button type="button" className={(className || 'btn ghost') + (liked ? ' on' : '')} style={{ width: '100%', height: '100%' }} aria-pressed={liked} onClick={toggle} disabled={busy}>
       <svg aria-hidden="true" viewBox="0 0 24 24" width="23" height="23" fill={liked ? '#e11d48' : 'none'} stroke={liked ? '#e11d48' : 'currentColor'} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8l1.1 1.1L12 21l7.8-7.5 1.1-1.1a5.5 5.5 0 0 0-.1-7.8Z"/></svg><span>{liked ? 'Liked' : 'Like'}{total ? ' · ' + fmtNum(total) : ''}</span>
     </button>
     {msg && <span className="msg-err" role="alert">{msg} {!user && <Link className="linkbtn" href={'/login?next=' + (typeof window !== 'undefined' ? encodeURIComponent(window.location.pathname) : '/')}>Log in</Link>}</span>}
