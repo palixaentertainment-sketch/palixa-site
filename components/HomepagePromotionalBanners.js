@@ -28,8 +28,10 @@ export default function HomepagePromotionalBanners() {
           if (!cancelled && !error && data?.display_seconds) setSeconds(data.display_seconds);
         });
     }, 1200);
-    return () => window.clearTimeout(settingsTimer);
-    return () => { cancelled = true; };
+    return () => {
+      cancelled = true;
+      window.clearTimeout(settingsTimer);
+    };
   }, []);
 
   useEffect(() => {
