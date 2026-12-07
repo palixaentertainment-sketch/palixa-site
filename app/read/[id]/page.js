@@ -193,6 +193,22 @@ export default function Reader() {
     return () => { window.removeEventListener('scroll', onScroll); clearTimeout(t); clearTimeout(saveTimer.current); };
   }, [ch, saveProgress, pages.length]);
 
+  useEffect(() => {
+    if (!ch || readerMode !== 'page') return undefined;
+    const el = pageReaderRef.current;
+    if (!el) return undefined;
+    const measure = () => syncReaderPages();
+    const frame = window.requestAnimationFrame(measure);
+    const observer = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(measure) : null;
+    if (observer) observer.observe(el);
+    window.addEventListener('resize', measure);
+    return () => {
+      window.cancelAnimationFrame(frame);
+      if (observer) observer.disconnect();
+      window.removeEventListener('resize', measure);
+    };
+  }, [ch, readerMode, chapterHtml, size, lineSpacing]);
+
   // Save on the way out of the page too.
   useEffect(() => {
     function leave() { saveProgress(); }
