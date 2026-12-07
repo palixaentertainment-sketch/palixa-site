@@ -3577,3 +3577,37 @@ html.palixia-standalone .get-app-trigger, html.palixia-standalone .get-app-mobil
   .book-action-tool { min-height:3.05rem; font-size:.68rem; }
   .book-detail-page .tip-author-section { padding:.85rem; }
 }
+
+
+/* Palixia Wrapped is a native slide in the existing promotional banner carousel. */
+.promo-banner-stage > .promo-banner-wrapped-slide {
+  width:100% !important;
+  min-height:clamp(11rem, 31.25vw, 16rem);
+  aspect-ratio:16 / 5;
+  margin:0 !important;
+  padding:clamp(1.1rem, 4vw, 2.1rem) !important;
+  border:0 !important;
+  border-radius:0 !important;
+  box-shadow:none !important;
+  text-decoration:none !important;
+}
+.promo-banner-wrapped-slide .wrapped-home-copy { max-width:48rem; }
+.promo-banner-wrapped-slide .wrapped-home-copy h2 { font-size:clamp(1.55rem, 4vw, 2.55rem); }
+.promo-banner-wrapped-slide .wrapped-home-button { width:max-content !important; }
+.promo-banner-wrapped-slide .wrapped-home-orbit { right:14%; top:-3.5rem; }
+@media(max-width:38rem) {
+  .promo-banner-stage > .promo-banner-wrapped-slide {
+    min-height:10rem;
+    aspect-ratio:16 / 7;
+    align-items:flex-start !important;
+    flex-direction:column !important;
+    justify-content:center !important;
+    gap:.65rem !important;
+    padding:1rem !important;
+  }
+  .promo-banner-wrapped-slide .wrapped-home-copy { max-width:calc(100% - 1.5rem); }
+  .promo-banner-wrapped-slide .wrapped-home-copy h2 { font-size:1.5rem; }
+  .promo-banner-wrapped-slide .wrapped-home-copy p { font-size:.82rem; line-height:1.45; }
+  .promo-banner-wrapped-slide .wrapped-home-button { width:max-content !important; min-height:2.5rem !important; padding:.55rem .85rem !important; }
+  .promo-banner-wrapped-slide .wrapped-home-orbit { right:-3rem; top:-3.5rem; }
+}
