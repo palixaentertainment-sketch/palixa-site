@@ -30,6 +30,7 @@ export default function Reader() {
   const [readerMode, setReaderMode] = useState('page');
   const [readerPage, setReaderPage] = useState(1);
   const [readerPageCount, setReaderPageCount] = useState(1);
+  const [pageTurning, setPageTurning] = useState(false);
   const pageReaderRef = useRef(null);
   const [size, setSize] = useState(1.1);
   const [lineSpacing, setLineSpacing] = useState(1.75);
@@ -256,7 +257,9 @@ export default function Reader() {
   function turnReaderPage(direction) {
     const el = pageReaderRef.current;
     if (!el) return;
+    setPageTurning(true);
     el.scrollBy({ left: direction * el.clientWidth, behavior: 'smooth' });
+    window.setTimeout(() => setPageTurning(false), 420);
   }
   function setLineSpacingTo(value) { setLineSpacing(value); store('palixa-rline', value); }
   function bump(d) {
@@ -419,7 +422,7 @@ export default function Reader() {
           </div>
         ) : (
           <div className={'rpage-shell' + (readerMode === 'page' ? ' is-paged' : '')}>
-            <article ref={pageReaderRef} className={'rtext' + (readerMode === 'page' ? ' rtext-paged' : '')} style={{ fontSize: size + 'rem', lineHeight: lineSpacing }}
+            <article ref={pageReaderRef} className={'rtext' + (readerMode === 'page' ? ' rtext-paged' : '') + (pageTurning ? ' is-turning' : '')} style={{ fontSize: size + 'rem', lineHeight: lineSpacing }}
               onScroll={readerMode === 'page' ? syncReaderPages : undefined}
               onCopy={(e) => e.preventDefault()}
               onCut={(e) => e.preventDefault()}
