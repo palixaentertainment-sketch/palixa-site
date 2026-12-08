@@ -10,14 +10,12 @@ import Cover from '@/components/Cover';
 import BookCard from '@/components/BookCard';
 import HomepagePromotionalBanners from '@/components/HomepagePromotionalBanners';
 import PalixiaDaily from '@/components/PalixiaDaily';
-import PwaHome from '@/components/PwaHome';
 
 // Keep catalogue list queries lean: the view also exposes computed chapter_count/search fields.
 const BOOK_CARD_FIELDS = 'id,author_id,title,description,cover_url,book_type,tags,reads,featured,is_sample,created_at,genre_id,genre_name,genre_slug,author_name,author_username,author_avatar,story_status';
 
 export default function Home() {
   const { user } = useAuth();
-  const [isInstalledPwa, setIsInstalledPwa] = useState(false);
   const [installPrompt, setInstallPrompt] = useState(null);
   const [installHelp, setInstallHelp] = useState('');
   const [data, setData] = useState(null);
@@ -42,19 +40,6 @@ export default function Home() {
     { icon: '▤', title: 'Your own author page', text: 'Showcase your work in one place.' },
     { icon: '♡', title: 'Earn through reader support', text: 'Readers can support authors through Palixia Sparks.' },
   ];
-
-  useEffect(() => {
-    const standalone = () => window.matchMedia('(display-mode: standalone)').matches || window.matchMedia('(display-mode: minimal-ui)').matches || window.navigator.standalone === true;
-    const syncStandalone = () => setIsInstalledPwa(standalone());
-    syncStandalone();
-    const media = window.matchMedia('(display-mode: standalone)');
-    media.addEventListener?.('change', syncStandalone);
-    window.addEventListener('appinstalled', syncStandalone);
-    return () => {
-      media.removeEventListener?.('change', syncStandalone);
-      window.removeEventListener('appinstalled', syncStandalone);
-    };
-  }, []);
 
   useEffect(() => {
     const captureInstallPrompt = (event) => {
@@ -422,26 +407,6 @@ export default function Home() {
     if (visibleReaderPicks.length === 8) break;
   }
   const picks = user ? (recommended.length ? recommended : (data ? data.trending.slice(0, 8) : [])) : [];
-
-  if (isInstalledPwa) {
-    return (
-      <PwaHome
-        user={user}
-        creatorBook={creatorBook}
-        continueReading={continueReading}
-        followedUpdates={followedUpdates}
-        picks={picks}
-        readerPicks={visibleReaderPicks}
-        recommendationNote={recommendationNote}
-        trending={data?.trending || []}
-        freshStories={freshStories}
-        quickReads={quickReads}
-        originals={originals}
-        featured={featured}
-        genres={genres}
-      />
-    );
-  }
 
   return (
     <main className="home-discovery">
