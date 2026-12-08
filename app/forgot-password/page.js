@@ -13,7 +13,7 @@ export default function ForgotPassword() {
     e.preventDefault();
     setError('');
     if (!configured) { setError('Palixia is not connected to its database yet. Please try again later.'); return; }
-    if (!/^\\S+@\\S+\\.\\S+$/.test(email.trim())) { setError('Enter a valid email address.'); return; }
+    if (!/^\S+@\S+\.\S+$/.test(email.trim())) { setError('Enter a valid email address.'); return; }
     setBusy(true);
     const { error: requestError } = await supabase.auth.resetPasswordForEmail(email.trim(), {
       redirectTo: `${window.location.origin}/reset-password`,
