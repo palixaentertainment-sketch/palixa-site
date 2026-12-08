@@ -5052,3 +5052,18 @@ body:has(.auth-experience) { padding-bottom:0; }
   .profile-photo-button { min-height:2.4rem; padding:.55rem .8rem; }
   .profile-photo-actions .fine { max-width:100%; overflow-wrap:anywhere; }
 }
+
+/* Compact footer shown only when Palixia is running as an installed app. */
+.foot-app { padding: 1.25rem 1rem calc(1.25rem + env(safe-area-inset-bottom)); }
+.foot-app-inner { width: min(100%, 48rem); margin: 0 auto; display: grid; gap: .9rem; }
+.foot-app-brand { display: grid; justify-items: start; gap: .45rem; }
+.foot-app-brand p { margin: 0; max-width: 32rem; color: var(--muted); font-size: .82rem; }
+.foot-app-brand > a { color: var(--muted); font-size: .82rem; text-decoration: none; }
+.foot-app-links { border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); padding: .7rem 0; }
+.foot-app-links summary { cursor: pointer; font-size: .82rem; font-weight: 650; list-style: none; }
+.foot-app-links summary::-webkit-details-marker { display: none; }
+.foot-app-links summary::after { content: '+'; float: right; color: var(--muted); }
+.foot-app-links[open] summary::after { content: '−'; }
+.foot-app-links > div { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .7rem 1rem; padding: .85rem 0 .25rem; }
+.foot-app-links a { color: var(--muted); font-size: .78rem; text-decoration: none; }
+.foot-app-copyright { margin: 0; color: var(--muted); font-size: .7rem; }
