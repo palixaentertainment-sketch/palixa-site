@@ -120,7 +120,7 @@ function WrappedExperience() {
           authorReadCounts.set(book.author_id, (authorReadCounts.get(book.author_id) || 0) + (readCountsByBook.get(book.id) || 0));
         });
         let mostReadAuthors = [];
-        const authorIds = [...authorReadCounts.keys()].sort((a, b) => authorReadCounts.get(b) - authorReadCounts.get(a));
+        const authorIds = [...authorReadCounts.keys()].sort((a, b) => authorReadCounts.get(b) - authorReadCounts.get(a)).slice(0, 3);
         if (authorIds.length) {
           const authorsResult = await supabase
             .from('profiles')
@@ -128,15 +128,10 @@ function WrappedExperience() {
             .in('id', authorIds);
           if (authorsResult.error) throw authorsResult.error;
           const authorById = new Map((authorsResult.data || []).map((author) => [author.id, author]));
-          mostReadAuthors = authorIds.slice(0, 3).map((id) => ({
+          mostReadAuthors = authorIds.map((id) => ({
             name: authorById.get(id)?.name || authorById.get(id)?.username || 'Palixia author',
             count: authorReadCounts.get(id) || 0,
           }));
-          if (featuredBook) {
-            featuredBook.author_name = authorById.get(featuredBook.author_id)?.name
-              || authorById.get(featuredBook.author_id)?.username
-              || 'Palixia author';
-          }
         }
 
         if (isAdminPreview) {
@@ -186,12 +181,12 @@ function WrappedExperience() {
     { key: 'world', label: 'Your reading world' },
     { key: 'chapters', label: 'Chapter by chapter' },
     { key: 'rhythm', label: 'Your rhythm' },
+    { key: 'personality', label: 'Your story personality' },
     { key: 'era', label: 'Your reading era' },
     { key: 'discoveries', label: 'Stories discovered' },
     { key: 'featured', label: 'Your most-read book' },
     { key: 'authors', label: 'Authors you read most' },
-    { key: 'personality', label: 'Your reading personality' },
-    { key: 'share', label: 'Thank you for being part of our story' },
+    { key: 'share', label: 'Your year in one frame' },
   ];
 
   function next() { setSlide((current) => Math.min(slides.length - 1, current + 1)); }
@@ -424,7 +419,7 @@ function WrappedExperience() {
     user?.email?.split('@')[0] ||
     'Reader'
   ).toString().trim();
-  const firstName = displayName.split(/[\s._-]+/)[0];
+  const firstName = displayName.split(/[\\s._-]+/)[0];
   const hasPersonalName = !['palixia', 'reader', 'user', ''].includes(displayName.toLowerCase());
   const shareName = hasPersonalName ? firstName + "'s Reading Year" : 'My Reading Year';
   const maxMonth = Math.max(1, ...reader.monthly);
@@ -548,7 +543,7 @@ function WrappedExperience() {
         )}
 
         {current === 'featured' && (
-          <article className="wrapped-panel wrapped-most-read-slide wrapped-featured-editorial">
+          <article className="wrapped-panel wrapped-most-read-slide">
             <span className="wrapped-kicker">07 / YOUR MOST-READ BOOK</span>
             <p className="wrapped-overline">THE STORY THAT STAYED WITH YOU</p>
             <h2 className="wrapped-most-read-heading">Your reading year<br /><em>had a favourite.</em></h2>
@@ -561,10 +556,9 @@ function WrappedExperience() {
                     : <span></span>}
                 </div>
                 <div className="wrapped-most-read-caption">
-                  <span>YOUR MOST-READ BOOK OF {YEAR}</span>
+                  <span>YOUR MOST-READ BOOK OF 2026</span>
                   <h3>{formatBookTitle(reader.featuredBook.title)}</h3>
-                  <p className="wrapped-featured-author">by {reader.featuredBook.author_name || 'A Palixia author'}</p>
-                  <p>Out of all the stories you explored, this is the one you returned to most.</p>
+                  <p>Out of all the stories you explored, this is the one that appeared most in your reading activity.</p>
                 </div>
               </div>
             ) : (
@@ -609,9 +603,9 @@ function WrappedExperience() {
 
         {current === 'share' && (
           <article className="wrapped-panel wrapped-finish">
-            <span className="wrapped-kicker">PALIXIA · {YEAR}</span>
-            <p className="wrapped-overline">YOUR YEAR. YOUR STORIES. YOUR PALIXIA.</p>
-            <h2 className="wrapped-closing-title">Thank you for<br /><em>being part of our story.</em></h2>
+            <span className="wrapped-kicker">YOUR PALIXIA WRAPPED · {YEAR}</span>
+            <p className="wrapped-overline">THIS WAS YOUR YEAR IN STORIES</p>
+            <h2>{hasActivity ? 'A reader with' : 'Every reader starts'}<br /><em>{hasActivity ? 'a story to tell.' : 'somewhere.'}</em></h2>
             <div className="wrapped-share-card">
               <div className="wrapped-share-brand"><img src="/brand/palixia-logo-clean.svg" alt="Palixia" /></div>
               <div className="wrapped-share-name">{shareName} · {YEAR}</div>
@@ -632,7 +626,7 @@ function WrappedExperience() {
               <small>READ · PUBLISH · CONNECT</small>
             </div>
             <button className="wrapped-primary" onClick={saveWrappedCard} disabled={saving}>{saving ? "Preparing your card…" : "Save my Wrapped"} <span>↓</span></button>
-            <p className="wrapped-footnote">READ · PUBLISH · CONNECT <span>💜</span></p>
+            <p className="wrapped-footnote">THANK YOU FOR BEING PART OF PALIXIA 💜</p>
           </article>
         )}
 
