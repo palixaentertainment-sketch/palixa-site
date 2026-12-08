@@ -28,7 +28,7 @@ export default function CommunityPage() {
   const { user, profile } = useAuth();
   const isActiveAdmin = Boolean(profile && profile.role === 'admin' && profile.status === 'active');
   const [posts, setPosts] = useState(null);
-  const [category, setCategory] = useState('reading-room');
+  const [category, setCategory] = useState('all');
   const [feedSort, setFeedSort] = useState('recent');
   const [postCategory, setPostCategory] = useState('general');
   const [body, setBody] = useState('');
