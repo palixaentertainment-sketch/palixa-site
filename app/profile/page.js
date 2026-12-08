@@ -9,6 +9,33 @@ import { fmtNum, validUsername } from '@/lib/format';
 import Guard from '@/components/Guard';
 import Avatar from '@/components/Avatar';
 
+const COUNTRIES = [
+  'Afghanistan','Albania','Algeria','Andorra','Angola','Argentina','Armenia','Australia','Austria','Azerbaijan',
+  'Bahamas','Bahrain','Bangladesh','Barbados','Belgium','Benin','Bhutan','Bolivia','Botswana','Brazil','Bulgaria','Burkina Faso','Burundi',
+  'Cambodia','Cameroon','Canada','Cape Verde','Central African Republic','Chad','Chile','China','Colombia','Comoros','Congo','Costa Rica','Croatia','Cuba','Cyprus','Czechia',
+  'Democratic Republic of the Congo','Denmark','Djibouti','Dominican Republic',
+  'Ecuador','Egypt','El Salvador','Equatorial Guinea','Eritrea','Estonia','Eswatini','Ethiopia',
+  'Fiji','Finland','France',
+  'Gabon','Gambia','Georgia','Germany','Ghana','Greece','Guatemala','Guinea','Guinea-Bissau','Guyana',
+  'Haiti','Honduras','Hungary',
+  'Iceland','India','Indonesia','Iran','Iraq','Ireland','Israel','Italy','Ivory Coast',
+  'Jamaica','Japan','Jordan',
+  'Kazakhstan','Kenya','Kuwait','Kyrgyzstan',
+  'Laos','Latvia','Lebanon','Lesotho','Liberia','Libya','Lithuania','Luxembourg',
+  'Madagascar','Malawi','Malaysia','Maldives','Mali','Malta','Mauritania','Mauritius','Mexico','Moldova','Monaco','Mongolia','Montenegro','Morocco','Mozambique','Myanmar',
+  'Namibia','Nepal','Netherlands','New Zealand','Nicaragua','Niger','Nigeria','North Korea','North Macedonia','Norway',
+  'Oman',
+  'Pakistan','Palestine','Panama','Papua New Guinea','Paraguay','Peru','Philippines','Poland','Portugal',
+  'Qatar',
+  'Romania','Russia','Rwanda',
+  'Saudi Arabia','Senegal','Serbia','Seychelles','Sierra Leone','Singapore','Slovakia','Slovenia','Somalia','South Africa','South Korea','South Sudan','Spain','Sri Lanka','Sudan','Suriname','Sweden','Switzerland','Syria',
+  'Taiwan','Tajikistan','Tanzania','Thailand','Togo','Trinidad and Tobago','Tunisia','Turkey','Turkmenistan',
+  'Uganda','Ukraine','United Arab Emirates','United Kingdom','United States','Uruguay','Uzbekistan',
+  'Venezuela','Vietnam',
+  'Yemen',
+  'Zambia','Zimbabwe'
+];
+
 function ProfileForm() {
   const { user, profile, refresh, signOut } = useAuth();
   const [name, setName] = useState('');
@@ -75,7 +102,7 @@ function ProfileForm() {
       if (error) throw error;
       setFile(null);
       await refresh();
-      setOk('Profile saved.');
+      setOk('Your profile has been updated.');
     } catch (e2) {
       setErr(e2 && e2.code === '23505' ? 'That username is taken. Try another.' : friendly(e2, 'We could not save your profile. Please try again.'));
     }
@@ -111,31 +138,54 @@ function ProfileForm() {
       </section>
 
       <form className="card profile-edit-card" onSubmit={save} noValidate>
-        <div className="profile-section-heading"><span className="profile-card-kicker">ACCOUNT DETAILS</span><h2 className="h2">Personal information</h2><p className="muted">Keep your Palixia profile up to date.</p></div>
+        <div className="profile-section-heading">
+          <span className="profile-card-kicker">ACCOUNT DETAILS</span>
+          <h2 className="h2">Personal information</h2>
+          <p className="muted">Keep your Palixia profile up to date.</p>
+        </div>
+
         <div className="field">
           <label htmlFor="avatar">Profile picture</label>
-          <input id="avatar" className="in" type="file" accept="image/png,image/jpeg,image/webp" onChange={pick} />
-          <span className="fine">JPG, PNG or WebP, up to 1 MB.</span>
+          <div className="profile-photo-picker">
+            <Avatar src={preview || profile.avatar_url} name={name || profile.name} size="4.5rem" />
+            <div className="profile-photo-actions">
+              <label className="profile-photo-button" htmlFor="avatar">Change photo</label>
+              <input id="avatar" className="profile-file-input" type="file" accept="image/png,image/jpeg,image/webp" onChange={pick} />
+              <span className="fine">{file ? file.name : 'JPG, PNG or WebP · Up to 1 MB'}</span>
+            </div>
+          </div>
         </div>
+
         <div className="field">
           <label htmlFor="pname">Full name</label>
-          <input id="pname" className="in" value={name} onChange={(e) => setName(e.target.value)} maxLength={80} />
+          <input id="pname" className="in" value={name} onChange={(e) => setName(e.target.value)} maxLength={80} autoComplete="name" />
         </div>
+
         <div className="field">
           <label htmlFor="puser">Username</label>
-          <input id="puser" className="in" value={username} onChange={(e) => setUsername(e.target.value)} maxLength={24} autoCapitalize="none" />
+          <div className="profile-username-input">
+            <span aria-hidden="true">@</span>
+            <input id="puser" className="in" value={username} onChange={(e) => setUsername(e.target.value)} maxLength={24} autoCapitalize="none" autoComplete="username" spellCheck="false" />
+          </div>
+          <span className="fine">Your username is used for your public Palixia profile.</span>
         </div>
+
         <div className="field">
-          <label htmlFor="pbio">Bio</label>
-          <textarea id="pbio" className="in" value={bio} onChange={(e) => setBio(e.target.value)} maxLength={500} />
+          <div className="profile-field-label-row"><label htmlFor="pbio">Bio</label><span className="profile-character-count">{bio.length}/500</span></div>
+          <textarea id="pbio" className="in" value={bio} onChange={(e) => setBio(e.target.value)} maxLength={500} placeholder="Tell readers a little about yourself." />
         </div>
+
         <div className="field">
-          <label htmlFor="pcountry">Country (optional)</label>
-          <input id="pcountry" className="in" value={country} onChange={(e) => setCountry(e.target.value)} maxLength={60} />
+          <label htmlFor="pcountry">Country <span className="profile-optional">(optional)</span></label>
+          <input id="pcountry" className="in" list="palixia-country-options" value={country} onChange={(e) => setCountry(e.target.value)} maxLength={60} autoComplete="country-name" placeholder="Search or enter your country" />
+          <datalist id="palixia-country-options">
+            {COUNTRIES.map((item) => <option key={item} value={item} />)}
+          </datalist>
         </div>
-        <p className="msg-err" role="alert">{err}</p>
-        {ok && <p className="msg-ok" role="status">{ok}</p>}
-        <button className="btn" type="submit" disabled={busy}>{busy ? 'Saving...' : 'Save profile'}</button>
+
+        {err && <p className="msg-err" role="alert">{err}</p>}
+        {ok && <p className="msg-ok profile-save-success" role="status">{ok}</p>}
+        <button className="btn" type="submit" disabled={busy}>{busy ? 'Saving changes…' : 'Save changes'}</button>
       </form>
 
       <section id="author" className="card profile-tools-card">
@@ -152,7 +202,7 @@ function ProfileForm() {
           <>
             <h2 className="h2">Become an author</h2>
             <p className="muted">Publish your own books on Palixia. It is free to start and your reader account stays the same.</p>
-            <p className="msg-err" role="alert">{aErr}</p>
+            {aErr && <p className="msg-err" role="alert">{aErr}</p>}
             <div><button type="button" className="btn" onClick={becomeAuthor}>Become an author</button></div>
           </>
         )}
