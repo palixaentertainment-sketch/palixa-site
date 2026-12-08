@@ -21,7 +21,6 @@ function LoginForm() {
 
   useOAuthReturnError(setErr);
 
-  // Already signed in: go straight where you were headed.
   useEffect(() => {
     if (!loading && user) router.replace(next);
   }, [loading, user, router, next]);
@@ -50,6 +49,7 @@ function LoginForm() {
         <div className="field">
           <label htmlFor="password">Password</label>
           <div className="auth-password-field"><input id="password" className="in" type={showPassword ? "text" : "password"} value={password} onChange={(e) => setPassword(e.target.value)} autoComplete="current-password" /><button type="button" className="auth-password-toggle" onClick={() => setShowPassword((value) => !value)} aria-label={showPassword ? "Hide password" : "Show password"}>{showPassword ? "Hide" : "Show"}</button></div>
+          <div style={{ textAlign: 'right', marginTop: 7 }}><Link className="linkbtn" href="/forgot-password">Forgot password?</Link></div>
         </div>
         <p className="msg-err" role="alert">{err}</p>
         <button className="btn" type="submit" disabled={busy}>{busy ? 'Logging in...' : 'Log in'}</button>
