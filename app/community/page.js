@@ -8,7 +8,6 @@ import Avatar from '@/components/Avatar';
 import { formatBookTitle } from '@/lib/format';
 
 const CATEGORIES = [
-  ['all', 'All posts'],
   ['reading-room', 'Reading Room'],
   ['writers-corner', "Writers’ Corner"],
   ['share-your-work', 'Share Your Work'],
@@ -29,7 +28,7 @@ export default function CommunityPage() {
   const { user, profile } = useAuth();
   const isActiveAdmin = Boolean(profile && profile.role === 'admin' && profile.status === 'active');
   const [posts, setPosts] = useState(null);
-  const [category, setCategory] = useState('all');
+  const [category, setCategory] = useState('reading-room');
   const [feedSort, setFeedSort] = useState('recent');
   const [postCategory, setPostCategory] = useState('general');
   const [body, setBody] = useState('');
@@ -287,7 +286,7 @@ export default function CommunityPage() {
       ? (b.commentCount + b.likeCount) - (a.commentCount + a.likeCount)
       : new Date(b.created_at) - new Date(a.created_at);
   });
-  const trendingPosts = (posts || []).filter((post) => post.likeCount + post.commentCount > 0).slice().sort((a, b) => (b.commentCount * 2 + b.likeCount) - (a.commentCount * 2 + a.likeCount)).slice(0, 3);
+  const trendingPosts = (posts || []).filter((post) => post.category === category && post.likeCount + post.commentCount > 0).slice().sort((a, b) => (b.commentCount * 2 + b.likeCount) - (a.commentCount * 2 + a.likeCount)).slice(0, 3);
 
   return (
     <div className="community stack">
@@ -307,6 +306,7 @@ export default function CommunityPage() {
           <button type="button" className="community-space-card" onClick={() => { setCategory('reading-room'); document.getElementById('community-feed')?.scrollIntoView({ behavior: 'smooth' }); }}><span className="community-space-icon">📖</span><b>Reading Room</b><span>Reviews, recommendations and book talk.</span></button>
           <button type="button" className="community-space-card" onClick={() => { setCategory('writers-corner'); document.getElementById('community-feed')?.scrollIntoView({ behavior: 'smooth' }); }}><span className="community-space-icon">✍️</span><b>Writers’ Corner</b><span>Writing questions, ideas and encouragement.</span></button>
           <button type="button" className="community-space-card" onClick={() => { setCategory('share-your-work'); document.getElementById('community-feed')?.scrollIntoView({ behavior: 'smooth' }); }}><span className="community-space-icon">📚</span><b>Share Your Work</b><span>Introduce your stories to new readers.</span></button>
+          <button type="button" className="community-space-card" onClick={() => { setCategory('comics-art'); document.getElementById('community-feed')?.scrollIntoView({ behavior: 'smooth' }); }}><span className="community-space-icon">🎨</span><b>Comics &amp; Art</b><span>Share illustrations, comics and visual storytelling.</span></button>
           <button type="button" className="community-space-card" onClick={() => { setCategory('general'); document.getElementById('community-feed')?.scrollIntoView({ behavior: 'smooth' }); }}><span className="community-space-icon">💬</span><b>General Lounge</b><span>Meet people and talk about anything bookish.</span></button>
         </div>
       </section>
