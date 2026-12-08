@@ -8,6 +8,7 @@ import Avatar from '@/components/Avatar';
 import { formatBookTitle } from '@/lib/format';
 
 const CATEGORIES = [
+  ['all', 'All posts'],
   ['reading-room', 'Reading Room'],
   ['writers-corner', "Writers’ Corner"],
   ['share-your-work', 'Share Your Work'],
@@ -286,7 +287,7 @@ export default function CommunityPage() {
       ? (b.commentCount + b.likeCount) - (a.commentCount + a.likeCount)
       : new Date(b.created_at) - new Date(a.created_at);
   });
-  const trendingPosts = (posts || []).filter((post) => post.category === category && post.likeCount + post.commentCount > 0).slice().sort((a, b) => (b.commentCount * 2 + b.likeCount) - (a.commentCount * 2 + a.likeCount)).slice(0, 3);
+  const trendingPosts = (posts || []).filter((post) => (category === 'all' || post.category === category) && post.likeCount + post.commentCount > 0).slice().sort((a, b) => (b.commentCount * 2 + b.likeCount) - (a.commentCount * 2 + a.likeCount)).slice(0, 3);
 
   return (
     <div className="community stack">
