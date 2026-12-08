@@ -2746,7 +2746,7 @@ html.palixia-standalone .get-app-trigger, html.palixia-standalone .get-app-mobil
 .community-section-heading { display:flex; align-items:end; justify-content:space-between; gap:1rem; }
 .community-section-heading .mono,.community-compose-title .mono,.community-weekly-prompt .mono { margin:0 0 .3rem; color:var(--accent); font-size:.68rem; font-weight:800; letter-spacing:.13em; }
 .community-section-heading .h2,.community-compose-title .h2 { margin:0; }
-.community-space-grid { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:.8rem; }
+.community-space-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,13rem),1fr)); gap:.8rem; }
 .community-space-card { display:grid; align-content:start; justify-items:start; gap:.45rem; min-width:0; padding:1rem; border:1px solid var(--line); border-radius:14px; background:var(--surface); color:var(--fg); text-align:left; cursor:pointer; transition:transform .16s ease,border-color .16s ease,box-shadow .16s ease; }
 .community-space-card:hover { transform:translateY(-2px); border-color:var(--accent); box-shadow:0 8px 22px rgba(46,16,101,.07); }
 .community-space-icon { display:grid; place-items:center; width:2.5rem; height:2.5rem; margin-bottom:.2rem; border-radius:11px; background:var(--soft); font-size:1.2rem; }
