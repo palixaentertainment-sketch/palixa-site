@@ -242,7 +242,9 @@ function ProfileForm() {
         </dl>
       </div>
 
-      <ReaderJourney userId={user.id} />\n\n      <section className="card profile-wallet-card">
+      <ReaderJourney userId={user.id} />
+
+      <section className="card profile-wallet-card">
         <div className="profile-card-heading"><span className="profile-card-kicker">YOUR BALANCE</span><span className="profile-wallet-mark" aria-label="Sparks icon">✨</span></div>
         <h2 className="h2">My Sparks Wallet</h2>
         <p className="muted">Check your Sparks balance, top up when available and view your transaction history.</p>
