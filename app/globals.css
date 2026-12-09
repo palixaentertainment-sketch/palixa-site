@@ -5067,3 +5067,30 @@ body:has(.auth-experience) { padding-bottom:0; }
 .foot-app-links > div { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .7rem 1rem; padding: .85rem 0 .25rem; }
 .foot-app-links a { color: var(--muted); font-size: .78rem; text-decoration: none; }
 .foot-app-copyright { margin: 0; color: var(--muted); font-size: .7rem; }
+
+/* Stack the profile photo above its upload control. */
+.profile-photo-picker {
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  gap:.75rem;
+  padding:1.1rem;
+  text-align:center;
+}
+.profile-photo-picker > .avatar {
+  width:5.5rem;
+  height:5.5rem;
+}
+.profile-photo-actions {
+  align-items:center;
+  gap:.45rem;
+}
+.profile-photo-button {
+  min-width:9rem;
+}
+.profile-photo-actions .fine {
+  text-align:center;
+}
+@media(max-width:420px) {
+  .profile-photo-picker { gap:.75rem; padding:1rem; }
+}
