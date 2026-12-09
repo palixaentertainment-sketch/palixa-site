@@ -37,116 +37,6 @@ const COUNTRIES = [
 ];
 
 
-function ReaderJourney({ userId }) {
-  const [journey, setJourney] = useState({ loading: true, chapters: 0, finished: 0, streak: 0, longest: 0, days: [] });
-
-  useEffect(() => {
-    if (!userId) return;
-    let active = true;
-    (async () => {
-      const [activityResult, progressResult] = await Promise.all([
-        supabase.from('reading_activity').select('chapter_id,activity_date').eq('user_id', userId).order('activity_date', { ascending: false }).limit(1200),
-        supabase.from('reading_progress').select('book_id,progress').eq('user_id', userId),
-      ]);
-      const activity = activityResult.error ? [] : (activityResult.data || []);
-      const progress = progressResult.error ? [] : (progressResult.data || []);
-      const days = [...new Set(activity.map((row) => row.activity_date).filter(Boolean))].sort();
-      const today = new Date();
-      today.setUTCHours(0, 0, 0, 0);
-      const todayKey = today.toISOString().slice(0, 10);
-      const yesterday = new Date(today);
-      yesterday.setUTCDate(yesterday.getUTCDate() - 1);
-      const yesterdayKey = yesterday.toISOString().slice(0, 10);
-      let streak = 0;
-      if (days.length && (days[days.length - 1] === todayKey || days[days.length - 1] === yesterdayKey)) {
-        const daySet = new Set(days);
-        const cursor = new Date(days[days.length - 1] + 'T00:00:00Z');
-        while (daySet.has(cursor.toISOString().slice(0, 10))) {
-          streak += 1;
-          cursor.setUTCDate(cursor.getUTCDate() - 1);
-        }
-      }
-      let longest = 0;
-      let run = 0;
-      let previous = null;
-      days.forEach((day) => {
-        const date = new Date(day + 'T00:00:00Z');
-        if (previous) {
-          const diff = Math.round((date - previous) / 86400000);
-          run = diff === 1 ? run + 1 : 1;
-        } else run = 1;
-        longest = Math.max(longest, run);
-        previous = date;
-      });
-      if (active) setJourney({
-        loading: false,
-        chapters: new Set(activity.map((row) => row.chapter_id)).size,
-        finished: progress.filter((row) => Number(row.progress) >= 100).length,
-        streak,
-        longest,
-        days,
-      });
-    })();
-    return () => { active = false; };
-  }, [userId]);
-
-  const activeDays = new Set(journey.days);
-  const calendarDays = Array.from({ length: 28 }, (_, index) => {
-    const date = new Date();
-    date.setUTCHours(0, 0, 0, 0);
-    date.setUTCDate(date.getUTCDate() - (27 - index));
-    return date.toISOString().slice(0, 10);
-  });
-  const badges = [
-    { icon: '✦', title: 'First Chapter', detail: 'Read your first chapter', earned: journey.chapters >= 1 },
-    { icon: '▦', title: 'Story Finisher', detail: 'Finish a book', earned: journey.finished >= 1 },
-    { icon: '♛', title: 'Seven-day Reader', detail: 'Keep a 7-day streak', earned: journey.longest >= 7 },
-    { icon: '✧', title: 'Book Collector', detail: 'Finish five books', earned: journey.finished >= 5 },
-  ];
-
-  return (
-    <section className="profile-journey" aria-label="Your reading journey">
-      <div className="profile-streak-card">
-        <div className="profile-streak-copy">
-          <span className="profile-card-kicker">YOUR READING JOURNEY</span>
-          <h2>Keep your story going.</h2>
-          <p>{journey.streak > 0 ? 'You are building a lovely reading habit. Come back tomorrow to keep it alive.' : 'Every chapter counts. Read today to start building your streak.'}</p>
-        </div>
-        <div className="profile-streak-count" aria-label={journey.streak + ' day current streak'}>
-          <span className="profile-streak-flame">✦</span>
-          <strong>{journey.loading ? '—' : journey.streak}</strong>
-          <span>DAY STREAK</span>
-        </div>
-      </div>
-
-      <div className="profile-reading-stats">
-        <div className="profile-reading-stat"><span className="profile-stat-icon">▤</span><strong>{journey.loading ? '—' : journey.finished}</strong><span>Books finished</span></div>
-        <div className="profile-reading-stat"><span className="profile-stat-icon">✧</span><strong>{journey.loading ? '—' : journey.chapters}</strong><span>Chapters read</span></div>
-        <div className="profile-reading-stat"><span className="profile-stat-icon">♛</span><strong>{journey.loading ? '—' : journey.longest}</strong><span>Longest streak</span></div>
-      </div>
-
-      <div className="profile-activity-card">
-        <div className="profile-activity-heading">
-          <div><span className="profile-card-kicker">SHOWING UP COUNTS</span><h3>Reading activity</h3></div>
-          <span className="profile-activity-caption">Last 28 days</span>
-        </div>
-        <div className="profile-activity-grid" role="img" aria-label="Reading activity over the last 28 days">
-          {calendarDays.map((day) => <span key={day} className={'profile-activity-day' + (activeDays.has(day) ? ' is-active' : '')} title={day + (activeDays.has(day) ? ' · Reading activity' : ' · No activity')} />)}
-        </div>
-        <div className="profile-activity-legend"><span>Less</span><i /><i className="level-1" /><i className="level-2" /><i className="level-3" /><span>More</span></div>
-      </div>
-
-      <div className="profile-achievements-card">
-        <div className="profile-activity-heading"><div><span className="profile-card-kicker">MILESTONES</span><h3>Your achievements</h3></div><span className="profile-activity-caption">{badges.filter((badge) => badge.earned).length}/4 unlocked</span></div>
-        <div className="profile-achievements-grid">
-          {badges.map((badge) => <div key={badge.title} className={'profile-achievement' + (badge.earned ? ' is-earned' : ' is-locked')} aria-label={badge.title + (badge.earned ? ', unlocked' : ', locked')}>
-            <span className="profile-achievement-icon">{badge.icon}</span><strong>{badge.title}</strong><small>{badge.detail}</small>
-          </div>)}
-        </div>
-      </div>
-    </section>
-  );
-}
 
 function ProfileForm() {
   const { user, profile, refresh, signOut } = useAuth();
@@ -242,7 +132,6 @@ function ProfileForm() {
         </dl>
       </div>
 
-      <ReaderJourney userId={user.id} />
 
       <section className="card profile-wallet-card">
         <div className="profile-card-heading"><span className="profile-card-kicker">YOUR BALANCE</span><span className="profile-wallet-mark" aria-label="Sparks icon">✨</span></div>
