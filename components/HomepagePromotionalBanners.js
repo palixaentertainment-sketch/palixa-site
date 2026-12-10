@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { supabase, configured } from '@/lib/supabase';
 
@@ -10,11 +10,6 @@ export default function HomepagePromotionalBanners() {
   const [activeIndex, setActiveIndex] = useState(0);
   const [paused, setPaused] = useState(false);
   const [touchStart, setTouchStart] = useState(null);
-
-  const slides = useMemo(
-    () => [...banners, { id: 'palixia-wrapped-2026', kind: 'wrapped' }],
-    [banners]
-  );
 
   useEffect(() => {
     let cancelled = false;
@@ -39,8 +34,7 @@ export default function HomepagePromotionalBanners() {
     };
   }, []);
 
-  // Fetch every promotional image before it becomes the active slide. This keeps
-  // image decoding/network work from interrupting the visible page during rotation.
+  // Fetch promotional images before they become active slides.
   useEffect(() => {
     if (typeof window === 'undefined') return;
     banners.forEach((item) => {
@@ -52,35 +46,24 @@ export default function HomepagePromotionalBanners() {
   }, [banners]);
 
   useEffect(() => {
-    setActiveIndex((index) => Math.min(index, slides.length - 1));
-  }, [slides.length]);
+    setActiveIndex((index) => Math.min(index, banners.length - 1));
+  }, [banners.length]);
 
   useEffect(() => {
-    if (slides.length < 2 || paused) return undefined;
+    if (banners.length < 2 || paused) return undefined;
     const timer = window.setInterval(() => {
-      setActiveIndex((index) => (index + 1) % slides.length);
+      setActiveIndex((index) => (index + 1) % banners.length);
     }, seconds * 1000);
     return () => window.clearInterval(timer);
-  }, [slides.length, seconds, paused]);
+  }, [banners.length, seconds, paused]);
 
-  const banner = slides[activeIndex] || slides[0];
-  const move = (direction) => setActiveIndex((index) => (index + direction + slides.length) % slides.length);
-  const content = banner.kind === 'wrapped' ? (
-    <Link className="wrapped-home-banner promo-banner-wrapped-slide" href="/wrapped" aria-label="Open your personal Palixia Wrapped 2026">
-      <div className="wrapped-home-copy">
-        <span className="wrapped-home-eyebrow">PALIXIA WRAPPED · 2026</span>
-        <h2>Your year in stories.</h2>
-        <p>See the books, chapters and authors that shaped your reading year on Palixia.</p>
-        <span className="wrapped-home-button">Open your Wrap <span aria-hidden="true">→</span></span>
-      </div>
-      <span className="wrapped-home-orbit" aria-hidden="true">✧</span>
-    </Link>
-  ) : (
-    <img src={banner.image_url} alt={banner.alt_text || 'Palixia promotion'} loading="eager" fetchPriority="high" decoding="async" />
-  );
+  if (!banners.length) return null;
 
-  const bannerLink = banner.kind !== 'wrapped' && banner.link_url;
-  const isInternalLink = bannerLink && banner.link_url.startsWith('/') && !banner.link_url.startsWith('//');
+  const banner = banners[activeIndex] || banners[0];
+  const move = (direction) => setActiveIndex((index) => (index + direction + banners.length) % banners.length);
+  const bannerLink = banner.link_url;
+  const isInternalLink = bannerLink && bannerLink.startsWith('/') && !bannerLink.startsWith('//');
+  const content = <img src={banner.image_url} alt={banner.alt_text || 'Palixia promotion'} loading="eager" fetchPriority="high" decoding="async" />;
 
   return (
     <section
@@ -102,13 +85,11 @@ export default function HomepagePromotionalBanners() {
     >
       <div className="promo-banner-stage" aria-live="off">
         <div className="promo-banner-slide" key={banner.id}>
-          {banner.kind === 'wrapped'
-            ? content
-            : isInternalLink
-              ? <Link className="promo-banner-image-link" href={banner.link_url} aria-label={banner.alt_text || 'Open Palixia promotion'}>{content}</Link>
-              : bannerLink
-                ? <a className="promo-banner-image-link" href={banner.link_url} aria-label={banner.alt_text || 'Open Palixia promotion'}>{content}</a>
-                : content}
+          {isInternalLink
+            ? <Link className="promo-banner-image-link" href={banner.link_url} aria-label={banner.alt_text || 'Open Palixia promotion'}>{content}</Link>
+            : bannerLink
+              ? <a className="promo-banner-image-link" href={banner.link_url} aria-label={banner.alt_text || 'Open Palixia promotion'}>{content}</a>
+              : content}
         </div>
       </div>
     </section>
