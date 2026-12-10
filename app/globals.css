@@ -197,6 +197,9 @@ img { max-width: 100%; }
 
 .foot { border-top: 1px solid var(--line); margin-top: 1rem; padding: 2.5rem 1rem 1.25rem; background: var(--surface); }
 .foot-social-row { display: flex; justify-content: center; margin: 0 auto 2rem; }
+.foot-social-row .social-link { width: 4.5rem; height: 4.5rem; min-height: 4.5rem; padding: 0; border: 0; border-radius: 50%; background: #000; color: #fff; }
+.foot-social-row .social-link:hover { background: #171717; border-color: #171717; transform: translateY(-2px); }
+.foot-social-row .social-link svg { width: 2.5rem; height: 2.5rem; }
 .foot-nav { display: grid; justify-items: center; gap: 1rem; }
 .foot-nav-row { display: flex; justify-content: center; align-items: center; flex-wrap: wrap; gap: .75rem 1rem; }
 .foot-nav a { color: var(--fg); font-size: 1rem; font-weight: 650; text-decoration: none; }
