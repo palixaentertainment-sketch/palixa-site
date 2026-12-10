@@ -265,12 +265,12 @@ img { max-width: 100%; }
 .bcard { display: grid; gap: 0.5rem; align-content: start; min-width: 0; }
 .bcard h3 { font-size: 0.92rem; font-weight: 600; line-height: 1.25; overflow-wrap: anywhere; }
 .bcard .sub { color: var(--muted); font-size: 0.82rem; display: block; }
-.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(6.7rem, 1fr)); gap: 1.1rem 0.75rem; }
-.shelf { display: grid; grid-auto-flow: column; grid-auto-columns: 7.7rem; gap: 0.8rem; overflow-x: auto; padding-bottom: 0.6rem; scroll-snap-type: x proximity; }
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(7.4rem, 1fr)); gap: 1.1rem 0.75rem; }
+.shelf { display: grid; grid-auto-flow: column; grid-auto-columns: 8.5rem; gap: 0.8rem; overflow-x: auto; padding-bottom: 0.6rem; scroll-snap-type: x proximity; }
 .shelf > * { scroll-snap-align: start; }
 @media (min-width: 52rem) {
-  .grid { grid-template-columns: repeat(auto-fill, minmax(8.5rem, 1fr)); }
-  .shelf { grid-auto-columns: 9rem; }
+  .grid { grid-template-columns: repeat(auto-fill, minmax(9.4rem, 1fr)); }
+  .shelf { grid-auto-columns: 10rem; }
 }
 
 /* hero */
@@ -2828,10 +2828,10 @@ html.palixia-standalone .get-app-trigger, html.palixia-standalone .get-app-mobil
   scroll-snap-type: x proximity;
 }
 .shelf > * {
-  flex: 0 0 7.7rem;
-  width: 7.7rem;
+  flex: 0 0 8.5rem;
+  width: 8.5rem;
   min-width: 0;
-  max-width: 7.7rem;
+  max-width: 8.5rem;
   scroll-snap-align: start;
 }
 .shelf .bcard > div,
@@ -3318,8 +3318,8 @@ html.palixia-standalone .get-app-trigger, html.palixia-standalone .get-app-mobil
   .sechead { align-items: center; gap: .6rem; }
   .sechead .h2 { min-width: 0; font-size: clamp(1.18rem, 5vw, 1.45rem); }
   .sechead a { flex: none; font-size: .82rem; }
-  .grid { grid-template-columns: repeat(auto-fill, minmax(min(6.4rem, calc(50% - .5rem)), 1fr)); gap: .95rem .65rem; }
-  .shelf { grid-auto-columns: minmax(0, 7.35rem); gap: .7rem; margin-inline: 0; }
+  .grid { grid-template-columns: repeat(auto-fill, minmax(min(7rem, calc(50% - .5rem)), 1fr)); gap: .95rem .65rem; }
+  .shelf { grid-auto-columns: minmax(0, 8.1rem); gap: .7rem; margin-inline: 0; }
   .featured { grid-auto-columns: min(94%, 34rem); gap: .75rem; }
   .fcard { grid-template-columns: 5.6rem minmax(0, 1fr); gap: .8rem; padding: .8rem; }
   .fcard h3 { font-size: 1.12rem; }
@@ -5128,4 +5128,13 @@ body:has(.auth-experience):not(:has(.login-page)) .auth-page-shell {
   font-weight:750;
   line-height:1.35;
   white-space:nowrap;
+}
+
+
+/* Slightly roomier covers on narrow screens while preserving horizontal shelf scroll. */
+@media(max-width:42rem) {
+  .shelf > * { flex-basis: 8.1rem; width: 8.1rem; max-width: 8.1rem; }
+}
+@media(min-width:52rem) {
+  .shelf > * { flex-basis: 9.4rem; width: 9.4rem; max-width: 9.4rem; }
 }
