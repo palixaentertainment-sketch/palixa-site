@@ -13,6 +13,7 @@ import LikeButton from '@/components/LikeButton';
 import ProfileBadge from '@/components/ProfileBadge';
 import ReleaseJourney from '@/components/ReleaseJourney';
 import TipAuthor from '@/components/TipAuthor';
+import './book-detail.css';
 
 export default function BookPage() {
   const { id } = useParams();
@@ -41,7 +42,7 @@ export default function BookPage() {
     // differently named relationship can make a real book look unpublished/missing.
     const { data, error } = await supabase
       .from('books')
-      .select('id,author_id,title,description,cover_url,book_type,status,story_status,reads,read_adjustment,is_sample,genre_id,like_count')
+      .select('id,author_id,title,description,cover_url,book_type,status,story_status,reads,read_adjustment,is_sample,genre_id,like_count,updated_at')
       .eq('id', bookId)
       .maybeSingle();
 
@@ -184,6 +185,15 @@ export default function BookPage() {
   const first = live[0] || visible[0];
   const resumeId = progress && progress.chapter_id && live.some((c) => c.id === progress.chapter_id) ? progress.chapter_id : null;
   const readTarget = resumeId || (first && first.id);
+  const updatedAt = [book.updated_at, book.created_at, ...live.map((chapter) => chapter.updated_at || chapter.created_at)]
+    .filter(Boolean)
+    .sort((a, b) => new Date(b) - new Date(a))[0];
+  const updatedDate = updatedAt ? new Date(updatedAt) : null;
+  const updatedLabel = updatedDate && !Number.isNaN(updatedDate.getTime())
+    ? updatedDate.toLocaleDateString('en-US', updatedDate.getFullYear() === new Date().getFullYear()
+      ? { month: 'short', day: 'numeric' }
+      : { month: 'short', year: 'numeric' })
+    : '—';
 
   return (
     <>
@@ -195,57 +205,70 @@ export default function BookPage() {
         </p>
       )}
 
-      <div className="bhead">
+      <section className="book-detail-hero">
         <Cover b={{ ...book, author_name: author && author.name }} showTags={false} />
-        <div className="stack">
-          <p className="mono book-detail-eyebrow">{book.genres ? book.genres.name : 'Story'} <span>·</span> {(book.story_status || 'ongoing') === 'completed' ? 'Completed' : (book.story_status || 'ongoing') === 'hiatus' ? 'Hiatus' : 'Ongoing'}</p>
-          <h1 className="h1">{formatBookTitle(book.title)}</h1>
-          <p className="muted">by <Link className="linkbtn" href={'/author/' + (author ? author.username : '')}>{author ? author.name : 'Unknown'}</Link>{' '}<ProfileBadge type={authorBadge} /></p>
-          <dl className="facts">
-            <div><dt>Chapters</dt><dd>{live.length}</dd></div>
-            {totalWords !== null && <div><dt>Words</dt><dd>{fmtNum(totalWords)}</dd></div>}
-            <div><dt>Reads</dt><dd>{fmtNum(Math.max(0, Number(book.reads || 0) + Number(book.read_adjustment || 0)))}</dd></div>
-          </dl>
-        </div>
-      </div>
-
-      <div className="book-detail-actions">
-        {readTarget ? (
-          <Link className="btn book-read-primary" href={'/read/' + readTarget}>{resumeId ? 'Continue reading' : 'Read Now'}</Link>
-        ) : (
-          <button type="button" className="btn book-read-primary" disabled>No chapters yet</button>
-        )}
-        <div className="book-action-tools" aria-label="Book actions" style={{ gridTemplateColumns: 'repeat(5, minmax(0, 1fr))', gap: 'clamp(.18rem, 1.2vw, .45rem)' }}>
-          <LikeButton kind="book" id={book.id} count={book.like_count} authorId={book.author_id} className="book-action-tool" />
-          {first ? (
-            <Link className="book-action-tool" href={'/read/' + first.id + '#comments'} aria-label="Comment on this book">
-              <svg aria-hidden="true" viewBox="0 0 24 24" width="23" height="23" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M21 11.5a8.4 8.4 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.4 8.4 0 0 1-3.8-.9L3 21l1.9-5.7a8.4 8.4 0 0 1-.9-3.8A8.5 8.5 0 0 1 8.7 3.9a8.4 8.4 0 0 1 3.8-.9h.5a8.5 8.5 0 0 1 8 8z"/></svg>
-              <span>Comment</span>
-            </Link>
-          ) : (
-            <span className="book-action-tool" aria-disabled="true" style={{ opacity: .45 }}>
-              <svg aria-hidden="true" viewBox="0 0 24 24" width="23" height="23" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M21 11.5a8.4 8.4 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.4 8.4 0 0 1-3.8-.9L3 21l1.9-5.7a8.4 8.4 0 0 1-.9-3.8A8.5 8.5 0 0 1 8.7 3.9a8.4 8.4 0 0 1 3.8-.9h.5a8.5 8.5 0 0 1 8 8z"/></svg>
-              <span>Comment</span>
+        <div className="book-detail-hero-info">
+          <div className="book-detail-chips">
+            <span className="book-detail-chip book-detail-genre">{book.genres ? book.genres.name : 'Story'}</span>
+            <span className={'book-detail-chip book-detail-status ' + ((book.story_status || 'ongoing') === 'completed' ? 'is-completed' : (book.story_status || 'ongoing') === 'hiatus' ? 'is-hiatus' : 'is-ongoing')}>
+              {(book.story_status || 'ongoing') === 'completed' ? 'Completed' : (book.story_status || 'ongoing') === 'hiatus' ? 'Hiatus' : 'Ongoing'}
             </span>
-          )}
-          <button type="button" className="book-action-tool" onClick={shareBook} aria-label="Share book">
-            <svg aria-hidden="true" viewBox="0 0 24 24" width="23" height="23" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/></svg>
-            <span>Share</span>
-          </button>
-          <button type="button" className={'book-action-tool' + (saved ? ' on' : '')} aria-pressed={saved} onClick={toggleSave} aria-label={saved ? 'Remove saved book' : 'Save book'}>
-            <svg aria-hidden="true" viewBox="0 0 24 24" width="23" height="23" fill={saved ? 'currentColor' : 'none'} stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M6 3.75h12a1 1 0 0 1 1 1V21l-7-4.5L5 21V4.75a1 1 0 0 1 1-1Z"/></svg>
-            <span>{saved ? 'Saved' : 'Save'}</span>
-          </button>
+          </div>
+          <h1 className="book-detail-title">{formatBookTitle(book.title)}</h1>
+          <p className="book-detail-byline">by <Link href={'/author/' + (author ? author.username : '')}>{author ? author.name : 'Unknown'}</Link> <ProfileBadge type={authorBadge} /></p>
           {!isOwner && (
-            <button type="button" className={'book-action-tool' + (following ? ' on' : '')} aria-pressed={following} onClick={toggleFollow} aria-label={following ? 'Unfollow author' : 'Follow author'}>
-              <svg aria-hidden="true" viewBox="0 0 24 24" width="23" height="23" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="9" cy="8" r="4"/><path d="M3 21v-1a6 6 0 0 1 6-6h1"/><path d="M19 8v6M16 11h6"/></svg>
+            <button type="button" className={'book-detail-follow' + (following ? ' is-following' : '')} aria-pressed={following} onClick={toggleFollow}>
+              <svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                {following ? <path d="m5 12 4 4L19 6" /> : <><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" /><circle cx="9" cy="7" r="4" /><path d="M19 8v6M22 11h-6" /></>}
+              </svg>
               <span>{following ? 'Following' : 'Follow'}</span>
             </button>
           )}
-          {isOwner && <Link className="book-action-tool" href={'/dashboard/books/' + book.id}><span aria-hidden="true">✎</span><span>Edit</span></Link>}
+        </div>
+      </section>
+
+      <section className="book-detail-stats" aria-label="Story statistics">
+        <div><strong>{fmtNum(live.length)}</strong><span>Chapters</span></div>
+        {totalWords !== null && <div><strong>{fmtNum(totalWords)}</strong><span>Words</span></div>}
+        <div><strong>{fmtNum(Math.max(0, Number(book.reads || 0) + Number(book.read_adjustment || 0)))}</strong><span>Reads</span></div>
+        <div><strong>{updatedLabel}</strong><span>Updated</span></div>
+      </section>
+
+      <div className="book-detail-actions">
+        {readTarget ? (
+          <Link className="btn book-read-primary" href={'/read/' + readTarget}>
+            <svg aria-hidden="true" viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M3 4.5h5a4 4 0 0 1 4 4v12a3 3 0 0 0-3-3H3z" /><path d="M21 4.5h-5a4 4 0 0 0-4 4v12a3 3 0 0 1 3-3h6z" /></svg>
+            <span>{resumeId ? 'Continue reading' : 'Read Now'}</span>
+          </Link>
+        ) : (
+          <button type="button" className="btn book-read-primary" disabled>No chapters yet</button>
+        )}
+        <div className="book-detail-action-grid" aria-label="Book actions">
+          <LikeButton kind="book" id={book.id} count={book.like_count} authorId={book.author_id} className="book-detail-action" />
+          {first ? (
+            <Link className="book-detail-action" href={'/read/' + first.id + '#comments'} aria-label="Comment on this book">
+              <svg aria-hidden="true" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M21 11.5a8.4 8.4 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.4 8.4 0 0 1-3.8-.9L3 21l1.9-5.7a8.4 8.4 0 0 1-.9-3.8A8.5 8.5 0 0 1 8.7 3.9a8.4 8.4 0 0 1 3.8-.9h.5a8.5 8.5 0 0 1 8 8z" /></svg>
+              <span>Comment</span>
+            </Link>
+          ) : (
+            <span className="book-detail-action is-disabled" aria-disabled="true">
+              <svg aria-hidden="true" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M21 11.5a8.4 8.4 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.4 8.4 0 0 1-3.8-.9L3 21l1.9-5.7a8.4 8.4 0 0 1-.9-3.8A8.5 8.5 0 0 1 8.7 3.9a8.4 8.4 0 0 1 3.8-.9h.5a8.5 8.5 0 0 1 8 8z" /></svg>
+              <span>Comment</span>
+            </span>
+          )}
+          <button type="button" className="book-detail-action" onClick={shareBook} aria-label="Share book">
+            <svg aria-hidden="true" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="m22 2-7 20-4-9-9-4Z" /><path d="M22 2 11 13" /></svg>
+            <span>Share</span>
+          </button>
+          <button type="button" className={'book-detail-action' + (saved ? ' is-active' : '')} aria-pressed={saved} onClick={toggleSave} aria-label={saved ? 'Remove saved book' : 'Save book'}>
+            <svg aria-hidden="true" viewBox="0 0 24 24" width="22" height="22" fill={saved ? 'currentColor' : 'none'} stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M6 3.75h12a1 1 0 0 1 1 1V21l-7-4.5L5 21V4.75a1 1 0 0 1 1-1Z" /></svg>
+            <span>{saved ? 'Saved' : 'Save'}</span>
+          </button>
         </div>
         {user && user.id !== book.author_id && <button type="button" className="book-report-link" onClick={reportBook}>Report book</button>}
       </div>
+      {msg && <p className="msg-err" role="alert">{msg} {!user && <Link className="linkbtn" href={'/login?next=/book/' + id}>Log in</Link>}</p>}
+
       {resumeId && progress && <p className="fine">You are {progress.progress}% through this book.</p>}
       {msg && <p className="msg-err" role="alert">{msg} {!user && <Link className="linkbtn" href={'/login?next=/book/' + id}>Log in</Link>}</p>}
 
