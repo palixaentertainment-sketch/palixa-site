@@ -185,11 +185,9 @@ export default function BookPage() {
   const first = live[0] || visible[0];
   const resumeId = progress && progress.chapter_id && live.some((c) => c.id === progress.chapter_id) ? progress.chapter_id : null;
   const readTarget = resumeId || (first && first.id);
-  const latestChapterUpdate = live.reduce((latest, chapter) => {
-    const value = chapter.updated_at || chapter.created_at;
-    return value && (!latest || new Date(value) > new Date(latest)) ? value : latest;
-  }, null);
-  const updatedAt = latestChapterUpdate || book.updated_at || book.created_at;
+  const updatedAt = [book.updated_at, book.created_at, ...live.map((chapter) => chapter.updated_at || chapter.created_at)]
+    .filter(Boolean)
+    .sort((a, b) => new Date(b) - new Date(a))[0];
   const updatedDate = updatedAt ? new Date(updatedAt) : null;
   const updatedLabel = updatedDate && !Number.isNaN(updatedDate.getTime())
     ? updatedDate.toLocaleDateString('en-US', updatedDate.getFullYear() === new Date().getFullYear()
