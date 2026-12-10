@@ -1,0 +1,168 @@
+/* Palixia login refresh — scoped to the login route. The existing AuthHeader
+   continues to render the official Palixia logo asset. */
+.login-page {
+  max-width: 26.25rem;
+  gap: 1.35rem;
+  align-content: start;
+}
+.login-page .login-intro { text-align: center; display: grid; gap: .35rem; }
+.login-page .login-intro .h1 {
+  margin: 0;
+  font-size: clamp(1.9rem, 6vw, 2.15rem);
+  line-height: 1.2;
+  letter-spacing: -.045em;
+}
+.login-page .login-intro p { color: var(--muted); font-size: .94rem; }
+.login-alert {
+  padding: .8rem .9rem;
+  border: 1px solid #f2b8b2;
+  border-radius: 12px;
+  background: #fef3f2;
+  color: #b42318;
+  font-size: .86rem;
+  line-height: 1.45;
+  font-weight: 650;
+}
+.login-form {
+  display: grid;
+  gap: 1rem;
+  margin: 0;
+}
+.login-field { display: grid; gap: .45rem; }
+.login-field label {
+  color: var(--fg);
+  font-size: .86rem;
+  font-weight: 700;
+}
+.login-field-row { display:flex; align-items:center; justify-content:space-between; gap:.75rem; }
+.login-forgot {
+  padding: .35rem 0;
+  color: var(--accent);
+  font-size: .82rem;
+  font-weight: 700;
+}
+.login-field input {
+  width: 100%;
+  min-width: 0;
+  height: 3.25rem;
+  padding: 0 1rem;
+  border: 1.5px solid #8b7fb8;
+  border-radius: 13px;
+  background: #fff;
+  color: #1a1033;
+  font: inherit;
+  font-size: 16px;
+  outline: none;
+  transition: border-color .18s ease, box-shadow .18s ease;
+}
+.login-field input::placeholder { color: #6b6485; opacity: 1; }
+.login-field input:focus {
+  border-color: #7c3aed;
+  box-shadow: 0 0 0 3px rgba(196,181,253,.45);
+}
+.login-password-wrap { position:relative; display:flex; align-items:center; }
+.login-password-wrap input { padding-right:5rem; }
+.login-toggle {
+  position:absolute;
+  right:.45rem;
+  min-width:3.8rem;
+  min-height:2.75rem;
+  display:grid;
+  place-items:center;
+  border-radius:9px;
+  color:var(--accent);
+  font-size:.84rem;
+  font-weight:750;
+}
+.login-toggle:hover { background:#f7f3ff; }
+.login-submit {
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:.65rem;
+  width:100%;
+  min-height:3.4rem;
+  margin-top:.15rem;
+  padding:.8rem 1rem;
+  border:0;
+  border-radius:13px;
+  background:#5b21b6;
+  color:#fff;
+  font-size:1rem;
+  font-weight:750;
+  box-shadow:0 6px 16px rgba(91,33,182,.2);
+  transition:background .18s ease, transform .18s ease;
+}
+.login-submit:hover:not(:disabled) { background:#3b0f8c; transform:translateY(-1px); }
+.login-submit:disabled { cursor:wait; opacity:.8; }
+.login-spinner {
+  width:1.1rem;
+  height:1.1rem;
+  border:2px solid rgba(255,255,255,.4);
+  border-top-color:#fff;
+  border-radius:50%;
+  animation:login-spin .75s linear infinite;
+}
+@keyframes login-spin { to { transform:rotate(360deg); } }
+
+/* GoogleButton is shared with signup; reverse only its local visual order here. */
+.login-page .oauth {
+  display:flex;
+  flex-direction:column-reverse;
+  gap:1rem;
+  margin:0;
+}
+.login-page .oauth .btn {
+  width:100%;
+  min-height:3.35rem;
+  border:1.5px solid #b8aedd;
+  border-radius:13px;
+  background:#fff;
+  color:#1a1033;
+  font-size:.94rem;
+  font-weight:650;
+  gap:.7rem;
+}
+.login-page .oauth .btn:hover { background:#f7f5fd; }
+.login-page .orline { margin:0; }
+.login-footer {
+  display:grid;
+  justify-items:center;
+  gap:.8rem;
+  padding-top:.25rem;
+  text-align:center;
+}
+.login-signup { color:var(--muted); font-size:.9rem; }
+.login-signup a,.login-legal a { color:var(--accent); font-weight:750; }
+.login-legal {
+  max-width:19rem;
+  color:var(--muted);
+  font-size:.72rem;
+  line-height:1.55;
+}
+:root[data-theme="dark"] .login-field input {
+  border-color:#69558a;
+  background:#21182d;
+  color:#f6f0ff;
+}
+:root[data-theme="dark"] .login-field input::placeholder { color:#b9accb; }
+:root[data-theme="dark"] .login-toggle:hover { background:#302040; }
+:root[data-theme="dark"] .login-page .oauth .btn {
+  border-color:#49365e;
+  background:#21182d;
+  color:#f6f0ff;
+}
+:root[data-theme="dark"] .login-page .oauth .btn:hover { background:#302040; }
+:root[data-theme="dark"] .login-alert {
+  border-color:#713b42;
+  background:#321d24;
+  color:#ffb4ab;
+}
+@media(max-width:640px) {
+  .login-page { gap:1.2rem; }
+  .login-page .login-intro .h1 { font-size:1.9rem; }
+}
+@media(prefers-reduced-motion:reduce) {
+  .login-spinner { animation:none; }
+  .login-submit { transition:none; }
+}
