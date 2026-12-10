@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
+import PublishLink from '@/components/PublishLink';
 
 const PROMOTIONS = [
   {
@@ -113,7 +114,9 @@ export default function HomepagePromotionalBanners() {
             <span className="palixia-promo-eyebrow">{promotion.eyebrow}</span>
             <h2>{promotion.title}</h2>
             <p>{promotion.description}</p>
-            <Link className="palixia-promo-button" href={promotion.href}>{promotion.action}</Link>
+            {promotion.theme === 'publish'
+              ? <PublishLink className="palixia-promo-button">{promotion.action}</PublishLink>
+              : <Link className="palixia-promo-button" href={promotion.href}>{promotion.action}</Link>}
           </article>
         ))}
       </div>
