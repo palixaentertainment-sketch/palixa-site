@@ -5094,3 +5094,45 @@ body:has(.auth-experience) { padding-bottom:0; }
 @media(max-width:420px) {
   .profile-photo-picker { gap:.75rem; padding:1rem; }
 }
+
+
+/* Community Wall: a compact in-section switcher that does not add main navigation items. */
+.community-subnav {
+  display:flex; align-items:center; gap:.35rem; width:fit-content; max-width:100%;
+  padding:.28rem; border:1px solid var(--line); border-radius:999px;
+  background:var(--surface); box-shadow:0 4px 16px rgba(36,17,59,.04);
+}
+.community-subnav-link {
+  display:inline-flex; min-height:2.55rem; align-items:center; justify-content:center;
+  padding:.62rem 1.05rem; border-radius:999px; color:var(--muted);
+  font-size:.82rem; font-weight:750; text-decoration:none; white-space:nowrap;
+  transition:background .18s ease,color .18s ease;
+}
+.community-subnav-link:hover { color:var(--fg); background:rgba(151,105,214,.08); }
+.community-subnav-link.active {
+  color:#fff; background:linear-gradient(110deg,#9d70dc,#7948b5);
+  box-shadow:0 4px 10px rgba(124,77,184,.18);
+}
+.community-official-avatar {
+  display:block; width:2.7rem; height:2.7rem; flex:none; padding:.2rem;
+  border:1px solid rgba(151,105,214,.28); border-radius:50%;
+  background:var(--surface); object-fit:contain;
+}
+.community-compose-head .community-official-avatar { width:2.5rem; height:2.5rem; }
+.community-verified-check {
+  display:inline-block; width:1.05rem; height:1.05rem; flex:none; margin-left:.28rem;
+  padding:.12rem; border-radius:50%; background:#2684ff; color:#fff;
+  vertical-align:-.16rem;
+}
+.community-post-by > b { display:inline; }
+.community-post-by > .community-verified-check { vertical-align:-.2rem; }
+:root[data-theme="dark"] .community-subnav {
+  border-color:#40314f; background:#17121f; box-shadow:0 5px 18px rgba(0,0,0,.16);
+}
+:root[data-theme="dark"] .community-subnav-link.active {
+  background:linear-gradient(110deg,#9d70dc,#7948b5); color:#fff;
+}
+@media(max-width:640px) {
+  .community-subnav { width:100%; justify-content:space-between; }
+  .community-subnav-link { flex:1; min-width:0; padding:.58rem .55rem; font-size:.78rem; }
+}
