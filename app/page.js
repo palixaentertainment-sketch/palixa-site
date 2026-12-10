@@ -48,7 +48,6 @@ export default function Home() {
     };
     const handleInstalled = () => {
       setInstallPrompt(null);
-      setIsInstalledPwa(true);
       setInstallHelp('');
     };
     window.addEventListener('beforeinstallprompt', captureInstallPrompt);

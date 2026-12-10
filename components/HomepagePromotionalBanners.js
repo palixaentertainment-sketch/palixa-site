@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
+import Image from 'next/image';
 import { supabase, configured } from '@/lib/supabase';
 
 export default function HomepagePromotionalBanners() {
@@ -34,16 +35,16 @@ export default function HomepagePromotionalBanners() {
     };
   }, []);
 
-  // Preload promotional images so rotation does not interrupt the visible page.
+  // Preload only the next slide. Downloading every campaign image up front
+  // competes with book covers and other content on slower mobile connections.
   useEffect(() => {
-    if (typeof window === 'undefined') return;
-    banners.forEach((item) => {
-      if (!item?.image_url) return;
-      const image = new window.Image();
-      image.decoding = 'async';
-      image.src = item.image_url;
-    });
-  }, [banners]);
+    if (typeof window === 'undefined' || banners.length < 2) return;
+    const nextBanner = banners[(activeIndex + 1) % banners.length];
+    if (!nextBanner?.image_url) return;
+    const image = new window.Image();
+    image.decoding = 'async';
+    image.src = nextBanner.image_url;
+  }, [banners, activeIndex]);
 
   useEffect(() => {
     setActiveIndex((index) => Math.min(index, banners.length - 1));
@@ -62,7 +63,15 @@ export default function HomepagePromotionalBanners() {
   const banner = banners[activeIndex] || banners[0];
   const move = (direction) => setActiveIndex((index) => (index + direction + banners.length) % banners.length);
   const content = (
-    <img src={banner.image_url} alt={banner.alt_text || 'Palixia promotion'} loading="eager" fetchPriority="high" decoding="async" />
+    <Image
+      src={banner.image_url}
+      alt={banner.alt_text || 'Palixia promotion'}
+      fill
+      sizes="100vw"
+      priority
+      fetchPriority="high"
+      decoding="async"
+    />
   );
   const bannerLink = banner.link_url;
   const isInternalLink = bannerLink && bannerLink.startsWith('/') && !bannerLink.startsWith('//');
