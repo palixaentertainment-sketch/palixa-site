@@ -4,8 +4,22 @@ import ServiceWorkerRegistration from '@/components/ServiceWorkerRegistration';
 import VisitorTracker from '@/components/VisitorTracker';
 
 export const metadata = {
-  title: { default: 'Palixia', template: '%s | Palixia' },
+  metadataBase: new URL('https://www.palixia.com'),
+  title: { default: 'Palixia — Read & Publish Original Stories', template: '%s | Palixia' },
   description: 'Discover original stories from independent authors around the world. Read for free and publish your own stories for free on Palixia.',
+  robots: { index: true, follow: true },
+  openGraph: {
+    type: 'website',
+    url: 'https://www.palixia.com',
+    siteName: 'Palixia',
+    title: 'Palixia — Read & Publish Original Stories',
+    description: 'Discover original stories from independent authors around the world. Read for free and publish your own stories for free on Palixia.',
+  },
+  twitter: {
+    card: 'summary',
+    title: 'Palixia — Read & Publish Original Stories',
+    description: 'Discover original stories from independent authors around the world. Read for free and publish your own stories for free on Palixia.',
+  },
   icons: {
     icon: '/brand/icon-512.png',
     shortcut: '/brand/icon-512.png',
