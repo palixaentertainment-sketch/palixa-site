@@ -195,23 +195,24 @@ img { max-width: 100%; }
 .bn svg { width: 1.4rem; height: 1.4rem; }
 .bn[aria-current="page"] { color: var(--accent); }
 
-.foot { border-top: 1px solid var(--line); margin-top: 1rem; padding: 2.5rem 1rem 1.25rem; background: var(--surface); }
+.foot { border-top: 1px solid var(--line); margin-top: 1rem; padding: 2.25rem 1rem 1.25rem; background: var(--surface); }
 .foot-social-row { display: flex; justify-content: center; margin: 0 auto 2rem; }
-.foot-social-row .social-link { width: 4.5rem; height: 4.5rem; min-height: 4.5rem; padding: 0; border: 0; border-radius: 50%; background: #000; color: #fff; }
+.foot-social-row .social-links { gap: 1.1rem; }
+.foot-social-row .social-link { width: 4.25rem; height: 4.25rem; min-height: 4.25rem; padding: 0; border: 0; border-radius: 50%; background: #000; color: #fff; }
 .foot-social-row .social-link:hover { background: #171717; border-color: #171717; transform: translateY(-2px); }
-.foot-social-row .social-link svg { width: 2.5rem; height: 2.5rem; }
-.foot-nav { display: grid; justify-items: center; gap: 1rem; }
-.foot-nav-row { display: flex; justify-content: center; align-items: center; flex-wrap: wrap; gap: .75rem 1rem; }
-.foot-nav a { color: var(--fg); font-size: 1rem; font-weight: 650; text-decoration: none; }
+.foot-social-row .social-link svg { width: 2.25rem; height: 2.25rem; }
+.foot-nav { display: grid; justify-items: center; gap: 1.1rem; }
+.foot-nav-row, .foot-policy-row { display: flex; justify-content: center; align-items: center; flex-wrap: wrap; gap: .7rem 1.5rem; }
+.foot-nav a { color: var(--fg); font-size: .98rem; font-weight: 650; text-decoration: none; }
 .foot-nav a:hover { color: var(--accent); }
-.foot-nav-row > span { color: var(--accent); opacity: .8; }
-.foot-bottom { max-width: 76rem; margin: 2rem auto 0; padding-top: 1rem; border-top: 1px solid var(--line); text-align: center; }
-.foot-bottom p { margin: 0; color: var(--muted); }
+.foot-policy-row a { color: var(--muted); font-size: .82rem; font-weight: 450; text-decoration: none; }
+.foot-policy-row a:hover { color: var(--accent); }
+.foot-bottom { max-width: 76rem; margin: 1.65rem auto 0; padding-top: 1rem; border-top: 1px solid var(--line); text-align: center; }
+.foot-bottom p { margin: 0; color: var(--muted); font-size: .78rem; }
 @media (min-width: 52rem) {
-  .foot { padding: 3rem 2rem 1.5rem; }
-  .foot-social-row { margin-bottom: 2.25rem; }
+  .foot { padding: 2.75rem 2rem 1.5rem; }
+  .foot-social-row { margin-bottom: 2.1rem; }
   .foot-nav { gap: 1.25rem; }
-  .foot-nav a { font-size: 1.05rem; }
 }
 
 @media (min-width: 52rem) {
