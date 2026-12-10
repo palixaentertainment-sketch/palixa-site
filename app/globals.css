@@ -5094,3 +5094,20 @@ body:has(.auth-experience) { padding-bottom:0; }
 @media(max-width:420px) {
   .profile-photo-picker { gap:.75rem; padding:1rem; }
 }
+
+ 
+/* Keep the signup logo and heading visually connected, matching the login page. */
+body:has(.auth-experience):not(:has(.login-page)) .auth-experience .authbar .wrap {
+  padding-block: 1rem .2rem;
+}
+body:has(.auth-experience):not(:has(.login-page)) .auth-page-shell {
+  padding-top: .2rem;
+}
+@media (min-width:52rem) {
+  body:has(.auth-experience):not(:has(.login-page)) .auth-experience .authbar .wrap {
+    padding-block: 1.5rem .25rem;
+  }
+  body:has(.auth-experience):not(:has(.login-page)) .auth-page-shell {
+    padding-top: .5rem;
+  }
+}
