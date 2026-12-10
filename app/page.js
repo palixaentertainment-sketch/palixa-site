@@ -21,7 +21,6 @@ export default function Home() {
   const [data, setData] = useState(null);
   const [featuredStories, setFeaturedStories] = useState([]);
   const [freshStories, setFreshStories] = useState([]);
-  const [ongoingStories, setOngoingStories] = useState([]);
   const [quickReads, setQuickReads] = useState([]);
   const [readerPicks, setReaderPicks] = useState([]);
   const [originals, setOriginals] = useState([]);
@@ -190,12 +189,6 @@ export default function Home() {
     loadOptional('Fresh stories',
       () => supabase.from('book_cards').select(BOOK_CARD_FIELDS).order('created_at', { ascending: false }).limit(8),
       (freshData) => setFreshStories(freshData));
-    loadOptional('Ongoing and completed stories',
-      () => supabase.from('book_cards').select(BOOK_CARD_FIELDS)
-        .in('story_status', ['ongoing', 'completed'])
-        .order('reads', { ascending: false })
-        .limit(12),
-      (storyData) => setOngoingStories(storyData));
     loadOptional('Readers picks',
       () => supabase.from('book_cards').select(BOOK_CARD_FIELDS).order('reads', { ascending: false }).limit(40),
       (pickData) => setReaderPicks(pickData));
@@ -472,15 +465,6 @@ export default function Home() {
         <section className="home-shelf-section home-trending">
           <div className="sechead"><div><span className="home-section-kicker">WHAT READERS ARE INTO</span><h2 className="h2">🔥 Trending now</h2></div><Link href="/discover?sort=most_read">See all</Link></div>
           <div className="shelf home-book-shelf">{data.trending.map((b) => <BookCard key={b.id} b={b} />)}</div>
-        </section>
-      )}
-
-      {ongoingStories.length > 0 && (
-        <section className="home-shelf-section home-ongoing-section">
-          <div className="sechead"><div><span className="home-section-kicker">FOLLOW THEIR STORIES</span><h2 className="h2">Ongoing &amp; completed</h2></div><Link href="/discover">See all</Link></div>
-          <div className="shelf home-book-shelf home-ongoing-shelf">
-            {ongoingStories.map((b) => <BookCard key={b.id} b={b} showStoryStatus />)}
-          </div>
         </section>
       )}
 
