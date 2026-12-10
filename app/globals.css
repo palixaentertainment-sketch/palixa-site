@@ -5111,3 +5111,30 @@ body:has(.auth-experience):not(:has(.login-page)) .auth-page-shell {
     padding-top: .5rem;
   }
 }
+
+
+/* Homepage ongoing/completed shelf: compact horizontal book cards with status below metadata. */
+.home-ongoing-shelf { grid-auto-columns:9.4rem; gap:.85rem; }
+.home-ongoing-shelf .reader-book-card { min-width:0; align-content:start; }
+.home-ongoing-shelf .reader-book-cover .cover { aspect-ratio:3/4; }
+.home-ongoing-shelf .reader-book-status {
+  display:inline-flex;
+  justify-self:start;
+  align-items:center;
+  width:max-content;
+  max-width:100%;
+  margin-top:.12rem;
+  padding:.2rem .55rem;
+  border:1px solid transparent;
+  border-radius:999px;
+  font-size:.65rem;
+  font-weight:750;
+  line-height:1.35;
+  white-space:nowrap;
+}
+.home-ongoing-shelf .reader-book-status.ongoing { background:#e7f8ed; color:#176534; }
+.home-ongoing-shelf .reader-book-status.completed { background:#e8f0ff; color:#2453a6; }
+.home-ongoing-shelf .reader-book-status.hiatus { background:#fff4d9; color:#875d0a; }
+:root[data-theme="dark"] .home-ongoing-shelf .reader-book-status.ongoing { background:#163b27; color:#b8f3cb; }
+:root[data-theme="dark"] .home-ongoing-shelf .reader-book-status.completed { background:#1d3154; color:#c7ddff; }
+:root[data-theme="dark"] .home-ongoing-shelf .reader-book-status.hiatus { background:#493719; color:#ffe3a3; }
