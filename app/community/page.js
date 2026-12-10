@@ -7,6 +7,10 @@ import { useAuth } from '@/lib/auth';
 import Avatar from '@/components/Avatar';
 import { formatBookTitle } from '@/lib/format';
 
+function VerifiedCheck() {
+  return <svg className="community-verified-check" viewBox="0 0 20 20" role="img" aria-label="Verified account"><path d="m5.2 10.2 3.1 3.1 6.5-6.6" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" /></svg>;
+}
+
 const CATEGORIES = [
   ['all', 'All posts'],
   ['reading-room', 'Reading Room'],
@@ -60,7 +64,7 @@ export default function CommunityPage() {
     if (!configured) { setPosts([]); setLoadError(true); setLoadErrorMessage('Supabase is not configured in this deployment.'); return; }
     const { data, error: queryError } = await supabase
       .from('community_posts')
-      .select('id,user_id,category,topic,body,image_url,book_id,created_at,pinned_at,profiles!community_posts_user_id_fkey(name,username,avatar_url),books(id,title,book_type),community_likes(user_id),community_comments(id),community_like_adjustments(adjustment_count)')
+      .select('id,user_id,category,topic,body,image_url,book_id,created_at,pinned_at,profiles!community_posts_user_id_fkey(name,username,avatar_url,role),books(id,title,book_type),community_likes(user_id),community_comments(id),community_like_adjustments(adjustment_count)')
       .eq('status', 'visible')
       .order('created_at', { ascending: false })
       .limit(60);
@@ -293,15 +297,21 @@ export default function CommunityPage() {
     <div className="community stack">
       <section className="community-hero">
         <p className="mono">READ · PUBLISH · CONNECT</p>
-        <h1 className="h1">The Palixia Community</h1>
-        <p>A place for readers and writers to meet, exchange ideas, discover stories and support each other.</p>
+        <h1 className="h1">The Palixia Wall</h1>
+        <p>Updates from Palixia, writers and readers. Share what you are reading, creating or thinking about.</p>
         <div className="community-hero-actions">
           <a className="btn" href="#community-compose">Start a conversation</a>
           <Link className="btn community-hero-secondary" href="/groups">Explore reading groups</Link>
         </div>
       </section>
 
-      <section className="community-spaces" aria-label="Explore community spaces">
+      <nav className="community-subnav" aria-label="Community sections">
+        <a className="community-subnav-link active" href="/community" aria-current="page">Wall</a>
+        <Link className="community-subnav-link" href="/groups">Groups</Link>
+        <a className="community-subnav-link" href="#community-spaces">Discussions</a>
+      </nav>
+
+      <section className="community-spaces" id="community-spaces" aria-label="Explore community discussions">
         <div className="community-section-heading"><div><p className="mono">FIND YOUR PEOPLE</p><h2 className="h2">Explore the community</h2></div><span className="fine">Choose a conversation</span></div>
         <div className="community-space-grid">
           <button type="button" className="community-space-card" onClick={() => { setCategory('reading-room'); document.getElementById('community-feed')?.scrollIntoView({ behavior: 'smooth' }); }}><span className="community-space-icon">📖</span><b>Reading Room</b><span>Reviews, recommendations and book talk.</span></button>
@@ -325,8 +335,8 @@ export default function CommunityPage() {
         {user ? (
           <form className="stack" onSubmit={createPost}>
             <div className="community-compose-head">
-              <Avatar src={profile && profile.avatar_url} name={profile ? profile.name : 'You'} size="2.5rem" />
-              <span><b>{profile ? profile.name : 'Your account'}</b><span className="fine">Share something with the community</span></span>
+              {isActiveAdmin ? <img className="community-official-avatar" src="/brand/palixia-logo-clean.svg" alt="Palixia" /> : <Avatar src={profile && profile.avatar_url} name={profile ? profile.name : 'You'} size="2.5rem" />}
+              <span><b>{isActiveAdmin ? 'Palixia' : (profile ? profile.name : 'Your account')}</b>{isActiveAdmin && <VerifiedCheck />}<span className="fine">{isActiveAdmin ? 'Official account · Share an update' : 'Share something with the community'}</span></span>
             </div>
             <label className="sr-only" htmlFor="community-body">Your post</label>
             <input id="community-topic" className="in community-topic-input" type="text" maxLength={100} placeholder="Add a topic or title (optional)" value={topic} onChange={(e) => setTopic(e.target.value)} />
@@ -396,14 +406,15 @@ export default function CommunityPage() {
         )}
         {visiblePosts.map((post) => {
           const mine = user && post.user_id === user.id;
+          const official = post.profiles?.role === 'admin';
           const topComments = (comments[post.id] || []).filter((c) => !c.parent_id);
           return (
             <article className="community-post" id={"post-" + post.id} key={post.id}>
               <div className="community-post-head">
-                <Avatar src={post.profiles && post.profiles.avatar_url} name={post.profiles ? post.profiles.name : 'Reader'} size="2.7rem" />
+                {official ? <img className="community-official-avatar" src="/brand/palixia-logo-clean.svg" alt="Palixia" /> : <Avatar src={post.profiles && post.profiles.avatar_url} name={post.profiles ? post.profiles.name : 'Reader'} size="2.7rem" />}
                 <div className="community-post-by">
-                  <b>{post.profiles ? post.profiles.name : 'Reader'}</b>
-                  <span className="fine">{post.profiles ? '@' + post.profiles.username + ' · ' : ''}{timeLabel(post.created_at)}</span>
+                  <b>{official ? 'Palixia' : (post.profiles ? post.profiles.name : 'Reader')}</b>{official && <VerifiedCheck />}
+                  <span className="fine">{official ? 'Official account · ' : (post.profiles ? '@' + post.profiles.username + ' · ' : '')}{timeLabel(post.created_at)}</span>
                 </div>
                 <span className="community-category">{LABELS[post.category] || 'General Lounge'}</span>
               </div>
