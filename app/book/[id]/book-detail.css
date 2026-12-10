@@ -237,3 +237,75 @@
   .book-detail-stats span { font-size: .68rem; }
   .book-detail-action { min-height: 4.1rem; font-size: .78rem; }
 }
+
+
+/* Dark theme: keep the book page surfaces and controls in Palixia's night palette. */
+:root[data-theme="dark"] .book-detail-genre {
+  color: #e1d2ff;
+  background: #302247;
+}
+:root[data-theme="dark"] .book-detail-status.is-ongoing {
+  color: #a9edc4;
+  background: #173927;
+}
+:root[data-theme="dark"] .book-detail-status.is-completed {
+  color: #c3d9ff;
+  background: #1c3152;
+}
+:root[data-theme="dark"] .book-detail-status.is-hiatus {
+  color: #ffdda0;
+  background: #493719;
+}
+:root[data-theme="dark"] .book-detail-title,
+:root[data-theme="dark"] .book-detail-byline a {
+  color: var(--fg, #eee8fb);
+}
+:root[data-theme="dark"] .book-detail-byline {
+  color: var(--muted, #b0a4c7);
+}
+:root[data-theme="dark"] .book-detail-stats {
+  background: #1b1528;
+  border: 1px solid #342847;
+}
+:root[data-theme="dark"] .book-detail-stats > div + div {
+  border-left-color: #403452;
+}
+:root[data-theme="dark"] .book-detail-stats strong {
+  color: var(--fg, #eee8fb);
+}
+:root[data-theme="dark"] .book-detail-stats span {
+  color: var(--muted, #b0a4c7);
+}
+:root[data-theme="dark"] .book-detail-action {
+  border-color: #403452;
+  background: #1b1528;
+  color: #eee8fb;
+}
+:root[data-theme="dark"] .book-detail-action:hover {
+  background: #29203a;
+}
+:root[data-theme="dark"] .book-detail-action[aria-pressed="true"],
+:root[data-theme="dark"] .book-detail-action.is-active {
+  border-color: var(--accent, #b99aff);
+  color: var(--accent, #b99aff);
+}
+:root[data-theme="dark"] .book-detail-follow {
+  border-color: var(--accent, #b99aff);
+  color: var(--accent, #b99aff);
+}
+:root[data-theme="dark"] .book-detail-follow.is-following {
+  background: var(--accent, #b99aff);
+  color: #160d25;
+}
+:root[data-theme="dark"] .book-detail-page .book-read-primary {
+  background: #9d79e8;
+  color: #160d25;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, .28);
+}
+:root[data-theme="dark"] .book-detail-page .book-read-primary:hover {
+  background: #b99aff;
+  color: #160d25;
+}
+:root[data-theme="dark"] .book-detail-page .book-report-link {
+  color: #d1baff;
+}
