@@ -16,11 +16,9 @@ export default function Cover({ b, showTags = true }) {
   const author = b.author_name || (b.profiles && b.profiles.name) || '';
   const sum = Array.from(title).reduce((a, c) => a + c.charCodeAt(0), 0);
   const pair = PAIRS[sum % PAIRS.length];
-  const storyLabels = { ongoing: 'Ongoing', completed: 'Completed', hiatus: 'Hiatus' };
   const tags = (
     <span className="ctags">
       {b.book_type === 'comic' && <span className="ctag">Comic</span>}
-      <span className={'ctag ctag-story ' + (b.story_status || 'ongoing')}>{storyLabels[b.story_status] || 'Ongoing'}</span>
       {b.is_sample && <span className="ctag">Sample</span>}
     </span>
   );
