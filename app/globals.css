@@ -5141,3 +5141,131 @@ body:has(.auth-experience):not(:has(.login-page)) .auth-page-shell {
 @media(min-width:52rem) {
   .shelf > * { flex-basis: 9.4rem; width: 9.4rem; max-width: 9.4rem; }
 }
+
+
+/* Palixia branded swipeable homepage promotions. */
+.palixia-promo-carousel {
+  overflow:visible;
+  border:0;
+  background:transparent;
+  box-shadow:none;
+}
+.palixia-promo-track {
+  display:flex;
+  gap:14px;
+  overflow-x:auto;
+  padding:0 16px 2px;
+  scroll-snap-type:x mandatory;
+  scroll-behavior:smooth;
+  scrollbar-width:none;
+  -webkit-overflow-scrolling:touch;
+}
+.palixia-promo-track::-webkit-scrollbar { display:none; }
+.palixia-promo-card {
+  position:relative;
+  isolation:isolate;
+  flex:0 0 min(88%,480px);
+  min-height:258px;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  padding:1.6rem 1.35rem;
+  overflow:hidden;
+  border:1px solid rgba(255,255,255,.16);
+  border-radius:17px;
+  color:#fff;
+  text-align:center;
+  scroll-snap-align:center;
+  background-size:240% 240%;
+  animation:palixia-promo-gradient 9s ease infinite;
+}
+.palixia-promo-card::after {
+  content:"";
+  position:absolute;
+  z-index:-1;
+  width:14rem;
+  height:14rem;
+  right:-6rem;
+  bottom:-9rem;
+  border:1px solid rgba(255,255,255,.2);
+  border-radius:50%;
+  box-shadow:0 0 0 1.6rem rgba(255,255,255,.045),0 0 0 3.2rem rgba(255,255,255,.035);
+}
+.palixia-promo-card.competition { background-image:linear-gradient(125deg,#35205f,#7044a5,#50348e,#35205f); }
+.palixia-promo-card.discover { background-image:linear-gradient(125deg,#261b4c,#57418d,#7654b3,#261b4c); }
+.palixia-promo-card.publish { background-image:linear-gradient(125deg,#24183f,#49306f,#68439a,#24183f); }
+.palixia-promo-eyebrow {
+  margin-bottom:.7rem;
+  color:#e9dcff;
+  font-size:.66rem;
+  font-weight:800;
+  letter-spacing:.15em;
+}
+.palixia-promo-card h2 {
+  margin:0 0 .65rem;
+  color:#fff;
+  font-size:clamp(1.65rem,5vw,2.25rem);
+  font-weight:350;
+  line-height:1.12;
+  letter-spacing:-.045em;
+}
+.palixia-promo-card h2 em { font-weight:750; }
+.palixia-promo-card p {
+  max-width:27rem;
+  margin:0 0 1.15rem;
+  color:rgba(255,255,255,.9);
+  font-size:.88rem;
+  line-height:1.5;
+}
+.palixia-promo-card p strong { color:#fff; }
+.palixia-promo-button {
+  display:inline-flex;
+  min-height:2.7rem;
+  align-items:center;
+  justify-content:center;
+  padding:.7rem 1.2rem;
+  border-radius:999px;
+  background:#fff;
+  color:#39205f;
+  font-size:.72rem;
+  font-weight:850;
+  letter-spacing:.08em;
+  text-decoration:none;
+  transition:transform .18s ease,box-shadow .18s ease;
+}
+.palixia-promo-button:hover { transform:translateY(-2px); box-shadow:0 7px 18px rgba(17,8,34,.2); }
+.palixia-promo-button:focus-visible,
+.palixia-promo-dots button:focus-visible { outline:3px solid #d7baff; outline-offset:3px; }
+.palixia-promo-dots { display:flex; justify-content:center; align-items:center; gap:8px; margin-top:13px; }
+.palixia-promo-dots button {
+  width:8px;
+  height:8px;
+  min-width:8px;
+  min-height:8px;
+  padding:0;
+  border:0;
+  border-radius:99px;
+  background:#cfc8d8;
+  cursor:pointer;
+  transition:width .22s ease,background .22s ease;
+}
+.palixia-promo-dots button.active { width:22px; background:#7044a5; }
+@keyframes palixia-promo-gradient {
+  0%,100% { background-position:0% 50%; }
+  50% { background-position:100% 50%; }
+}
+:root[data-theme="dark"] .palixia-promo-dots button { background:#574b66; }
+:root[data-theme="dark"] .palixia-promo-dots button.active { background:#b995ed; }
+@media(max-width:38rem) {
+  .palixia-promo-carousel { margin:0 0 .6rem; }
+  .palixia-promo-track { padding-inline:14px; gap:12px; }
+  .palixia-promo-card { flex-basis:88%; min-height:245px; padding:1.35rem 1rem; border-radius:15px; }
+  .palixia-promo-card h2 { font-size:1.72rem; }
+  .palixia-promo-card p { max-width:24rem; font-size:.82rem; }
+}
+@media(prefers-reduced-motion:reduce) {
+  .palixia-promo-card { animation:none; }
+  .palixia-promo-track { scroll-behavior:auto; }
+  .palixia-promo-button { transition:none; }
+}
