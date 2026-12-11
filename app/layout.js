@@ -1,4 +1,5 @@
 import './globals.css';
+import './palixia-typography.css';
 import Providers from '@/components/Providers';
 import ServiceWorkerRegistration from '@/components/ServiceWorkerRegistration';
 import VisitorTracker from '@/components/VisitorTracker';
@@ -27,7 +28,7 @@ export default function RootLayout({ children }) {
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="" />
         <link
           rel="stylesheet"
-          href="https://fonts.googleapis.com/css2?family=DM+Mono&family=Instrument+Sans:wght@400;500;600;700;800;900&family=Literata:opsz,wght@7..72,400;7..72,600&display=swap"
+          href="https://fonts.googleapis.com/css2?family=DM+Mono&family=Inter:wght@400;500;600;700;800&family=Noto+Serif:wght@400;600;700&family=Literata:opsz,wght@7..72,400;7..72,600&display=swap"
         />
       </head>
       <body>
