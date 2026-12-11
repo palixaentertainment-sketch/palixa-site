@@ -147,8 +147,8 @@ export default function Home() {
       }
     })();
 
-    // Queue non-critical shelves until the first stories have rendered. This avoids
-    // sending a burst of catalogue requests while the visitor is waiting for the hero shelf.
+    // Load independent homepage shelves concurrently. Each section updates as soon
+    // as its own request finishes; one slow shelf no longer delays every section.
     const optionalTasks = [];
     let optionalQueueStarted = false;
     let personalizationTimer;
@@ -170,17 +170,9 @@ export default function Home() {
     const runOptionalQueue = () => {
       if (optionalQueueStarted) return;
       optionalQueueStarted = true;
-      const startQueue = async () => {
-        for (const task of optionalTasks) {
-          if (cancelled) break;
-          await task();
-        }
-      };
-      if (typeof window.requestIdleCallback === 'function') {
-        window.requestIdleCallback(() => { if (!cancelled) startQueue(); }, { timeout: 1400 });
-      } else {
-        window.setTimeout(() => { if (!cancelled) startQueue(); }, 900);
-      }
+      Promise.all(optionalTasks.map((task) => task())).catch((error) => {
+        if (!cancelled) console.warn('[Palixia home] Optional shelves could not load:', error);
+      });
     };
 
     loadOptional('Featured stories',
@@ -213,7 +205,8 @@ export default function Home() {
       return { data: selected ? [selected] : [], error: null };
     }, (creatorRows) => setCreatorBook(creatorRows[0] || null));
 
-
+    // Start secondary shelves immediately instead of waiting for trending to finish.
+    runOptionalQueue();
 
     // Personalized shelves are only requested for signed-in readers and run in the
     // background, so their larger queries never block the public homepage.
