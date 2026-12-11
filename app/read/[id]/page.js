@@ -22,6 +22,7 @@ export default function Reader() {
   const { id } = useParams();
   const { user, loading: authLoading } = useAuth();
   const [ch, setCh] = useState(undefined);
+  const [loadError, setLoadError] = useState('');
   const [book, setBook] = useState(null);
   const [sibs, setSibs] = useState([]);
   const [pages, setPages] = useState([]);
@@ -50,44 +51,55 @@ export default function Reader() {
 
   const fetchAll = useCallback(async () => {
     setCh(undefined);
-    // Fetch the chapter and its parent book in one PostgREST request.
-    // The previous two sequential requests added a full network round-trip
-    // before the reader could display anything.
-    const { data: row, error } = await supabase
-      .from('chapters')
-      .select('id,book_id,chapter_number,title,content,status,like_count,book:books!chapters_book_id_fkey(id,title,book_type,author_id,status)')
-      .eq('id', id)
-      .maybeSingle();
-    if (error || !row || !row.book) { setCh(null); return; }
-    const { book: b, ...data } = row;
+    setLoadError('');
+    try {
+      // Fetch the chapter and its parent book in one PostgREST request.
+      // This avoids an extra network round-trip before the reader can display.
+      const { data: row, error } = await supabase
+        .from('chapters')
+        .select('id,book_id,chapter_number,title,content,status,like_count,book:books!chapters_book_id_fkey(id,title,book_type,author_id,status)')
+        .eq('id', id)
+        .maybeSingle();
+      if (error || !row || !row.book) {
+        setLoadError(error ? 'The chapter could not load. Check your connection and try again.' : '');
+        setCh(null);
+        return;
+      }
+      const { book: b, ...data } = row;
 
-    // Render the chapter immediately; chapter navigation and comic pages
-    // continue loading in the background.
-    setBook(b);
-    setCh(data);
-    setPages([]);
-    setPagesLoaded(b.book_type !== 'comic');
+      // Render the chapter immediately; navigation and comic pages load separately.
+      setBook(b);
+      setCh(data);
+      setPages([]);
+      setPagesLoaded(b.book_type !== 'comic');
 
-    const requests = [
-      supabase.from('chapters').select('id,chapter_number,title,status')
-        .eq('book_id', data.book_id).order('chapter_number')
-        .then(({ data: all }) => {
-          const owner = user && user.id === b.author_id;
-          setSibs((all || []).filter((c) => owner || c.status === 'published'));
-        }),
-    ];
-    if (b.book_type === 'comic') {
-      requests.push(
-        supabase.from('chapter_pages').select('id,page_number,image_url,alt,width,height')
-          .eq('chapter_id', id).order('page_number')
-          .then(({ data: pg, error: pageError }) => {
-            setPages(pg || []);
-            setPagesLoaded(true);
-            if (pageError) setMsg('Some comic pages could not be loaded. Please try refreshing.');
-          })
-      );
+      const requests = [
+        supabase.from('chapters').select('id,chapter_number,title,status')
+          .eq('book_id', data.book_id).order('chapter_number')
+          .then(({ data: all, error: siblingError }) => {
+            if (siblingError) console.warn('[Palixia Reader] Chapter list could not load:', siblingError);
+            const owner = user && user.id === b.author_id;
+            setSibs((all || []).filter((c) => owner || c.status === 'published'));
+          }),
+      ];
+      if (b.book_type === 'comic') {
+        requests.push(
+          supabase.from('chapter_pages').select('id,page_number,image_url,alt,width,height')
+            .eq('chapter_id', id).order('page_number')
+            .then(({ data: pg, error: pageError }) => {
+              setPages(pg || []);
+              setPagesLoaded(true);
+              if (pageError) setMsg('Some comic pages could not be loaded. Please try refreshing.');
+            })
+        );
+      }
+      await Promise.all(requests);
+    } catch (error) {
+      console.error('[Palixia Reader] Chapter request failed:', error);
+      setLoadError('The chapter could not load. Check your connection and try again.');
+      setCh(null);
+      setPagesLoaded(true);
     }
-    await Promise.all(requests);
   }, [id, user]);
 
   useEffect(() => { fetchAll(); }, [fetchAll]);
@@ -224,7 +236,8 @@ export default function Reader() {
       <div className="reader" data-rtheme={theme}>
         <div className="wrap" style={{ padding: '2rem 16px', display: 'grid', gap: '1rem', justifyItems: 'start' }}>
           <p><b>We could not find that chapter.</b></p>
-          <p className="muted">It may have been removed, or it may not be published yet.</p>
+          <p className="muted">{loadError || 'It may have been removed, or it may not be published yet.'}</p>
+          {loadError && <button type="button" className="btn ghost" onClick={fetchAll}>Try again</button>}
           <Link className="btn" href="/discover">Discover Stories</Link>
         </div>
       </div>
