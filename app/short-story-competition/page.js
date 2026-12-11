@@ -1,5 +1,4 @@
 import Link from 'next/link';
-import Header from '@/components/Header';
 
 export const metadata = {
   title: 'January Short Story Competition 2027',
@@ -18,7 +17,6 @@ const rules = [
 export default function ShortStoryCompetitionPage() {
   return (
     <>
-      <Header />
       <main className="competition-page">
         <section className="competition-hero">
           <div className="competition-hero-inner">
