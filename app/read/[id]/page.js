@@ -80,6 +80,9 @@ export default function Reader() {
             if (siblingError) console.warn('[Palixia Reader] Chapter list could not load:', siblingError);
             const owner = user && user.id === b.author_id;
             setSibs((all || []).filter((c) => owner || c.status === 'published'));
+          }).catch((error) => {
+            console.warn('[Palixia Reader] Chapter list request failed:', error);
+            setSibs([]);
           }),
       ];
       if (b.book_type === 'comic') {
@@ -90,10 +93,14 @@ export default function Reader() {
               setPages(pg || []);
               setPagesLoaded(true);
               if (pageError) setMsg('Some comic pages could not be loaded. Please try refreshing.');
+            }).catch((error) => {
+              console.warn('[Palixia Reader] Comic pages request failed:', error);
+              setPagesLoaded(true);
+              setMsg('Some comic pages could not be loaded. Please try refreshing.');
             })
         );
       }
-      await Promise.all(requests);
+      await Promise.allSettled(requests);
     } catch (error) {
       console.error('[Palixia Reader] Chapter request failed:', error);
       setLoadError('The chapter could not load. Check your connection and try again.');
