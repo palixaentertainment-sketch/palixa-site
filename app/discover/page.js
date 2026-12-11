@@ -51,7 +51,7 @@ function Discover() {
     async function loadAvailableGenres() {
       // book_cards contains published books only, so categories without a published book stay hidden.
       const { data: books, error: booksError } = await supabase
-        .from('book_cards').select('genre_id').eq('book_type', 'text').not('genre_id', 'is', null);
+        .from('book_cards').select('genre_id').eq('book_type', 'text').not('genre_id', 'is', null).limit(500);
       if (booksError || !alive) return;
       const genreIds = [...new Set((books || []).map((book) => book.genre_id).filter(Boolean))];
       if (!genreIds.length) { setGenres([]); return; }
@@ -72,17 +72,33 @@ function Discover() {
         supabase.from('book_cards').select(BOOK_CARD_FIELDS).eq('book_type', 'text').order('created_at', { ascending: false }).limit(36),
         supabase.from('book_cards').select(BOOK_CARD_FIELDS).eq('book_type', 'text').eq('story_status', 'completed').order('created_at', { ascending: false }).limit(6),
       ]);
-      const updatedIds = [...new Set((chapterResult.data || []).map((chapter) => chapter.book_id).filter(Boolean))].slice(0, 6);
-      const updatedResult = updatedIds.length ? await supabase.from('book_cards').select(BOOK_CARD_FIELDS).eq('book_type', 'text').in('id', updatedIds) : { data: [], error: null };
       if (!alive) return;
-      const updatedById = new Map((updatedResult.data || []).map((book) => [book.id, book]));
       const seenAuthors = new Set();
       const recentByDifferentAuthors = (newestResult.data || []).filter((book) => {
         if (!book.author_id || seenAuthors.has(book.author_id)) return false;
         seenAuthors.add(book.author_id);
         return true;
       }).slice(0, 6);
-      setShelves({ featured: featuredResult.error ? [] : (featuredResult.data || []), updated: updatedIds.map((id) => updatedById.get(id)).filter(Boolean), newest: newestResult.error ? [] : recentByDifferentAuthors, completed: completedResult.error ? [] : (completedResult.data || []) });
+
+      // Show the shelves whose data has arrived; recently-updated stories have
+      // one extra lookup, so they must not hold the other shelves back.
+      setShelves((current) => ({
+        ...current,
+        featured: featuredResult.error ? [] : (featuredResult.data || []),
+        newest: newestResult.error ? [] : recentByDifferentAuthors,
+        completed: completedResult.error ? [] : (completedResult.data || []),
+      }));
+
+      const updatedIds = [...new Set((chapterResult.data || []).map((chapter) => chapter.book_id).filter(Boolean))].slice(0, 6);
+      const updatedResult = updatedIds.length
+        ? await supabase.from('book_cards').select(BOOK_CARD_FIELDS).eq('book_type', 'text').in('id', updatedIds)
+        : { data: [], error: null };
+      if (!alive) return;
+      const updatedById = new Map((updatedResult.data || []).map((book) => [book.id, book]));
+      setShelves((current) => ({
+        ...current,
+        updated: updatedIds.map((id) => updatedById.get(id)).filter(Boolean),
+      }));
     }
     loadShelves();
     return () => { alive = false; };
