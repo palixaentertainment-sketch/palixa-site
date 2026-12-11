@@ -34,16 +34,8 @@ export default function HomepagePromotionalBanners() {
     };
   }, []);
 
-  // Preload promotional images so rotation does not interrupt the visible page.
-  useEffect(() => {
-    if (typeof window === 'undefined') return;
-    banners.forEach((item) => {
-      if (!item?.image_url) return;
-      const image = new window.Image();
-      image.decoding = 'async';
-      image.src = item.image_url;
-    });
-  }, [banners]);
+  // Only the visible banner is fetched. Downloading every slide up front
+  // competed with book covers and reader content on mobile connections.
 
   useEffect(() => {
     setActiveIndex((index) => Math.min(index, banners.length - 1));
