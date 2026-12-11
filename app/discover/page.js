@@ -58,7 +58,9 @@ function Discover() {
       const { data } = await supabase.from('genres').select('*').in('id', genreIds).order('sort');
       if (alive) setGenres((data || []).filter((item) => item.slug !== 'comics'));
     }
-    loadAvailableGenres();
+    loadAvailableGenres().catch((error) => {
+      if (alive) console.warn('[Palixia Discover] Genres could not load:', error);
+    });
     return () => { alive = false; };
   }, []);
 
@@ -100,7 +102,9 @@ function Discover() {
         updated: updatedIds.map((id) => updatedById.get(id)).filter(Boolean),
       }));
     }
-    loadShelves();
+    loadShelves().catch((error) => {
+      if (alive) console.warn('[Palixia Discover] Shelves could not load:', error);
+    });
     return () => { alive = false; };
   }, []);
   function build(from) {
@@ -124,6 +128,11 @@ function Discover() {
       if (error) { setFailed(true); setRows([]); return; }
       setRows(data || []);
       setMore((data || []).length === PAGE);
+    }).catch((error) => {
+      if (!alive) return;
+      console.warn('[Palixia Discover] Search results could not load:', error);
+      setFailed(true);
+      setRows([]);
     });
     const term = q.trim().replace(/[%,()]/g, ' ');
     if (term && configured) {
@@ -139,11 +148,17 @@ function Discover() {
 
   async function loadMore() {
     setBusy(true);
-    const { data, error } = await build(rows.length);
-    setBusy(false);
-    if (error) { setFailed(true); return; }
-    setRows([...rows, ...(data || [])]);
-    setMore((data || []).length === PAGE);
+    try {
+      const { data, error } = await build(rows.length);
+      if (error) { setFailed(true); return; }
+      setRows((current) => [...(current || []), ...(data || [])]);
+      setMore((data || []).length === PAGE);
+    } catch (error) {
+      console.warn('[Palixia Discover] More stories could not load:', error);
+      setFailed(true);
+    } finally {
+      setBusy(false);
+    }
   }
 
   function submit(e) {
