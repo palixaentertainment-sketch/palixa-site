@@ -105,7 +105,7 @@ export default function ShortStoryCompetitionPage() {
           <Link href="/discover">Explore stories on Palixia <span aria-hidden="true">→</span></Link>
         </section>
       </main>
-      <style jsx>{`
+      <style>{`
         .competition-page { color:var(--fg); background:var(--bg); padding-bottom:3rem; }
         .competition-hero { overflow:hidden; position:relative; margin:1.2rem auto 0; width:min(100% - 2rem,72rem); border-radius:18px; color:#fff; background:radial-gradient(ellipse at 82% 18%,rgba(190,155,255,.25),transparent 34%),linear-gradient(120deg,#1c0d37 0%,#351267 58%,#5c2b9d 100%); }
         .competition-hero-inner { min-height:420px; position:relative; z-index:0; display:flex; flex-direction:column; justify-content:center; align-items:flex-start; padding:clamp(2rem,7vw,5.5rem); }
@@ -157,7 +157,7 @@ export default function ShortStoryCompetitionPage() {
         .competition-bottom h2 { max-width:680px; margin:0 auto; }
         .competition-bottom > p:not(.competition-section-kicker) { color:#675579; margin-top:.8rem; }
         .competition-bottom a { display:inline-flex; gap:.5rem; margin-top:1.1rem; color:#5b21b6; font-weight:700; font-size:.9rem; }
-        :global(:root[data-theme="dark"]) .competition-bottom { background:linear-gradient(135deg,#21172f,#302044); color:#f3ecfc; }
+        :root[data-theme="dark"] .competition-bottom { background:linear-gradient(135deg,#21172f,#302044); color:#f3ecfc; }
         :global(:root[data-theme="dark"]) .competition-bottom > p:not(.competition-section-kicker) { color:#c4b6d4; }
         :global(:root[data-theme="dark"]) .competition-bottom a { color:#d8c0ff; }
         @media(max-width:700px) {
