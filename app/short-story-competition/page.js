@@ -122,13 +122,13 @@ export default function ShortStoryCompetitionPage() {
         </section>
       </main>
       <style>{`
-        .competition-page{--cmp-gold:#f2c879;--cmp-purple:#6d28d9;--cmp-deep:#241044;max-width:720px;margin:0 auto;padding:16px 16px calc(var(--nav-h,76px) + 90px);color:var(--fg);background:var(--bg)}
+        .competition-page{--cmp-lav:#a78bfa;--cmp-purple:#6d28d9;--cmp-deep:#241044;max-width:720px;margin:0 auto;padding:16px 16px calc(var(--nav-h,76px) + 90px);color:var(--fg);background:var(--bg)}
         .competition-hero{position:relative;isolation:isolate;overflow:hidden;margin:0;border-radius:26px;color:#fff;background:radial-gradient(ellipse at 88% 12%,rgba(184,145,255,.30),transparent 38%),linear-gradient(135deg,#211039 0%,#3c176f 58%,#602c9d 100%)}
         .competition-hero-inner{position:relative;z-index:1;min-height:0;display:flex;flex-direction:column;align-items:flex-start;padding:30px 22px 26px}
         .competition-kicker{margin:0 0 18px;color:#e5d6ff;font-size:10px;font-weight:800;letter-spacing:.16em}
-        .competition-edition{display:inline-flex;align-items:center;gap:7px;margin:0 0 15px;padding:7px 11px;border:1px solid rgba(242,200,121,.55);border-radius:99px;background:rgba(242,200,121,.12);color:var(--cmp-gold);font-size:10px;font-weight:800;letter-spacing:.1em}
+        .competition-edition{display:inline-flex;align-items:center;gap:7px;margin:0 0 15px;padding:7px 11px;border:1px solid rgba(167,139,250,.55);border-radius:99px;background:rgba(167,139,250,.12);color:var(--cmp-lav);font-size:10px;font-weight:800;letter-spacing:.1em}
         .competition-hero h1{max-width:560px;font-family:var(--read,Georgia,serif);font-size:38px;line-height:1.08;letter-spacing:-.04em;font-weight:700}
-        .competition-hero h1 span{color:var(--cmp-gold);white-space:nowrap}
+        .competition-hero h1 span{color:var(--cmp-lav);white-space:nowrap}
         .competition-lead{max-width:490px;margin-top:13px;color:#e9def8;font-size:14px;line-height:1.65}
         .competition-hero-actions{display:flex;flex-wrap:wrap;gap:9px;margin-top:21px}
         .competition-primary,.competition-secondary{min-height:50px;display:inline-flex;align-items:center;justify-content:center;gap:9px;padding:0 17px;border-radius:14px;font-size:13px;font-weight:800;transition:transform .18s ease,background .18s ease}
@@ -136,7 +136,7 @@ export default function ShortStoryCompetitionPage() {
         .competition-secondary{border:1px solid rgba(255,255,255,.42);background:rgba(255,255,255,.08);color:#fff}
         .competition-primary:hover,.competition-secondary:hover{transform:translateY(-2px)}
         .competition-open-label{display:flex;align-items:center;gap:7px;margin-top:17px;color:#e6dcf4;font-size:12px}
-        .competition-open-label span{color:var(--cmp-gold)}
+        .competition-open-label span{color:var(--cmp-lav)}
         .competition-orbit{position:absolute;z-index:-1;border:1px solid rgba(226,207,255,.15);border-radius:50%;pointer-events:none}
         .competition-orbit-one{width:260px;height:260px;right:-70px;top:55px}
         .competition-orbit-two{width:390px;height:390px;right:-135px;top:-12px}
@@ -179,10 +179,10 @@ export default function ShortStoryCompetitionPage() {
         .competition-faq-list details[open] summary:after{content:'−'}
         .competition-faq-list details p{margin-top:9px;color:var(--muted);font-size:12px;line-height:1.7}
         .competition-bottom{margin:42px 0 0;padding:27px 19px;text-align:center;border-radius:26px;background:radial-gradient(ellipse at 90% 0%,rgba(185,145,255,.22),transparent 45%),linear-gradient(135deg,#241044,#4a1c7c);color:#fff}
-        .competition-bottom .competition-section-kicker{color:var(--cmp-gold)}
+        .competition-bottom .competition-section-kicker{color:var(--cmp-lav)}
         .competition-bottom h2{max-width:560px;margin:0 auto;font-size:27px}
         .competition-bottom>p:not(.competition-section-kicker){margin-top:10px;color:#d9c9ed;font-size:12px}
-        .competition-bottom a{display:inline-flex;gap:7px;margin-top:15px;color:var(--cmp-gold);font-size:13px;font-weight:800}
+        .competition-bottom a{display:inline-flex;gap:7px;margin-top:15px;color:var(--cmp-lav);font-size:13px;font-weight:800}
         .competition-sticky{position:fixed;left:12px;right:12px;bottom:calc(var(--nav-h,76px) + 10px);z-index:24;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:11px 13px;border:1px solid var(--line);border-radius:16px;background:var(--bg);box-shadow:0 10px 35px rgba(26,12,48,.18);opacity:0;visibility:hidden;transform:translateY(10px);transition:opacity .2s ease,transform .2s ease,visibility .2s}
         .competition-sticky.is-visible{opacity:1;visibility:visible;transform:translateY(0)}
         .competition-sticky div{min-width:0}

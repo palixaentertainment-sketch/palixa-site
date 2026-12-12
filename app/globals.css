@@ -5196,3 +5196,9 @@ body:has(.auth-experience):not(:has(.login-page)) .auth-page-shell {
 }
 :root[data-theme="dark"] .friday { background:linear-gradient(135deg,rgba(139,92,246,.22),rgba(139,92,246,.07)); border-color:rgba(167,139,250,.38); }
 @media(prefers-reduced-motion:reduce) { .friday { transition:none; } }
+
+
+/* Keep the homepage competition and Friday cards visually connected. */
+.home-featured-wrap { margin-bottom: -1rem; }
+.home-featured-promo { margin-bottom: 0; }
+.friday { margin-top: 0; margin-bottom: 16px; }
