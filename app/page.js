@@ -8,7 +8,7 @@ import { fmtNum, formatBookTitle } from '@/lib/format';
 import { genreStyle } from '@/lib/genres';
 import Cover from '@/components/Cover';
 import BookCard from '@/components/BookCard';
-import HomepagePromotionalBanners from '@/components/HomepagePromotionalBanners';
+import FeaturedBookHero from '@/components/FeaturedBookHero';
 import PalixiaDaily from '@/components/PalixiaDaily';
 
 // Keep catalogue list queries lean: the view also exposes computed chapter_count/search fields.
@@ -20,6 +20,7 @@ export default function Home() {
   const [installHelp, setInstallHelp] = useState('');
   const [data, setData] = useState(null);
   const [featuredStories, setFeaturedStories] = useState([]);
+  const [homepageFeaturedBook, setHomepageFeaturedBook] = useState(null);
   const [freshStories, setFreshStories] = useState([]);
   const [quickReads, setQuickReads] = useState([]);
   const [readerPicks, setReaderPicks] = useState([]);
@@ -175,6 +176,13 @@ export default function Home() {
       });
     };
 
+    loadOptional('Homepage featured book', async () => {
+      const { data: selection, error } = await supabase.from('homepage_featured_book').select('book_id').eq('id', true).maybeSingle();
+      if (error || !selection?.book_id) return { data: [], error };
+      const { data: selected, error: selectedError } = await supabase.from('book_cards').select(BOOK_CARD_FIELDS).eq('id', selection.book_id).maybeSingle();
+      if (selectedError) return { data: [], error: selectedError };
+      return { data: selected ? [selected] : [], error: null };
+    }, (rows) => setHomepageFeaturedBook(rows[0] || null));
     loadOptional('Featured stories',
       () => supabase.from('book_cards').select(BOOK_CARD_FIELDS).eq('featured', true).order('reads', { ascending: false }).limit(6),
       (featuredData) => setFeaturedStories(featuredData));
@@ -387,6 +395,8 @@ export default function Home() {
   }, [user?.id]);
 
   const featured = data && featuredStories.length ? featuredStories : data ? data.trending.slice(0, 3) : [];
+  const featuredHero = homepageFeaturedBook || null;
+  const featuredShelf = featured.filter((book) => book.id !== featuredHero?.id);
   const trendingIds = new Set((data?.trending || []).map((book) => book.id));
   // Keep the public discovery shelf varied: show at most one book per author.
   const visibleReaderPicks = [];
@@ -421,7 +431,8 @@ export default function Home() {
         </div>
       )}
 
-      <HomepagePromotionalBanners />
+      {featuredHero && <FeaturedBookHero book={featuredHero} />}
+
 
       <Link href="/discover" className="home-motion-banner" aria-label="Discover stories on Palixia" title="Discover stories">
         <div className="home-motion-track">
@@ -531,10 +542,10 @@ export default function Home() {
         </section>
       )}
 
-      {featured.length > 0 && (
+      {featuredShelf.length > 0 && (
         <section className="home-shelf-section">
           <div className="sechead"><div><span className="home-section-kicker">SELECTED FOR DISCOVERY</span><h2 className="h2">Featured stories</h2></div><Link href="/discover">Explore</Link></div>
-          <div className="shelf home-book-shelf">{featured.map((b) => <BookCard key={b.id} b={b} />)}</div>
+          <div className="shelf home-book-shelf">{featuredShelf.map((b) => <BookCard key={b.id} b={b} />)}</div>
         </section>
       )}
 
