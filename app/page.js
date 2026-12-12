@@ -9,7 +9,6 @@ import { genreStyle } from '@/lib/genres';
 import Cover from '@/components/Cover';
 import BookCard from '@/components/BookCard';
 import FeaturedBookHero from '@/components/FeaturedBookHero';
-import HomepagePromotionalBanners from '@/components/HomepagePromotionalBanners';
 import PalixiaDaily from '@/components/PalixiaDaily';
 
 // Keep catalogue list queries lean: the view also exposes computed chapter_count/search fields.
@@ -426,7 +425,6 @@ export default function Home() {
 
       {featuredHero && <FeaturedBookHero book={featuredHero} />}
 
-      <HomepagePromotionalBanners />
 
       <Link href="/discover" className="home-motion-banner" aria-label="Discover stories on Palixia" title="Discover stories">
         <div className="home-motion-track">
