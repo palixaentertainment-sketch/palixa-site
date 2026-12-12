@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import CompetitionExtras from '@/components/CompetitionExtras';
 
 export const metadata = {
   title: 'January Short Story Competition 2027',
@@ -18,7 +19,7 @@ export default function ShortStoryCompetitionPage() {
   return (
     <>
       <main className="competition-page">
-        <section className="competition-hero">
+        <section className="competition-hero" id="competition-top">
           <div className="competition-hero-inner">
             <p className="competition-kicker">PALIXIA PRESENTS · JANUARY 2027</p>
             <p className="competition-edition">THE JANUARY SHORT STORY COMPETITION</p>
@@ -28,7 +29,7 @@ export default function ShortStoryCompetitionPage() {
               <a className="competition-primary" href="#how-to-enter">How to enter <span aria-hidden="true">↓</span></a>
               <Link className="competition-secondary" href="/signup">Join Palixia</Link>
             </div>
-            <div className="competition-open-label"><span aria-hidden="true">✦</span> Open to writers worldwide</div>
+            <div className="competition-open-label"><span aria-hidden="true">•</span> Open to writers worldwide</div>
             <div className="competition-orbit competition-orbit-one" aria-hidden="true"></div>
             <div className="competition-orbit competition-orbit-two" aria-hidden="true"></div>
           </div>
@@ -94,6 +95,21 @@ export default function ShortStoryCompetitionPage() {
           </ol>
           <div className="competition-submit-note">Submissions open 7 January and close 7 February 2027.</div>
           <Link href="/signup" className="competition-primary competition-signup">Create your free account <span aria-hidden="true">→</span></Link>
+        </section>
+
+        <section className="competition-section competition-faq" id="questions">
+          <div className="competition-section-heading">
+            <p className="competition-section-kicker">GOOD TO KNOW</p>
+            <h2>Questions</h2>
+          </div>
+          <div className="competition-faq-list">
+            <details><summary>Can I enter from outside my country?</summary><p>Yes. The competition is open to writers anywhere in the world.</p></details>
+            <details><summary>Can I enter a story I’ve posted elsewhere?</summary><p>No. Your entry must be original and previously unpublished.</p></details>
+            <details><summary>Can I submit more than one story?</summary><p>No. Each writer may submit one story only.</p></details>
+            <details><summary>Can I use AI to write or edit my story?</summary><p>No. AI-generated and AI-assisted writing is not permitted at any stage of creating your entry.</p></details>
+            <details><summary>What language should I write in?</summary><p>Entries must be written in English.</p></details>
+            <details><summary>When do submissions close?</summary><p>Submissions close on 7 February 2027.</p></details>
+          </div>
         </section>
 
         <section className="competition-bottom">
