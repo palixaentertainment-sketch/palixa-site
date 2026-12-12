@@ -5171,7 +5171,7 @@ body:has(.auth-experience):not(:has(.login-page)) .auth-page-shell {
 /* Palixia Friday homepage feature card — compact sizing. */
 .friday {
   display:flex; align-items:center; gap:14px; width:100%; min-width:0;
-  margin:16px 0; padding:14px 16px; border-radius:18px;
+  margin:16px 0; padding:11px 16px; border-radius:18px;
   text-decoration:none; color:inherit;
   background:linear-gradient(135deg,rgba(139,92,246,.18),rgba(139,92,246,.04));
   border:1px solid rgba(167,139,250,.35);
