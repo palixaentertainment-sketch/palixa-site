@@ -92,7 +92,7 @@ function AdminPanel() {
   const [creatorError, setCreatorError] = useState('');
   const [creatorBusy, setCreatorBusy] = useState(false);
   const [homeFeaturedBooks, setHomeFeaturedBooks] = useState([]);
-  const [homeFeaturedSelection, setHomeFeaturedSelection] = useState('');
+  const [homeFeaturedSelection, setHomeFeaturedSelection] = useState(['', '', '']);
   const [homeFeaturedLoading, setHomeFeaturedLoading] = useState(true);
   const [homeFeaturedError, setHomeFeaturedError] = useState('');
   const [homeFeaturedBusy, setHomeFeaturedBusy] = useState(false);
@@ -102,7 +102,7 @@ function AdminPanel() {
     setHomeFeaturedError('');
     const [publishedResult, selectionResult] = await Promise.all([
       supabase.from('books').select('id').eq('status', 'published').limit(500),
-      supabase.from('homepage_featured_book').select('book_id').eq('id', true).maybeSingle(),
+      supabase.from('homepage_featured_books').select('position,book_id').order('position', { ascending: true }),
     ]);
     const publishedIds = (publishedResult.data || []).map(book => book.id);
     const bookResult = publishedResult.error
@@ -111,13 +111,12 @@ function AdminPanel() {
         ? await supabase.from('book_cards').select('id,title,author_name,cover_url').in('id', publishedIds).order('created_at', { ascending: false })
         : { data: [], error: null };
     if (bookResult.error || selectionResult.error) {
-      setHomeFeaturedError('Homepage Featured Book needs its database setup. Run supabase/homepage_featured_book.sql in Supabase SQL Editor, then refresh. Details: ' + (bookResult.error || selectionResult.error).message);
+      setHomeFeaturedError('Homepage featured carousel needs its database migration. Details: ' + (bookResult.error || selectionResult.error).message);
     } else {
       const rows = bookResult.data || [];
+      const currentByPosition = new Map((selectionResult.data || []).map(row => [Number(row.position), row.book_id]));
       setHomeFeaturedBooks(rows);
-      const current = selectionResult.data?.book_id || '';
-      const defaultHeaven = rows.find(b => String(b.title || '').trim().toLowerCase() === 'heaven baby');
-      setHomeFeaturedSelection(current || defaultHeaven?.id || '');
+      setHomeFeaturedSelection([1, 2, 3].map(position => currentByPosition.get(position) || ''));
     }
     setHomeFeaturedLoading(false);
   }, []);
@@ -125,14 +124,19 @@ function AdminPanel() {
   useEffect(() => { loadHomeFeatured(); }, [loadHomeFeatured]);
 
   async function saveHomeFeatured() {
+    const selectedIds = homeFeaturedSelection.filter(Boolean);
+    if (selectedIds.length !== 3 || new Set(selectedIds).size !== 3) {
+      setHomeFeaturedError('Choose three different published books before saving.');
+      return;
+    }
     setHomeFeaturedBusy(true);
     setHomeFeaturedError('');
     setMessage('');
-    const { error: saveError } = await supabase.rpc('admin_set_homepage_featured_book', { p_book_id: homeFeaturedSelection || null });
+    const { error: saveError } = await supabase.rpc('admin_set_homepage_featured_books', { p_book_ids: selectedIds });
     if (saveError) {
-      setHomeFeaturedError('Could not save the homepage featured book. Run supabase/homepage_featured_book.sql in Supabase SQL Editor first. Details: ' + saveError.message);
+      setHomeFeaturedError('Could not save the featured books: ' + saveError.message);
     } else {
-      setMessage('Homepage featured book updated.');
+      setMessage('Homepage featured carousel updated.');
       await loadHomeFeatured();
     }
     setHomeFeaturedBusy(false);
@@ -426,28 +430,38 @@ function AdminPanel() {
       <section className="stack">
 
       <section className="stack">
-        <div className="sechead"><h2 className="h2">Featured Homepage Book</h2><span className="badge">One story</span></div>
-        <p className="fine">Choose the single published book shown in the homepage hero above the other shelves. It stays selected until you change or clear it. This is separate from Creator of the Week and Featured Stories.</p>
+        <div className="sechead"><h2 className="h2">Homepage Featured Carousel</h2><span className="badge">3 stories</span></div>
+        <p className="fine">Choose the three published books that rotate in the homepage hero. Their order here is the order readers see. The selection stays in place until you change it.</p>
         {homeFeaturedError && <p className="msg-err" role="alert">{homeFeaturedError}</p>}
         {homeFeaturedLoading ? <p className="muted">Loading published books…</p> : !homeFeaturedError && <>
-          <div className="field">
-            <label htmlFor="homepage-featured-book">Select a published book</label>
-            <select id="homepage-featured-book" className="in" value={homeFeaturedSelection} onChange={e => setHomeFeaturedSelection(e.target.value)}>
-              <option value="">No featured book selected</option>
-              {homeFeaturedBooks.map(b => <option key={b.id} value={b.id}>{b.title} — {b.author_name}</option>)}
-            </select>
-          </div>
-          {homeFeaturedSelection && (() => {
-            const selected = homeFeaturedBooks.find(b => b.id === homeFeaturedSelection);
-            return selected ? <article className="panel row" style={{gap:'.85rem',alignItems:'center',padding:'.8rem',border:'1px solid var(--border, #ddd)',borderRadius:'.75rem'}}>
-              {selected.cover_url && <img src={selected.cover_url} alt="" loading="lazy" style={{width:64,height:86,objectFit:'cover',borderRadius:'.35rem'}}/>}
-              <div className="stack" style={{gap:'.2rem',minWidth:0}}><b>{selected.title}</b><span className="fine">{selected.author_name}</span><span className="fine">Homepage featured selection</span></div>
-            </article> : null;
-          })()}
-          <div className="row" style={{gap:'.5rem',flexWrap:'wrap'}}>
-            <button className="btn" type="button" onClick={saveHomeFeatured} disabled={homeFeaturedBusy}>{homeFeaturedBusy ? 'Saving…' : 'Save featured book'}</button>
-            <button className="btn ghost" type="button" onClick={() => setHomeFeaturedSelection('')} disabled={homeFeaturedBusy}>Clear selection</button>
-          </div>
+          {[0, 1, 2].map(index => (
+            <div className="field" key={index}>
+              <label htmlFor={'homepage-featured-book-' + (index + 1)}>Slide {index + 1}</label>
+              <select
+                id={'homepage-featured-book-' + (index + 1)}
+                className="in"
+                value={homeFeaturedSelection[index]}
+                onChange={e => setHomeFeaturedSelection(current => current.map((value, slot) => slot === index ? e.target.value : value))}
+              >
+                <option value="">Choose a published book…</option>
+                {homeFeaturedBooks.map(book => (
+                  <option key={book.id} value={book.id} disabled={homeFeaturedSelection.some((value, slot) => slot !== index && value === book.id)}>
+                    {book.title} — {book.author_name}
+                  </option>
+                ))}
+              </select>
+              {homeFeaturedSelection[index] && (() => {
+                const selected = homeFeaturedBooks.find(book => book.id === homeFeaturedSelection[index]);
+                return selected ? <article className="panel row" style={{gap:'.85rem',alignItems:'center',padding:'.8rem',border:'1px solid var(--border, #ddd)',borderRadius:'.75rem'}}>
+                  {selected.cover_url && <img src={selected.cover_url} alt="" loading="lazy" style={{width:54,height:72,objectFit:'cover',borderRadius:'.35rem'}}/>}
+                  <div className="stack" style={{gap:'.2rem',minWidth:0}}><b>{selected.title}</b><span className="fine">{selected.author_name}</span></div>
+                </article> : null;
+              })()}
+            </div>
+          ))}
+          <button className="btn" type="button" onClick={saveHomeFeatured} disabled={homeFeaturedBusy || homeFeaturedSelection.some(value => !value) || new Set(homeFeaturedSelection).size !== 3}>
+            {homeFeaturedBusy ? 'Saving…' : 'Save three featured books'}
+          </button>
         </>}
       </section>
 \n        <h2 className="h2">Creator of the Week</h2>
