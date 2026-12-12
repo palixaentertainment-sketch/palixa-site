@@ -201,7 +201,7 @@ export default function Home() {
       () => supabase.from('book_cards').select(BOOK_CARD_FIELDS).order('reads', { ascending: false }).limit(40),
       (pickData) => setReaderPicks(pickData));
     loadOptional('Quick reads',
-      () => supabase.from('book_cards').select(BOOK_CARD_FIELDS).eq('genre_slug', 'short-stories').order('reads', { ascending: false }).limit(8),
+      () => supabase.from('book_cards').select(BOOK_CARD_FIELDS).eq('genre_slug', 'short-stories').order('reads', { ascending: false }).limit(60),
       (quickReadData) => setQuickReads(quickReadData));
     loadOptional('Genres',
       () => supabase.from('genres').select('*').order('sort'),
@@ -210,7 +210,7 @@ export default function Home() {
         setGenres(genreData.filter((genre) => homepageGenreSlugs.has(genre.slug)));
       });
     loadOptional('Palixia Originals',
-      () => supabase.from('palixia_originals_home_cards_v2').select(BOOK_CARD_FIELDS).order('created_at', { ascending: false }).limit(8),
+      () => supabase.from('book_cards').select(BOOK_CARD_FIELDS).eq('author_id', 'd6d0c4c5-8714-4831-b579-8453ed9d9dbf').order('created_at', { ascending: false }).limit(60),
       (originalData) => setOriginals(originalData));
 
     loadOptional('Creator of the Week', async () => {
