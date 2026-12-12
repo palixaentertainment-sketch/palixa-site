@@ -201,8 +201,12 @@ export default function Home() {
       () => supabase.from('book_cards').select(BOOK_CARD_FIELDS).order('reads', { ascending: false }).limit(40),
       (pickData) => setReaderPicks(pickData));
     loadOptional('Quick reads',
-      () => supabase.from('book_cards').select(BOOK_CARD_FIELDS).eq('genre_slug', 'short-stories').order('reads', { ascending: false }).limit(8),
-      (quickReadData) => setQuickReads(quickReadData));
+      () => supabase.from('book_cards').select(BOOK_CARD_FIELDS).order('reads', { ascending: false }).limit(60),
+      (quickReadData) => setQuickReads(
+        (quickReadData || []).filter((book) =>
+          Array.isArray(book.tags) && book.tags.some((tag) => String(tag).trim().toLowerCase() === 'short books')
+        ).slice(0, 8)
+      ));
     loadOptional('Genres',
       () => supabase.from('genres').select('*').order('sort'),
       (genreData) => {
@@ -574,7 +578,7 @@ export default function Home() {
 
       {visibleQuickReads.length > 0 && (
         <section className="home-shelf-section home-quick-reads">
-          <div className="sechead"><div><span className="home-section-kicker">A STORY FOR YOUR SPARE MOMENTS</span><h2 className="h2">Quick reads</h2></div><Link href="/discover?genre=short-stories">More short stories</Link></div>
+          <div className="sechead"><div><span className="home-section-kicker">A STORY FOR YOUR SPARE MOMENTS</span><h2 className="h2">Quick reads</h2></div><Link href="/discover">Explore books</Link></div>
           <div className="shelf home-book-shelf">{visibleQuickReads.map((b) => <BookCard key={b.id} b={b} />)}</div>
         </section>
       )}
