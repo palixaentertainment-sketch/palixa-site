@@ -508,16 +508,39 @@ export default function Home() {
       )}
 
       {creatorBook && (
-        <section className="creator-week home-creator-week">
-          <div className="creator-week-copy">
-            <span className="home-section-kicker">A WRITER WORTH KNOWING</span>
-            <h2 className="h2">Creator of the week</h2>
-            <h3>{creatorBook.author_name || 'Meet a Palixia creator'}</h3>
-            <p className="fine">{formatBookTitle(creatorBook.title)}</p>
-            <p className="creator-week-description">{creatorBook.description || 'Discover this story on Palixia.'}</p>
-            <Link className="btn small" href={'/book/' + creatorBook.id}>Meet the creator</Link>
+        <section className="creator-week home-creator-week" aria-label="Creator of the week">
+          <span className="cr-badge">👑 Creator of the week</span>
+
+          <div className="cr-id">
+            <div className="cr-avatar">
+              {creatorBook.author_avatar ? (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img src={creatorBook.author_avatar} alt={creatorBook.author_name || 'Featured creator'} loading="lazy" decoding="async" />
+              ) : (
+                <span aria-hidden="true">{(creatorBook.author_name || 'P').trim().charAt(0).toUpperCase()}</span>
+              )}
+            </div>
+            <div className="cr-identity-copy">
+              <h3>{creatorBook.author_name || 'Meet a Palixia creator'}</h3>
+              <p>A writer worth knowing</p>
+            </div>
           </div>
-          <Link className="creator-week-cover" href={'/book/' + creatorBook.id} aria-label={'Read ' + formatBookTitle(creatorBook.title)}><Cover b={creatorBook} /></Link>
+
+          <Link className="cr-story" href={'/book/' + creatorBook.id} aria-label={'Read ' + formatBookTitle(creatorBook.title)}>
+            <div className="cr-cover">
+              <Cover b={creatorBook} showTags={false} />
+            </div>
+            <div className="cr-meta">
+              <small>Featured story</small>
+              <h4>{formatBookTitle(creatorBook.title)}</h4>
+              <p>{creatorBook.description || 'Discover this story on Palixia.'}</p>
+              <span className="cr-read">Read story <span aria-hidden="true">→</span></span>
+            </div>
+          </Link>
+
+          <Link className="cr-btn" href={creatorBook.author_username ? '/author/' + encodeURIComponent(creatorBook.author_username) : '/book/' + creatorBook.id}>
+            Meet the creator <span aria-hidden="true">→</span>
+          </Link>
         </section>
       )}
 
