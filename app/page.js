@@ -441,18 +441,14 @@ export default function Home() {
 
       {homepageFeaturedBooks.length > 0 && <FeaturedBookHero books={homepageFeaturedBooks} />}
 
-      <Link href="/fridays" className="home-fridays-card" aria-label="Explore Palixia Friday story hunts and investigations">
-        <span className="home-fridays-icon" aria-hidden="true">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
-            <circle cx="10.8" cy="10.8" r="6.8" />
-            <path d="m16 16 5 5M8.5 10.8h4.6M10.8 8.5v4.6" />
-          </svg>
-        </span>
-        <span className="home-fridays-copy">
+      <Link href="/fridays" className="friday" aria-label="Explore Palixia Friday story hunts">
+        <span className="friday-icon" aria-hidden="true">🔍</span>
+        <span className="friday-text">
+          <span className="friday-badge">Weekly · Every Friday</span>
           <strong>Palixia Friday</strong>
-          <small>Explore · Read · Solve — your weekly story hunt awaits.</small>
+          <span className="friday-description">Explore, read and solve your weekly story hunt.</span>
         </span>
-        <span className="home-fridays-arrow" aria-hidden="true">→</span>
+        <span className="friday-go" aria-hidden="true">→</span>
       </Link>
 
       {data && data.trending.length > 0 && (
