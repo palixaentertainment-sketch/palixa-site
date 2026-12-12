@@ -123,49 +123,52 @@ export default function Home() {
       console.warn('[Palixia home] Trending cache could not be read:', cacheError);
     }
 
-    // Fetch the primary homepage shelf first. Secondary sections never block it.
-    (async () => {
-      try {
-        const { data: trendingData, error: trendingError } = await supabase
-          .from('book_cards')
-          .select(BOOK_CARD_FIELDS)
-          .order('reads', { ascending: false })
-          .limit(8);
-        if (trendingError) throw trendingError;
-        if (cancelled) return;
-        const books = trendingData || [];
-        setData({ trending: books });
-        setFailed(false);
-        try {
-          window.localStorage.setItem(trendingCacheKey, JSON.stringify({ savedAt: Date.now(), books }));
-        } catch (cacheError) {
-          console.warn('[Palixia home] Trending cache could not be saved:', cacheError);
-        }
-        runOptionalQueue();
-      } catch (error) {
-        console.error('[Palixia home] Primary stories could not load:', error);
-        if (!cancelled && !hasCachedTrending) setFailed(true);
-        runOptionalQueue();
-      }
-    })();
-
+    // Public shelves use a short-lived local cache so returning readers see
+    // real book covers immediately while fresh data is fetched in the background.
+    // The cache is only a display shortcut; Supabase remains the source of truth.
     // Load independent homepage shelves concurrently. Each section updates as soon
     // as its own request finishes; one slow shelf no longer delays every section.
     const optionalTasks = [];
     let optionalQueueStarted = false;
     let personalizationTimer;
     const loadOptional = (label, queryFactory, apply) => {
+      const cacheKey = 'palixia-home-shelf-v2-' + label.toLowerCase().replace(/[^a-z0-9]+/g, '-');
+      let hasCachedData = false;
+
+      // Render a recent snapshot before waiting for the network.
+      try {
+        const cached = JSON.parse(window.localStorage.getItem(cacheKey) || 'null');
+        const isRecent = Number.isFinite(cached?.savedAt)
+          && Date.now() - cached.savedAt < 10 * 60 * 1000;
+        if (isRecent && Array.isArray(cached?.rows)) {
+          apply(cached.rows);
+          hasCachedData = true;
+        }
+      } catch (cacheError) {
+        console.warn('[Palixia home] ' + label + ' cache could not be read:', cacheError);
+      }
+
       optionalTasks.push(async () => {
         try {
           const { data: resultData, error } = await queryFactory();
           if (cancelled) return;
           if (error) {
             console.warn('[Palixia home] ' + label + ' could not load:', error);
+            if (label === 'Readers picks' && !hasCachedData) setFailed(true);
             return;
           }
-          apply(resultData || []);
+          const rows = resultData || [];
+          try {
+            window.localStorage.setItem(cacheKey, JSON.stringify({ savedAt: Date.now(), rows }));
+          } catch (cacheError) {
+            console.warn('[Palixia home] ' + label + ' cache could not be saved:', cacheError);
+          }
+          apply(rows);
         } catch (error) {
-          if (!cancelled) console.warn('[Palixia home] ' + label + ' could not load:', error);
+          if (!cancelled) {
+            console.warn('[Palixia home] ' + label + ' could not load:', error);
+            if (label === 'Readers picks' && !hasCachedData) setFailed(true);
+          }
         }
       });
     };
@@ -198,9 +201,15 @@ export default function Home() {
     loadOptional('Fresh stories',
       () => supabase.from('book_cards').select(BOOK_CARD_FIELDS).order('created_at', { ascending: false }).limit(8),
       (freshData) => setFreshStories(freshData));
+    // One popularity query now powers both Trending and Readers' picks,
+    // avoiding a duplicate request for the same ordered catalogue.
     loadOptional('Readers picks',
       () => supabase.from('book_cards').select(BOOK_CARD_FIELDS).order('reads', { ascending: false }).limit(40),
-      (pickData) => setReaderPicks(pickData));
+      (pickData) => {
+        setReaderPicks(pickData);
+        setData({ trending: pickData.slice(0, 8) });
+        setFailed(false);
+      });
     loadOptional('Romance books',
       () => supabase.from('book_cards').select(BOOK_CARD_FIELDS).eq('genre_slug', 'romance').order('reads', { ascending: false }).limit(8),
       (romanceData) => setRomanceBooks(romanceData));
