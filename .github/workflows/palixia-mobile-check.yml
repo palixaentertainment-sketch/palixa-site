@@ -1,0 +1,29 @@
+name: Palixia mobile checks
+
+on:
+  push:
+    branches: [mobile-expo-foundation]
+    paths:
+      - "mobile/**"
+      - ".github/workflows/palixia-mobile-check.yml"
+  pull_request:
+    branches: [main]
+    paths:
+      - "mobile/**"
+      - ".github/workflows/palixia-mobile-check.yml"
+
+jobs:
+  mobile:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: mobile
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - run: npm install
+      - run: npx expo install --check
+      - run: npm run typecheck
+      - run: npx expo export --platform android --output-dir dist-android

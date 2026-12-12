@@ -1,0 +1,24 @@
+{
+  "expo": {
+    "name": "Palixia",
+    "slug": "palixia",
+    "version": "1.0.0",
+    "scheme": "palixia",
+    "orientation": "portrait",
+    "userInterfaceStyle": "automatic",
+    "newArchEnabled": true,
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "com.palixia.app"
+    },
+    "android": {
+      "package": "com.palixia.app",
+      "adaptiveIcon": {
+        "backgroundColor": "#6D42C7"
+      }
+    },
+    "plugins": [
+      "expo-web-browser"
+    ]
+  }
+}
