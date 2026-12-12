@@ -100,10 +100,16 @@ function AdminPanel() {
   const loadHomeFeatured = useCallback(async () => {
     setHomeFeaturedLoading(true);
     setHomeFeaturedError('');
-    const [bookResult, selectionResult] = await Promise.all([
-      supabase.from('book_cards').select('id,title,author_name,cover_url,status').eq('status', 'published').order('created_at', { ascending: false }).limit(500),
+    const [publishedResult, selectionResult] = await Promise.all([
+      supabase.from('books').select('id').eq('status', 'published').limit(500),
       supabase.from('homepage_featured_book').select('book_id').eq('id', true).maybeSingle(),
     ]);
+    const publishedIds = (publishedResult.data || []).map(book => book.id);
+    const bookResult = publishedResult.error
+      ? publishedResult
+      : publishedIds.length
+        ? await supabase.from('book_cards').select('id,title,author_name,cover_url').in('id', publishedIds).order('created_at', { ascending: false })
+        : { data: [], error: null };
     if (bookResult.error || selectionResult.error) {
       setHomeFeaturedError('Homepage Featured Book needs its database setup. Run supabase/homepage_featured_book.sql in Supabase SQL Editor, then refresh. Details: ' + (bookResult.error || selectionResult.error).message);
     } else {
