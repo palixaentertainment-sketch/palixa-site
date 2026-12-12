@@ -441,20 +441,6 @@ export default function Home() {
 
       {homepageFeaturedBooks.length > 0 && <FeaturedBookHero books={homepageFeaturedBooks} />}
 
-
-      <Link href="/discover" className="home-motion-banner" aria-label="Discover stories on Palixia" title="Discover stories">
-        <div className="home-motion-track">
-          <div className="home-motion-content">
-            <span>Home for independent stories</span><i aria-hidden="true"></i>
-            <span>Read freely. Discover boldly.</span><i aria-hidden="true"></i>
-          </div>
-          <div className="home-motion-content" aria-hidden="true">
-            <span>Home for independent stories</span><i></i>
-            <span>Read freely. Discover boldly.</span><i></i>
-          </div>
-        </div>
-      </Link>
-
       <Link href="/fridays" className="home-fridays-card" aria-label="Explore Palixia Friday story hunts and investigations">
         <span className="home-fridays-icon" aria-hidden="true">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
