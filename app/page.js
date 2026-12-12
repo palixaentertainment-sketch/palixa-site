@@ -20,7 +20,7 @@ export default function Home() {
   const [installHelp, setInstallHelp] = useState('');
   const [data, setData] = useState(null);
   const [featuredStories, setFeaturedStories] = useState([]);
-  const [homepageFeaturedBook, setHomepageFeaturedBook] = useState(null);
+  const [homepageFeaturedBooks, setHomepageFeaturedBooks] = useState([]);
   const [freshStories, setFreshStories] = useState([]);
   const [quickReads, setQuickReads] = useState([]);
   const [readerPicks, setReaderPicks] = useState([]);
@@ -176,13 +176,21 @@ export default function Home() {
       });
     };
 
-    loadOptional('Homepage featured book', async () => {
-      const { data: selection, error } = await supabase.from('homepage_featured_book').select('book_id').eq('id', true).maybeSingle();
-      if (error || !selection?.book_id) return { data: [], error };
-      const { data: selected, error: selectedError } = await supabase.from('book_cards').select(BOOK_CARD_FIELDS).eq('id', selection.book_id).maybeSingle();
+    loadOptional('Homepage featured books', async () => {
+      const { data: selections, error } = await supabase
+        .from('homepage_featured_books')
+        .select('position,book_id')
+        .order('position', { ascending: true });
+      if (error || !selections?.length) return { data: [], error };
+      const ids = selections.map((selection) => selection.book_id).filter(Boolean);
+      const { data: selected, error: selectedError } = await supabase
+        .from('book_cards')
+        .select(BOOK_CARD_FIELDS)
+        .in('id', ids);
       if (selectedError) return { data: [], error: selectedError };
-      return { data: selected ? [selected] : [], error: null };
-    }, (rows) => setHomepageFeaturedBook(rows[0] || null));
+      const byId = new Map((selected || []).map((book) => [book.id, book]));
+      return { data: selections.map((selection) => byId.get(selection.book_id)).filter(Boolean), error: null };
+    }, (rows) => setHomepageFeaturedBooks(rows));
     loadOptional('Featured stories',
       () => supabase.from('book_cards').select(BOOK_CARD_FIELDS).eq('featured', true).order('reads', { ascending: false }).limit(6),
       (featuredData) => setFeaturedStories(featuredData));
@@ -395,8 +403,8 @@ export default function Home() {
   }, [user?.id]);
 
   const featured = data && featuredStories.length ? featuredStories : data ? data.trending.slice(0, 3) : [];
-  const featuredHero = homepageFeaturedBook || null;
-  const featuredShelf = featured.filter((book) => book.id !== featuredHero?.id);
+  const featuredBookIds = new Set(homepageFeaturedBooks.map((book) => book.id));
+  const featuredShelf = featured.filter((book) => !featuredBookIds.has(book.id));
   const trendingIds = new Set((data?.trending || []).map((book) => book.id));
   // Keep the public discovery shelf varied: show at most one book per author.
   const visibleReaderPicks = [];
@@ -431,7 +439,7 @@ export default function Home() {
         </div>
       )}
 
-      {featuredHero && <FeaturedBookHero book={featuredHero} />}
+      {homepageFeaturedBooks.length > 0 && <FeaturedBookHero books={homepageFeaturedBooks} />}
 
 
       <Link href="/discover" className="home-motion-banner" aria-label="Discover stories on Palixia" title="Discover stories">
