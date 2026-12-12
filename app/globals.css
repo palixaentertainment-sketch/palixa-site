@@ -5340,4 +5340,4 @@ body:has(.auth-experience):not(:has(.login-page)) .auth-page-shell {
 /* Keep the homepage competition and Friday cards visually connected. */
 .home-featured-wrap { margin-bottom: -1rem; }
 .home-featured-promo { margin-bottom: 0; }
-.friday { margin-top: 0; margin-bottom: 16px; }
+.friday { margin-top: 0; margin-bottom: 10px; }
