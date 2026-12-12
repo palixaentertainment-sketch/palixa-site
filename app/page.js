@@ -24,6 +24,7 @@ export default function Home() {
   const [freshStories, setFreshStories] = useState([]);
   const [quickReads, setQuickReads] = useState([]);
   const [readerPicks, setReaderPicks] = useState([]);
+  const [romanceBooks, setRomanceBooks] = useState([]);
   const [originals, setOriginals] = useState([]);
   const [genres, setGenres] = useState([]);
   const [continueReading, setContinueReading] = useState([]);
@@ -200,6 +201,9 @@ export default function Home() {
     loadOptional('Readers picks',
       () => supabase.from('book_cards').select(BOOK_CARD_FIELDS).order('reads', { ascending: false }).limit(40),
       (pickData) => setReaderPicks(pickData));
+    loadOptional('Romance books',
+      () => supabase.from('book_cards').select(BOOK_CARD_FIELDS).eq('genre_slug', 'romance').order('reads', { ascending: false }).limit(8),
+      (romanceData) => setRomanceBooks(romanceData));
     loadOptional('Quick reads',
       () => supabase.from('book_cards').select(BOOK_CARD_FIELDS).eq('genre_slug', 'short-stories').order('reads', { ascending: false }).limit(8),
       (quickReadData) => setQuickReads(quickReadData));
@@ -463,6 +467,13 @@ export default function Home() {
         <section className="home-shelf-section home-readers-picks">
           <div className="sechead"><div><span className="home-section-kicker">LOVED BY THE COMMUNITY</span><h2 className="h2">Readers’ picks</h2></div><Link href="/discover?sort=most_read">Explore</Link></div>
           <div className="shelf home-book-shelf">{visibleReaderPicks.map((b) => <BookCard key={b.id} b={b} />)}</div>
+        </section>
+      )}
+
+      {romanceBooks.length > 0 && (
+        <section className="home-shelf-section home-romance">
+          <div className="sechead"><div><span className="home-section-kicker">LOVE, LONGING & EVERYTHING BETWEEN</span><h2 className="h2">Romance</h2></div><Link href="/discover?genre=romance">Explore romance</Link></div>
+          <div className="shelf home-book-shelf">{romanceBooks.map((b) => <BookCard key={b.id} b={b} />)}</div>
         </section>
       )}
 
