@@ -8,6 +8,7 @@ import { fmtNum, formatBookTitle } from '@/lib/format';
 import { genreStyle } from '@/lib/genres';
 import Cover from '@/components/Cover';
 import BookCard from '@/components/BookCard';
+import FeaturedBookHero from '@/components/FeaturedBookHero';
 import HomepagePromotionalBanners from '@/components/HomepagePromotionalBanners';
 import PalixiaDaily from '@/components/PalixiaDaily';
 
@@ -387,6 +388,8 @@ export default function Home() {
   }, [user?.id]);
 
   const featured = data && featuredStories.length ? featuredStories : data ? data.trending.slice(0, 3) : [];
+  const featuredHero = featured[0] || null;
+  const featuredShelf = featured.filter((book) => book.id !== featuredHero?.id);
   const trendingIds = new Set((data?.trending || []).map((book) => book.id));
   // Keep the public discovery shelf varied: show at most one book per author.
   const visibleReaderPicks = [];
@@ -420,6 +423,8 @@ export default function Home() {
           <PublishLink className="btn">Publish your story</PublishLink>
         </div>
       )}
+
+      {featuredHero && <FeaturedBookHero book={featuredHero} />}
 
       <HomepagePromotionalBanners />
 
@@ -531,10 +536,10 @@ export default function Home() {
         </section>
       )}
 
-      {featured.length > 0 && (
+      {featuredShelf.length > 0 && (
         <section className="home-shelf-section">
           <div className="sechead"><div><span className="home-section-kicker">SELECTED FOR DISCOVERY</span><h2 className="h2">Featured stories</h2></div><Link href="/discover">Explore</Link></div>
-          <div className="shelf home-book-shelf">{featured.map((b) => <BookCard key={b.id} b={b} />)}</div>
+          <div className="shelf home-book-shelf">{featuredShelf.map((b) => <BookCard key={b.id} b={b} />)}</div>
         </section>
       )}
 
