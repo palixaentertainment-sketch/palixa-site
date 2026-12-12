@@ -122,10 +122,10 @@ export default function ShortStoryCompetitionPage() {
         </section>
       </main>
       <style>{`
-        .competition-page{--cmp-gold:#f2c879;--cmp-purple:#6d28d9;--cmp-deep:#241044;max-width:752px;margin:0 auto;padding:16px 16px calc(var(--nav-h,76px) + 90px);color:var(--fg);background:var(--bg)}
+        .competition-page{--cmp-gold:#f2c879;--cmp-purple:#6d28d9;--cmp-deep:#241044;max-width:720px;margin:0 auto;padding:16px 16px calc(var(--nav-h,76px) + 90px);color:var(--fg);background:var(--bg)}
         .competition-hero{position:relative;isolation:isolate;overflow:hidden;margin:0;border-radius:26px;color:#fff;background:radial-gradient(ellipse at 88% 12%,rgba(184,145,255,.30),transparent 38%),linear-gradient(135deg,#211039 0%,#3c176f 58%,#602c9d 100%)}
         .competition-hero-inner{position:relative;z-index:1;min-height:0;display:flex;flex-direction:column;align-items:flex-start;padding:30px 22px 26px}
-        .competition-kicker{margin:0 0:18px;color:#e5d6ff;font-size:10px;font-weight:800;letter-spacing:.16em}
+        .competition-kicker{margin:0 0 18px;color:#e5d6ff;font-size:10px;font-weight:800;letter-spacing:.16em}
         .competition-edition{display:inline-flex;align-items:center;gap:7px;margin:0 0 15px;padding:7px 11px;border:1px solid rgba(242,200,121,.55);border-radius:99px;background:rgba(242,200,121,.12);color:var(--cmp-gold);font-size:10px;font-weight:800;letter-spacing:.1em}
         .competition-hero h1{max-width:560px;font-family:var(--read,Georgia,serif);font-size:38px;line-height:1.08;letter-spacing:-.04em;font-weight:700}
         .competition-hero h1 span{color:var(--cmp-gold);white-space:nowrap}
