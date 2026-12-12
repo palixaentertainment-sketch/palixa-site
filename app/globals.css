@@ -5170,8 +5170,8 @@ body:has(.auth-experience):not(:has(.login-page)) .auth-page-shell {
 
 /* Palixia Friday homepage feature card — compact sizing. */
 .friday{
-  display:flex; align-items:center; gap:13px;
-  margin:0 0 16px; padding:13px 15px;
+  display:flex; align-items:center; gap:12px;
+  margin:0 0 16px; padding:10px 14px;
   border-radius:17px; text-decoration:none; color:inherit;
   background:linear-gradient(135deg,rgba(139,92,246,.18),rgba(139,92,246,.04));
   border:1px solid rgba(167,139,250,.35);
@@ -5181,7 +5181,7 @@ body:has(.auth-experience):not(:has(.login-page)) .auth-page-shell {
 .friday:hover{border-color:rgba(167,139,250,.7)}
 .friday:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
 .friday-icon{
-  flex:0 0 44px; height:44px; border-radius:13px;
+  flex:0 0 42px; height:42px; border-radius:13px;
   display:grid; place-items:center; font-size:20px; color:#fff;
   background:linear-gradient(135deg,#7c3aed,#5b21b6);
   box-shadow:0 0 16px rgba(124,58,237,.45);
@@ -5191,7 +5191,7 @@ body:has(.auth-experience):not(:has(.login-page)) .auth-page-shell {
   font-size:10.5px; font-weight:700; letter-spacing:.1em;
   text-transform:uppercase; color:#8b5cf6;
 }
-.friday-text h3{margin:2px 0; font-size:16px; line-height:1.35}
+.friday-text h3{margin:2px 0; font-size:16px; line-height:1.25}
 .friday-description{
   margin:0; font-size:13px; line-height:1.4; color:var(--muted);
   display:-webkit-box; -webkit-line-clamp:2;
