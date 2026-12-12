@@ -35,6 +35,8 @@ export default function ShortStoryCompetitionPage() {
           </div>
         </section>
 
+        <CompetitionExtras />
+
         <section className="competition-facts" aria-label="Competition details">
           <div className="competition-fact">
             <span className="competition-fact-label">PRIZE</span>
