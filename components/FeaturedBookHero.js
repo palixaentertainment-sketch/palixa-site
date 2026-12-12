@@ -61,9 +61,7 @@ export default function FeaturedBookHero({ book }) {
 
   return (
     <section className="home-featured-book" aria-labelledby="home-featured-title">
-      <div className="home-featured-heading">
-        <span className="home-section-kicker">FEATURED ON PALIXIA</span>
-      </div>
+      <p className="home-featured-eyebrow">Featured on Palixia</p>
       <article className="home-featured-card">
         <div className="home-featured-cover">
           <Cover b={book} showTags={false} />
