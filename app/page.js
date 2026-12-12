@@ -20,6 +20,7 @@ export default function Home() {
   const [installHelp, setInstallHelp] = useState('');
   const [data, setData] = useState(null);
   const [featuredStories, setFeaturedStories] = useState([]);
+  const [homepageFeaturedBook, setHomepageFeaturedBook] = useState(null);
   const [freshStories, setFreshStories] = useState([]);
   const [quickReads, setQuickReads] = useState([]);
   const [readerPicks, setReaderPicks] = useState([]);
@@ -175,6 +176,13 @@ export default function Home() {
       });
     };
 
+    loadOptional('Homepage featured book', async () => {
+      const { data: selection, error } = await supabase.from('homepage_featured_book').select('book_id').eq('id', true).maybeSingle();
+      if (error || !selection?.book_id) return { data: [], error };
+      const { data: selected, error: selectedError } = await supabase.from('book_cards').select(BOOK_CARD_FIELDS).eq('id', selection.book_id).maybeSingle();
+      if (selectedError) return { data: [], error: selectedError };
+      return { data: selected ? [selected] : [], error: null };
+    }, (rows) => setHomepageFeaturedBook(rows[0] || null));
     loadOptional('Featured stories',
       () => supabase.from('book_cards').select(BOOK_CARD_FIELDS).eq('featured', true).order('reads', { ascending: false }).limit(6),
       (featuredData) => setFeaturedStories(featuredData));
@@ -387,7 +395,7 @@ export default function Home() {
   }, [user?.id]);
 
   const featured = data && featuredStories.length ? featuredStories : data ? data.trending.slice(0, 3) : [];
-  const featuredHero = featured[0] || null;
+  const featuredHero = homepageFeaturedBook || null;
   const featuredShelf = featured.filter((book) => book.id !== featuredHero?.id);
   const trendingIds = new Set((data?.trending || []).map((book) => book.id));
   // Keep the public discovery shelf varied: show at most one book per author.
