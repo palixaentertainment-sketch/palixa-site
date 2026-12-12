@@ -437,16 +437,12 @@ export default function Home() {
       <Link href="/discover" className="home-motion-banner" aria-label="Discover stories on Palixia" title="Discover stories">
         <div className="home-motion-track">
           <div className="home-motion-content">
-            <span>READ · PUBLISH · CONNECT</span><i aria-hidden="true"></i>
-            <span>A home for independent stories</span><i aria-hidden="true"></i>
-            <span>Read freely. Discover something new.</span><i aria-hidden="true"></i>
-            <span>Support writers with Sparks</span><i aria-hidden="true"></i>
+            <span>Home for independent stories</span><i aria-hidden="true"></i>
+            <span>Read freely. Discover boldly.</span><i aria-hidden="true"></i>
           </div>
           <div className="home-motion-content" aria-hidden="true">
-            <span>READ · PUBLISH · CONNECT</span><i></i>
-            <span>A home for independent stories</span><i></i>
-            <span>Read freely. Discover something new.</span><i></i>
-            <span>Support writers with Sparks</span><i></i>
+            <span>Home for independent stories</span><i></i>
+            <span>Read freely. Discover boldly.</span><i></i>
           </div>
         </div>
       </Link>
