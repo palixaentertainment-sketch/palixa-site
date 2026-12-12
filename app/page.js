@@ -446,7 +446,7 @@ export default function Home() {
         <span className="friday-text">
           <span className="friday-badge">Weekly · Every Friday</span>
           <h3>Palixia Friday</h3>
-          <span className="friday-description">Explore, read and solve your weekly story hunt.</span>
+          <p>Explore, read and solve your weekly story hunt.</p>
         </span>
         <span className="friday-go" aria-hidden="true">→</span>
       </Link>
