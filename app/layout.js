@@ -7,6 +7,12 @@ import VisitorTracker from '@/components/VisitorTracker';
 export const metadata = {
   title: { default: 'Palixia', template: '%s | Palixia' },
   description: 'Discover original stories from independent authors around the world. Read for free and publish your own stories for free on Palixia.',
+  applicationName: 'Palixia',
+  appleWebApp: {
+    capable: true,
+    title: 'Palixia',
+    statusBarStyle: 'default',
+  },
   icons: {
     icon: '/brand/icon-512.png',
     shortcut: '/brand/icon-512.png',
@@ -17,7 +23,7 @@ export const metadata = {
 export const viewport = {
   width: 'device-width',
   initialScale: 1,
-  themeColor: '#ffffff',
+  themeColor: '#6d38c7',
 };
 
 export default function RootLayout({ children }) {
