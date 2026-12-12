@@ -404,19 +404,47 @@ export default function Home() {
 
   const featured = data && featuredStories.length ? featuredStories : data ? data.trending.slice(0, 3) : [];
   const featuredBookIds = new Set(homepageFeaturedBooks.map((book) => book.id));
-  const featuredShelf = featured.filter((book) => !featuredBookIds.has(book.id));
+
+  // Signed-out visitors should discover different books as they move down the
+  // homepage. Just Released is intentionally exempt because recency is its own
+  // useful signal and a newly released book may also be trending or featured.
+  const publicUsedBookIds = new Set();
+  if (!user) {
+    homepageFeaturedBooks.forEach((book) => publicUsedBookIds.add(book.id));
+    if (creatorBook?.id) publicUsedBookIds.add(creatorBook.id);
+  }
+
+  const takeDistinctPublicBooks = (books, limit = 8) => {
+    if (user) return (books || []).slice(0, limit);
+    const selected = [];
+    for (const book of books || []) {
+      if (!book?.id || publicUsedBookIds.has(book.id)) continue;
+      publicUsedBookIds.add(book.id);
+      selected.push(book);
+      if (selected.length >= limit) break;
+    }
+    return selected;
+  };
+
   const trendingIds = new Set((data?.trending || []).map((book) => book.id));
-  // Keep the public discovery shelf varied: show at most one book per author.
+  const visibleTrending = takeDistinctPublicBooks(data?.trending || []);
   const visibleReaderPicks = [];
   const seenPickAuthors = new Set();
   for (const book of readerPicks) {
-    if (trendingIds.has(book.id)) continue;
+    if ((!user && publicUsedBookIds.has(book.id)) || (user && trendingIds.has(book.id))) continue;
     const authorKey = book.author_id || (book.author_name || '').trim().toLowerCase() || book.id;
     if (seenPickAuthors.has(authorKey)) continue;
     seenPickAuthors.add(authorKey);
     visibleReaderPicks.push(book);
+    if (!user) publicUsedBookIds.add(book.id);
     if (visibleReaderPicks.length === 8) break;
   }
+
+  const visibleQuickReads = takeDistinctPublicBooks(quickReads);
+  const featuredShelf = takeDistinctPublicBooks(
+    featured.filter((book) => !featuredBookIds.has(book.id))
+  );
+  const visibleOriginals = takeDistinctPublicBooks(originals);
   const picks = user ? (recommended.length ? recommended : (data ? data.trending.slice(0, 8) : [])) : [];
 
   return (
@@ -451,10 +479,10 @@ export default function Home() {
         <span className="friday-go" aria-hidden="true">→</span>
       </Link>
 
-      {data && data.trending.length > 0 && (
+      {visibleTrending.length > 0 && (
         <section className="home-shelf-section home-trending">
           <div className="sechead"><div><span className="home-section-kicker">WHAT READERS ARE INTO</span><h2 className="h2">🔥 Trending now</h2></div><Link href="/discover?sort=most_read">See all</Link></div>
-          <div className="shelf home-book-shelf">{data.trending.map((b) => <BookCard key={b.id} b={b} />)}</div>
+          <div className="shelf home-book-shelf">{visibleTrending.map((b) => <BookCard key={b.id} b={b} />)}</div>
         </section>
       )}
 
@@ -544,10 +572,10 @@ export default function Home() {
         </section>
       )}
 
-      {quickReads.length > 0 && (
+      {visibleQuickReads.length > 0 && (
         <section className="home-shelf-section home-quick-reads">
           <div className="sechead"><div><span className="home-section-kicker">A STORY FOR YOUR SPARE MOMENTS</span><h2 className="h2">Quick reads</h2></div><Link href="/discover?genre=short-stories">More short stories</Link></div>
-          <div className="shelf home-book-shelf">{quickReads.map((b) => <BookCard key={b.id} b={b} />)}</div>
+          <div className="shelf home-book-shelf">{visibleQuickReads.map((b) => <BookCard key={b.id} b={b} />)}</div>
         </section>
       )}
 
@@ -558,10 +586,10 @@ export default function Home() {
         </section>
       )}
 
-      {originals.length > 0 && (
+      {visibleOriginals.length > 0 && (
         <section className="home-shelf-section palixia-originals">
           <div className="sechead"><div><span className="home-section-kicker">MADE AT PALIXIA</span><h2 className="h2">Palixia Originals</h2></div><Link href="/discover">Explore stories</Link></div>
-          <div className="shelf home-book-shelf">{originals.map((b) => <BookCard key={b.id} b={b} badge="PALIXIA ORIGINAL" />)}</div>
+          <div className="shelf home-book-shelf">{visibleOriginals.map((b) => <BookCard key={b.id} b={b} badge="PALIXIA ORIGINAL" />)}</div>
         </section>
       )}
 
