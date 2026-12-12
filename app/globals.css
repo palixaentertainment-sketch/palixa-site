@@ -5341,3 +5341,13 @@ body:has(.auth-experience):not(:has(.login-page)) .auth-page-shell {
 .home-featured-wrap { margin-bottom: -1rem; }
 .home-featured-promo { margin-bottom: 0; }
 .friday { margin-top: 0; margin-bottom: 10px; }
+
+/* Keep only the Palixia Friday-to-Trending gap at 32px.
+   The remaining homepage sections retain their existing grid spacing. */
+.friday {
+  margin-bottom: calc(32px - clamp(1.65rem, 4vw, 2.6rem));
+}
+.friday + .home-trending {
+  margin-top: 0;
+  padding-top: 0;
+}
