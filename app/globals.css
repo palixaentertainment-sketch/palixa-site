@@ -5286,7 +5286,7 @@ body:has(.auth-experience):not(:has(.login-page)) .auth-page-shell {
 .home-featured-trophy { flex:0 0 auto; font-size:2.5rem; filter:drop-shadow(0 4px 8px rgba(0,0,0,.35)); }
 .home-featured-promo-copy { flex:1; min-width:0; }
 .home-featured-promo-copy strong { display:block; font-size:1rem; font-weight:800; line-height:1.25; }
-.home-featured-promo-copy em { display:block; color:#fde047; font-size:1.12rem; font-style:normal; }
+.home-featured-promo-copy em { display:block; color:#F5C842; font-size:1.12rem; font-style:normal; }
 .home-featured-promo-copy small { display:block; margin-top:4px; color:#ede9fe; font-size:.8rem; font-style:italic; }
 .home-featured-learn { flex:none; padding:10px 13px; border:2px solid #fff; border-radius:12px; color:#fff; font-size:.82rem; font-weight:750; white-space:nowrap; }
 @media(min-width:560px) {
