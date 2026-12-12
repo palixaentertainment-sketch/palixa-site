@@ -426,11 +426,12 @@ export default function Home() {
     return selected;
   };
 
+  const trendingIds = new Set((data?.trending || []).map((book) => book.id));
   const visibleTrending = takeDistinctPublicBooks(data?.trending || []);
   const visibleReaderPicks = [];
   const seenPickAuthors = new Set();
   for (const book of readerPicks) {
-    if (!user && publicUsedBookIds.has(book.id)) continue;
+    if ((!user && publicUsedBookIds.has(book.id)) || (user && trendingIds.has(book.id))) continue;
     const authorKey = book.author_id || (book.author_name || '').trim().toLowerCase() || book.id;
     if (seenPickAuthors.has(authorKey)) continue;
     seenPickAuthors.add(authorKey);
