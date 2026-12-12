@@ -67,24 +67,24 @@ export default function FeaturedBookHero({ book }) {
       <article className="home-featured-card">
         <div className="home-featured-cover">
           <Cover b={book} showTags={false} />
-          <div className="home-featured-cover-shade" aria-hidden="true" />
-          <div className="home-featured-actions">
-            <Link className="home-featured-read" href={'/book/' + book.id}>▶ <span>Start reading</span></Link>
-            <button className="home-featured-save" type="button" onClick={toggleSave} disabled={saving} aria-pressed={saved}>
-              {saving ? 'Saving…' : saved ? '✓ Saved' : '＋ Save'}
-            </button>
-          </div>
         </div>
         <div className="home-featured-info">
           <span className="home-featured-genre">{book.genre_name || 'Featured story'}</span>
           <h2 id="home-featured-title">{formatBookTitle(book.title)}</h2>
-          {book.author_name && <p>by {book.author_name}</p>}
+          {book.author_name && <p className="home-featured-author">by {book.author_name}</p>}
+          {book.description && <p className="home-featured-synopsis">{book.description}</p>}
+          <div className="home-featured-actions">
+            <Link className="home-featured-read" href={'/book/' + book.id}>Read now</Link>
+            <button className="home-featured-save" type="button" onClick={toggleSave} disabled={saving} aria-pressed={saved}>
+              {saving ? 'Saving…' : saved ? 'Saved' : '＋ Save'}
+            </button>
+          </div>
+          {message && (
+            <p className="home-featured-message" role="status">
+              {message} {!user && <Link href="/login">Sign in</Link>}
+            </p>
+          )}
         </div>
-        {message && (
-          <p className="home-featured-message" role="status">
-            {message} {!user && <Link href="/login">Sign in</Link>}
-          </p>
-        )}
       </article>
     </section>
   );
