@@ -8,6 +8,7 @@ import { getVisitorSessionId } from '@/lib/visitorSession';
 import { friendly } from '@/lib/errors';
 import LikeButton from '@/components/LikeButton';
 import Comments from '@/components/Comments';
+import TipAuthor from '@/components/TipAuthor';
 import { cleanRichHtml, richTextToDisplayHtml } from '@/lib/richText';
 import { formatBookTitle } from '@/lib/format';
 import '../reader-immersive.css';
@@ -25,6 +26,7 @@ export default function Reader() {
   const [ch, setCh] = useState(undefined);
   const [loadError, setLoadError] = useState('');
   const [book, setBook] = useState(null);
+  const [authorProfile, setAuthorProfile] = useState(null);
   const [sibs, setSibs] = useState([]);
   const [pages, setPages] = useState([]);
   const [pagesLoaded, setPagesLoaded] = useState(false);
@@ -84,11 +86,15 @@ export default function Reader() {
 
       // Render the chapter immediately; navigation and comic pages load separately.
       setBook(b);
+      setAuthorProfile(null);
       setCh(data);
       setPages([]);
       setPagesLoaded(b.book_type !== 'comic');
 
       const requests = [
+        supabase.from('profiles').select('name,avatar_url').eq('id', b.author_id).maybeSingle()
+          .then(({ data: profile }) => setAuthorProfile(profile || null))
+          .catch(() => setAuthorProfile(null)),
         supabase.from('chapters').select('id,chapter_number,title,status')
           .eq('book_id', data.book_id).order('chapter_number')
           .then(({ data: all, error: siblingError }) => {
@@ -380,10 +386,15 @@ export default function Reader() {
         <div className="endlbl">END OF CHAPTER {ch.chapter_number}</div>
         {ch.status === "published" && book.status === "published" && (
           <div className="spark">
-            <svg width="22" height="22" viewBox="0 0 24 24" fill="#B39DFF" aria-hidden="true"><path d="M13 2L4 14h6l-1 8 9-12h-6z" /></svg>
             <h2>Enjoyed this chapter?</h2>
-            <p>Support the author with Sparks. Reading stays free.</p>
-            <Link className="primary" href={user ? "/sparks" : "/signup?next=" + encodeURIComponent("/sparks")}>Get Sparks</Link>
+            <p>Send the author a Spark. Reading stays free.</p>
+            <TipAuthor
+              authorName={authorProfile?.name || "the author"}
+              authorId={book.author_id}
+              authorAvatar={authorProfile?.avatar_url || null}
+              bookId={book.id}
+              compact
+            />
           </div>
         )}
         <Link className="next" href={next ? "/read/" + next.id : "/book/" + book.id}>
