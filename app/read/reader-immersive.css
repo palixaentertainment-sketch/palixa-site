@@ -61,7 +61,8 @@
 .reader .reader-setting-label{width:100%;font:600 12px system-ui,sans-serif;letter-spacing:.04em;color:var(--mute)}
 .reader .reader-setting-value{min-width:48px;text-align:center;font-size:13px;color:var(--mute);font-variant-numeric:tabular-nums}
 .reader .reader-settings button:not(.reader-settings-close){min-height:44px;padding:8px 13px;border:1px solid var(--line);border-radius:12px;background:var(--soft);color:var(--text)}
-.reader .reader-settings button[aria-pressed="true"]{border-color:var(--acc);background:var(--acc);color:#fff}
+.reader .reader-settings button[aria-pressed="true"]{border-color:var(--acc);background:var(--acc);color:#0F0D18}
+.reader[data-rtheme="dark"] .tip-author-wrap.is-compact .tip-quick-amount{background:#2E2848;border-color:#5A5275;color:#E6E2F0}
 @keyframes reader-settings-in{from{transform:translateY(16px);opacity:.7}to{transform:translateY(0);opacity:1}}
 @media(prefers-reduced-motion:reduce){.reader .reader-settings{animation:none}}
 .reader .reader-notice{max-width:640px;margin:12px auto;padding:8px 20px;color:var(--mute);font-size:13px}
