@@ -16,7 +16,7 @@ export default function About() {
         <p>Palixia is an independent reading and publishing platform built around a simple idea: a good story should have the chance to find its audience, wherever it comes from.</p>
         <p>Palixia is a home for independent writers around the world, with a growing presence across Africa. We champion original intellectual property, support creative initiatives, and build opportunities for writers to create, publish, and reach readers globally.</p>
         <p>Palixia was started by Paul Osula, a writer from Benin City, Nigeria. Like many independent writers, he understood that writing a story is only part of the journey. Finding readers, sharing your work and building an audience can be just as challenging.</p>
-        <p>Palixia grew from that experience into a place where writers can share their work and readers can discover stories beyond the familiar. Palixia is operated as a registered private limited company in Nigeria.</p>
+        <p>Palixia grew from that experience into a place where writers can share their work and readers can discover stories beyond the familiar.</p>
       </section>
 
       <section className="stack">
