@@ -5,7 +5,7 @@ import Link from 'next/link';
 import { supabase } from '@/lib/supabase';
 import { useAuth } from '@/lib/auth';
 
-const GIFT_AMOUNTS = [1, 5, 10];
+const GIFT_AMOUNTS = [10, 50, 100];
 
 export default function TipAuthor({ authorName, authorId, authorAvatar = null, bookId = null, compact = false }) {
   const { user } = useAuth();
