@@ -7,7 +7,7 @@ export default function Terms() {
   return (
     <div className="stack narrow legal">
       <h1 className="h1">Terms of Service</h1>
-      <p className="fine">Last updated 3 November 2026</p>
+      <p className="fine">Last updated 13 December 2026</p>
       <p>These Terms of Service apply to your access to and use of Palixia, an online platform for discovering, reading and publishing independent stories and for participating in reader and writer community features. Palixia is operated as a registered private limited company in Nigeria. References in these terms to “Palixia”, “we” or “us” mean the platform and the people operating it. By using Palixia or creating an account, you agree to these terms. If you do not agree, do not use the service.</p>
 
       <h2 className="h2">1. Eligibility and accounts</h2>
@@ -43,8 +43,8 @@ export default function Terms() {
       <p>To report a concern, contact info@palixia.com and include the relevant username, book, chapter, post or link and a description of the issue.</p>
 
       <h2 className="h2">6. Free access and payment features</h2>
-      <p>Reading and publishing on Palixia are free. Paid chapters and subscriptions are not currently available. Readers can support authors through Sparks. Author withdrawals are not open yet, and no payout date is promised until Palixia formally announces availability.</p>
-      <p>If paid features become available, we will provide the applicable prices, payment terms, eligibility rules, fees, refund rules and payout conditions before you use them. Do not send money or payment details to anyone claiming to collect payment on Palixia's behalf outside an official Palixia payment flow.</p>
+      <p>Reading and publishing on Palixia are free. Paid chapters and subscriptions are not currently available. Readers may purchase Sparks through the official reader wallet using Paystack and send Sparks to eligible authors. The available packages and prices are displayed before checkout. Authors receive 90% of eligible Spark support, while Palixia retains 10%.</p>
+      <p>Eligible authors who accept the current Sparks author agreement may request withdrawals of available earnings through the author earnings dashboard. A verified payout bank account and a minimum withdrawal request of ₦1,000 are required. Withdrawal requests are reviewed and paid manually; submitting a request does not mean it has been approved or that a particular payment date is guaranteed. Sparks purchases and refunds are subject to our <a href="/refund-policy">Reader Payment &amp; Refund Policy</a>. Do not send money or payment details to anyone claiming to collect payment on Palixia's behalf outside an official Palixia payment flow.</p>
 
       <h2 className="h2">7. Third-party services and links</h2>
       <p>Palixia relies on third-party services for functions such as hosting, database and authentication, and may link to external websites or services. Those services are governed by their own terms and privacy policies. We do not control third-party sites and are not responsible for their content, availability or practices.</p>
