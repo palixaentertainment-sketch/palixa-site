@@ -10,6 +10,7 @@ import LikeButton from '@/components/LikeButton';
 import Comments from '@/components/Comments';
 import { cleanRichHtml, richTextToDisplayHtml } from '@/lib/richText';
 import { formatBookTitle } from '@/lib/format';
+import '../reader-immersive.css';
 
 function load(key, fallback) {
   try { const v = window.localStorage.getItem(key); return v === null ? fallback : v; } catch (e) { return fallback; }
@@ -36,10 +37,24 @@ export default function Reader() {
   const [pct, setPct] = useState(0);
   const [msg, setMsg] = useState('');
   const [chapterHtml, setChapterHtml] = useState('');
+  const [barsHidden, setBarsHidden] = useState(false);
   const barRef = useRef(null);
   const frac = useRef(0);
   const saveTimer = useRef(null);
   const restore = useRef(null);
+
+  useEffect(() => {
+    let lastY = window.scrollY;
+    function handleReaderScroll() {
+      const y = window.scrollY;
+      const nearEnd = y > document.documentElement.scrollHeight - window.innerHeight - 220;
+      if (nearEnd || y < 48 || y < lastY - 6) setBarsHidden(false);
+      else if (y > lastY + 6) setBarsHidden(true);
+      lastY = y;
+    }
+    window.addEventListener('scroll', handleReaderScroll, { passive: true });
+    return () => window.removeEventListener('scroll', handleReaderScroll);
+  }, []);
 
   useEffect(() => {
     setTheme(load('palixa-rtheme', 'light') === 'dark' ? 'dark' : 'light');
@@ -291,7 +306,7 @@ export default function Reader() {
   return (
     <div className="reader" data-rtheme={theme}>
       <div className="rprog" aria-hidden="true"><b ref={barRef} /></div>
-      <header className="rbar">
+      <header className={"rbar" + (barsHidden ? " is-hidden" : "")}>
         <div className="wrap">
           <Link className="rbtn" href={'/book/' + book.id} aria-label="Exit reader">&larr; Exit</Link>
           <div className="rtitle">
@@ -407,8 +422,9 @@ export default function Reader() {
           </>
         )}
 
-        <nav className="rnav" aria-label="Chapters">
+        <nav className={"rnav rnav-bottom" + (barsHidden ? " is-hidden" : "")} aria-label="Chapters">
           {prev ? <Link className="btn ghost" href={'/read/' + prev.id}>&larr; Previous</Link> : <span />}
+          <button type="button" className="rnav-chapters" aria-expanded={chapterListOpen} aria-controls="reader-chapter-list" onClick={() => setChapterListOpen((open) => !open)}>Chapters · {ch.chapter_number}/{total || ch.chapter_number}</button>
           {next ? <Link className="btn" href={'/read/' + next.id}>Next chapter &rarr;</Link> : <Link className="btn ghost" href={'/book/' + book.id}>Back to book</Link>}
         </nav>
         {ch.status === 'published' && book.status === 'published' && (
