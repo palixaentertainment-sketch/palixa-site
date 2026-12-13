@@ -5409,3 +5409,22 @@ body:has(.auth-experience):not(:has(.login-page)) .auth-page-shell {
   .home-feature-tiles { gap:8px; }
 }
 @media(prefers-reduced-motion:reduce) { .home-feature-tile { transition:none; } }
+
+
+/* ===== Synopsis page Sparks card: one clean card ===== */
+.book-detail-page .tip-author-section { display:flex; flex-direction:column; align-items:stretch; gap:14px; }
+
+/* "Palixia Sparks" becomes a small label; the duplicate sentence is hidden */
+.book-detail-page .tip-author-section .tip-author-section-copy p { display:none; }
+.book-detail-page .tip-author-section .tip-author-section-copy h2 { margin:0; color:var(--accent); font-size:11px; font-weight:700; letter-spacing:.14em; text-transform:uppercase; }
+
+/* Remove the inner box, add spacing, and let the text wrap */
+.book-detail-page .tip-author-section .tip-author-wrap { width:100%; max-width:100%; padding:0; border:0; border-radius:0; background:transparent; display:flex; flex-direction:column; align-items:stretch; gap:16px; }
+.book-detail-page .tip-author-section .tip-author-copy { white-space:normal; }
+
+/* Full-width button */
+.book-detail-page .tip-author-section .tip-author-wrap .btn { width:100%; min-height:48px; border-radius:12px; font-size:16px; font-weight:700; }
+
+/* Dark mode: no inner box, and a soft lavender icon tile instead of the white one */
+:root[data-theme="dark"] .book-detail-page .tip-author-section .tip-author-wrap { background:transparent; border:0; }
+:root[data-theme="dark"] .book-detail-page .tip-author-section .tip-author-spark { background:rgba(183,156,255,.16); color:#B79CFF; }
