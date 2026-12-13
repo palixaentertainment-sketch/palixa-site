@@ -8,6 +8,7 @@ import { getVisitorSessionId } from '@/lib/visitorSession';
 import { friendly } from '@/lib/errors';
 import LikeButton from '@/components/LikeButton';
 import Comments from '@/components/Comments';
+import TipAuthor from '@/components/TipAuthor';
 import { cleanRichHtml, richTextToDisplayHtml } from '@/lib/richText';
 import { formatBookTitle } from '@/lib/format';
 import '../reader-immersive.css';
@@ -25,6 +26,7 @@ export default function Reader() {
   const [ch, setCh] = useState(undefined);
   const [loadError, setLoadError] = useState('');
   const [book, setBook] = useState(null);
+  const [authorProfile, setAuthorProfile] = useState(null);
   const [sibs, setSibs] = useState([]);
   const [pages, setPages] = useState([]);
   const [pagesLoaded, setPagesLoaded] = useState(false);
@@ -84,11 +86,15 @@ export default function Reader() {
 
       // Render the chapter immediately; navigation and comic pages load separately.
       setBook(b);
+      setAuthorProfile(null);
       setCh(data);
       setPages([]);
       setPagesLoaded(b.book_type !== 'comic');
 
       const requests = [
+        supabase.from('profiles').select('name,avatar_url').eq('id', b.author_id).maybeSingle()
+          .then(({ data: profile }) => setAuthorProfile(profile || null))
+          .catch(() => setAuthorProfile(null)),
         supabase.from('chapters').select('id,chapter_number,title,status')
           .eq('book_id', data.book_id).order('chapter_number')
           .then(({ data: all, error: siblingError }) => {
@@ -305,157 +311,112 @@ export default function Reader() {
 
   return (
     <div className="reader" data-rtheme={theme}>
-      <div className="rprog" aria-hidden="true"><b ref={barRef} /></div>
-      <header className={"rbar" + (barsHidden ? " is-hidden" : "")}>
-        <div className="wrap">
-          <Link className="rbtn" href={'/book/' + book.id} aria-label="Exit reader">&larr; Exit</Link>
-          <div className="rtitle">
-            <strong>{formatBookTitle(book.title)}</strong>
-            <span className="fine">Chapter {ch.chapter_number} of {total || ch.chapter_number} &middot; {bookPct}% of book</span>
-          </div>
-          <button type="button" className="rbtn rchapters-toggle" aria-expanded={chapterListOpen} aria-controls="reader-chapter-list" onClick={() => setChapterListOpen((open) => !open)}>Chapters <span>{total || '—'}</span></button>
-          <button type="button" className="rbtn" aria-pressed={panel} aria-expanded={panel} onClick={() => setPanel(!panel)}>Aa</button>
-          <button type="button" className="rbtn" aria-pressed={marked} onClick={toggleBookmark} aria-label={marked ? 'Remove bookmark' : 'Bookmark this chapter'}>{marked ? 'Saved' : 'Mark'}</button>
-        </div>
+      <div id="prog" className="reader-progress"><b ref={barRef} /></div>
+
+      <header className={"top" + (barsHidden ? " hide" : "")} id="top">
+        <Link className="icon" href={"/book/" + book.id} aria-label="Exit book">←</Link>
+        <div className="lbl">Chapter {ch.chapter_number} of {total || ch.chapter_number}</div>
+        <button type="button" className="icon aa" aria-label="Text size" onClick={() => {
+          const sizes = [1.0, 1.12, 1.24, 1.4];
+          const current = sizes.findIndex((v) => Math.abs(v - size) < 0.03);
+          const nextSize = sizes[(current + 1 + sizes.length) % sizes.length];
+          setSize(nextSize); store('palixa-rsize', nextSize);
+        }}>Aa</button>
       </header>
+
       {chapterListOpen && (
         <>
-          <button type="button" className="rchapter-backdrop" aria-label="Close chapter list" onClick={() => setChapterListOpen(false)} />
-          <section id="reader-chapter-list" className="rchapter-list" aria-label="Book chapters">
-            <div className="rchapter-list-head">
-              <div><strong>Chapters</strong><span>{total} {total === 1 ? 'chapter' : 'chapters'}</span></div>
-              <button type="button" className="rbtn" onClick={() => setChapterListOpen(false)} aria-label="Close chapter list">×</button>
-            </div>
-            <div className="rchapter-list-items">
+          <button type="button" className="scrim" aria-label="Close chapters" onClick={() => setChapterListOpen(false)} />
+          <section className="sheet open" role="dialog" aria-label="Chapters">
+            <div className="grab" />
+            <div className="sheet-heading">Chapters</div>
+            <div className="chapter-rows">
               {sibs.map((item) => (
-                <Link
-                  key={item.id}
-                  href={'/read/' + item.id}
-                  className={'rchapter-item' + (item.id === ch.id ? ' is-current' : '')}
-                  aria-current={item.id === ch.id ? 'page' : undefined}
-                  onClick={() => setChapterListOpen(false)}
-                >
-                  <span className="rchapter-number">{item.chapter_number}</span>
-                  <span className="rchapter-name">{item.title || 'Chapter ' + item.chapter_number}</span>
-                  {item.id === ch.id && <span className="rchapter-current">Reading</span>}
+                <Link key={item.id} className={"row" + (item.id === ch.id ? " cur" : "")}
+                  href={"/read/" + item.id} aria-current={item.id === ch.id ? "page" : undefined}
+                  onClick={() => setChapterListOpen(false)}>
+                  <i>{item.chapter_number}</i>{item.title || "Chapter " + item.chapter_number}
                 </Link>
               ))}
-              {sibs.length === 0 && <p className="fine">No chapters are available yet.</p>}
+              {sibs.length === 0 && <p className="row">No chapters available.</p>}
             </div>
           </section>
         </>
       )}
+
       {panel && (
-        <div className="rpanel">
-          <div className="wrap">
-            {!isComic && (
-              <>
-                <button type="button" className="rbtn" onClick={() => bump(-0.1)} aria-label="Smaller text">A&minus;</button>
-                <button type="button" className="rbtn" onClick={() => bump(0.1)} aria-label="Larger text">A+</button>
-              </>
-            )}
-            <button type="button" className="rbtn" aria-pressed={theme === 'light'} onClick={() => setThemeTo('light')}>Light</button>
-            <button type="button" className="rbtn" aria-pressed={theme === 'dark'} onClick={() => setThemeTo('dark')}>Dark</button>
-            {!isComic && (
-              <div className="rspacing-controls" role="group" aria-label="Line spacing">
-                <span className="rspacing-label">Line spacing</span>
-                <button type="button" className="rbtn" aria-pressed={lineSpacing === 1.5} onClick={() => setLineSpacingTo(1.5)}>Compact</button>
-                <button type="button" className="rbtn" aria-pressed={lineSpacing === 1.75} onClick={() => setLineSpacingTo(1.75)}>Comfortable</button>
-                <button type="button" className="rbtn" aria-pressed={lineSpacing === 2} onClick={() => setLineSpacingTo(2)}>Relaxed</button>
-              </div>
-            )}
-          </div>
+        <div className="reader-settings">
+          <button type="button" onClick={() => setThemeTo("light")}>Light</button>
+          <button type="button" onClick={() => setThemeTo("dark")}>Dark</button>
+          <button type="button" onClick={() => bump(-0.1)}>A−</button>
+          <button type="button" onClick={() => bump(0.1)}>A+</button>
+          <button type="button" onClick={() => setLineSpacingTo(1.5)}>Compact</button>
+          <button type="button" onClick={() => setLineSpacingTo(1.75)}>Comfortable</button>
+          <button type="button" onClick={() => setLineSpacingTo(2)}>Relaxed</button>
         </div>
       )}
-      {ch.status !== 'published' && (
-        <p className="wrap fine" style={{ paddingBlock: '0.6rem', maxWidth: '44rem' }}>Draft preview. Readers cannot see this chapter yet, and your progress is not saved.</p>
-      )}
-      {msg && (
-        <p className="wrap msg-err" role="alert" style={{ paddingBlock: '0.6rem', maxWidth: '44rem' }}>
-          {msg} {!user && <Link className="linkbtn" href={'/login?next=/read/' + id}>Log in</Link>}
-        </p>
-      )}
 
-      <main className="rbody">
-        <nav className="rnav rnav-top" aria-label="Chapter navigation">
-          {prev ? <Link className="btn ghost" href={'/read/' + prev.id}>&larr; Previous</Link> : <span />}
-          {next ? <Link className="btn" href={'/read/' + next.id}>Next chapter &rarr;</Link> : <Link className="btn ghost" href={'/book/' + book.id}>Back to book</Link>}
-        </nav>
+      {ch.status !== "published" && <p className="reader-notice">Draft preview. Readers cannot see this chapter yet, and your progress is not saved.</p>}
+      {msg && <p className="reader-notice" role="alert">{msg}</p>}
+
+      <article id="text" onClick={() => {
+        const hide = !barsHidden;
+        setBarsHidden(hide);
+      }} style={{ "--fs": (size * 19) + "px", lineHeight: lineSpacing }}>
+        <div className="kicker">CHAPTER {ch.chapter_number}</div>
+        <h1>{ch.title || "Chapter " + ch.chapter_number}</h1>
         {isComic ? (
-          <div className="rstrip" aria-label={ch.title}
-            onCopy={(e) => e.preventDefault()}
-            onCut={(e) => e.preventDefault()}
-            onContextMenu={(e) => e.preventDefault()}
-            onSelectStart={(e) => e.preventDefault()}>
-            {pages.length === 0 && <p className="rtext">{pagesLoaded ? 'This chapter has no pages yet.' : 'Loading pages…'}</p>}
-            {pages.map((p, i) => (
+          <div className="comic-pages">
+            {pages.length === 0 && <p>{pagesLoaded ? "This chapter has no pages yet." : "Loading pages…"}</p>}
+            {pages.map((page, i) => (
               // eslint-disable-next-line @next/next/no-img-element
-              <img
-                key={p.id}
-                src={p.image_url}
-                alt={p.alt || 'Page ' + p.page_number}
-                width={p.width || undefined}
-                height={p.height || undefined}
-                loading={i === 0 ? 'eager' : 'lazy'}
-                fetchPriority={i === 0 ? 'high' : 'auto'}
-                decoding="async"
-                style={p.width > 0 && p.height > 0 ? { aspectRatio: p.width + ' / ' + p.height } : undefined}
-              />
+              <img key={page.id} src={page.image_url} alt={page.alt || "Page " + page.page_number}
+                loading={i === 0 ? "eager" : "lazy"} decoding="async" />
             ))}
           </div>
         ) : (
-          <article className="rtext" style={{ fontSize: size + 'rem', lineHeight: lineSpacing }}
-            onCopy={(e) => e.preventDefault()}
-            onCut={(e) => e.preventDefault()}
-            onContextMenu={(e) => e.preventDefault()}
-            onSelectStart={(e) => e.preventDefault()}>
-            <h1>{ch.title}</h1>
-            {!chapterHtml && paragraphs.length === 0 && <p>This chapter has no text yet.</p>}
-            {chapterHtml ? <div className="rformatted" dangerouslySetInnerHTML={{ __html: cleanRichHtml(chapterHtml) }} /> : paragraphs.map((p, n) => <p key={n}>{p}</p>)}
-          </article>
-        )}
-
-        {ch.status === 'published' && book.status === 'published' && (
           <>
-            <div className="rlike"><LikeButton kind="chapter" id={ch.id} count={ch.like_count} authorId={book.author_id} /></div>
+            {!chapterHtml && paragraphs.length === 0 && <p>This chapter has no text yet.</p>}
+            {chapterHtml ? <div className="reader-formatted" dangerouslySetInnerHTML={{ __html: cleanRichHtml(chapterHtml) }} /> : paragraphs.map((p, n) => <p key={n}>{p}</p>)}
+          </>
+        )}
+      </article>
+
+      <section className="end" id="end">
+        <div className="endlbl">END OF CHAPTER {ch.chapter_number}</div>
+        {ch.status === "published" && book.status === "published" && (
+          <div className="spark">
+            <h2>Enjoyed this chapter?</h2>
+            <p>Send the author a Spark. Reading stays free.</p>
+            <TipAuthor
+              authorName={authorProfile?.name || "the author"}
+              authorId={book.author_id}
+              authorAvatar={authorProfile?.avatar_url || null}
+              bookId={book.id}
+              compact
+            />
+          </div>
+        )}
+        <Link className="next" href={next ? "/read/" + next.id : "/book/" + book.id}>
+          <span><small>UP NEXT</small><b>{next ? (next.title || "Chapter " + next.chapter_number) : "Back to book"}</b></span>
+          <span className="next-arrow" aria-hidden="true">›</span>
+        </Link>
+        <button type="button" className="comments-shortcut" onClick={() => document.getElementById("comments")?.scrollIntoView({ behavior: "smooth", block: "start" })}>
+          <span>Comments</span><span>Join the conversation</span>
+        </button>
+        {ch.status === "published" && book.status === "published" && (
+          <>
+            <div className="reader-likes"><LikeButton kind="chapter" id={ch.id} count={ch.like_count} authorId={book.author_id} /></div>
             <Comments chapterId={ch.id} authorId={book.author_id} />
           </>
         )}
+      </section>
 
-        <nav className={"rnav rnav-bottom" + (barsHidden ? " is-hidden" : "")} aria-label="Chapters">
-          {prev ? <Link className="btn ghost" href={'/read/' + prev.id}>&larr; Previous</Link> : <span />}
-          <button type="button" className="rnav-chapters" aria-expanded={chapterListOpen} aria-controls="reader-chapter-list" onClick={() => setChapterListOpen((open) => !open)}>Chapters · {ch.chapter_number}/{total || ch.chapter_number}</button>
-          {next ? <Link className="btn" href={'/read/' + next.id}>Next chapter &rarr;</Link> : <Link className="btn ghost" href={'/book/' + book.id}>Back to book</Link>}
-        </nav>
-        {ch.status === 'published' && book.status === 'published' && (
-          <section
-            className="spark-prelaunch-cta"
-            aria-labelledby="spark-prelaunch-title"
-            style={{
-              marginTop: '1.5rem',
-              padding: '1.15rem',
-              border: '1px solid var(--line, #ded3f2)',
-              borderRadius: '14px',
-              background: 'linear-gradient(135deg, var(--surface, #fff), var(--soft, #f5efff))',
-              color: 'var(--fg, #21182e)',
-              textAlign: 'center',
-            }}
-          >
-            <p className="mono" style={{ margin: '0 0 .4rem', color: 'var(--accent, #7042a5)' }}>SUPPORT INDEPENDENT STORIES</p>
-            <h2 id="spark-prelaunch-title" style={{ margin: '0 0 .5rem', fontSize: '1.15rem' }}>Want to give this author a Spark? ⚡</h2>
-            <p style={{ margin: '0 auto .9rem', maxWidth: '38rem', color: 'var(--muted, #6d6478)', lineHeight: 1.6 }}>
-              You can now support this author with Sparks on Palixia. Reading and publishing remain free.
-            </p>
-            <Link
-              className="btn"
-              href={user ? '/sparks' : '/signup?next=' + encodeURIComponent('/sparks')}
-              style={{ display: 'inline-flex', justifyContent: 'center' }}
-            >
-              {user ? 'Get Sparks to support authors' : 'Create an account to support authors'}
-            </Link>
-          </section>
-        )}
-      </main>
+      <nav className={"bottom" + (barsHidden ? " hide" : "")} id="bottom" aria-label="Chapter navigation">
+        {prev ? <Link className="round" href={"/read/" + prev.id} aria-label="Previous chapter">‹</Link> : <span className="round disabled">‹</span>}
+        <button type="button" className="mid" id="openCh" onClick={() => setChapterListOpen(true)}>Chapters · {ch.chapter_number}/{total || ch.chapter_number}</button>
+        {next ? <Link className="round go" href={"/read/" + next.id} aria-label="Next chapter">›</Link> : <Link className="round go" href={"/book/" + book.id} aria-label="Back to book">›</Link>}
+      </nav>
     </div>
   );
 }
