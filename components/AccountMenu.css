@@ -51,3 +51,26 @@
 @keyframes px-out{0%,100%{transform:translateX(0)}50%{transform:translateX(4px)}}
 @media(prefers-reduced-motion:reduce){.px-menu-icon,.px-sub a{animation:none!important}}
 @media(min-width:700px){.px-menu{width:290px}}
+
+
+/* Follow the active Palixia theme without changing menu sizing or layout. */
+:root[data-theme="dark"] .px-menu{background:#15102b;border-color:#34285f;color:#f3efff;box-shadow:0 14px 38px rgba(0,0,0,.38)}
+:root[data-theme="dark"] .px-n{color:#f3efff}
+:root[data-theme="dark"] .px-u{color:#b8acd2}
+:root[data-theme="dark"] .px-wal{background:#342747}
+:root[data-theme="dark"] .px-wal .px-menu-icon{stroke:#f0bd58}
+:root[data-theme="dark"] .px-wallet-copy b{color:#ffe0a0}
+:root[data-theme="dark"] .px-wallet-copy span{color:#d8bd83}
+:root[data-theme="dark"] .px-wal em{background:#e9b94f;color:#352300}
+:root[data-theme="dark"] .px-tile{background:#241b3b;color:#f3efff}
+:root[data-theme="dark"] .px-tile:hover,:root[data-theme="dark"] .px-tile:active{background:#332653}
+:root[data-theme="dark"] .px-row{color:#f3efff}
+:root[data-theme="dark"] .px-row:hover,:root[data-theme="dark"] .px-row:active{background:#241b3b}
+:root[data-theme="dark"] .px-feat{background:#30234b}
+:root[data-theme="dark"] .px-feat:hover,:root[data-theme="dark"] .px-feat:active{background:#3b2b5d}
+:root[data-theme="dark"] .px-more-tools[open]>.px-row{background:#241b3b}
+:root[data-theme="dark"] .px-sub{border-left-color:#514071}
+:root[data-theme="dark"] .px-sub a{color:#e4daf7}
+:root[data-theme="dark"] .px-sub a:hover,:root[data-theme="dark"] .px-sub a:active{background:#241b3b}
+:root[data-theme="dark"] .px-out{background:#48243a;color:#ffb8cb!important}
+:root[data-theme="dark"] .px-out .px-menu-icon{stroke:#ffb8cb}
