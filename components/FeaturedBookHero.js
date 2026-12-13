@@ -140,14 +140,7 @@ export default function FeaturedBookHero({ books = [] }) {
           ))}
         </div>
       )}
-      <Link className="home-featured-promo" href="/short-story-competition">
-        <span className="home-featured-trophy" aria-hidden="true">🏆</span>
-        <span className="home-featured-promo-copy">
-          <strong>Palixia January <em>Short Story Competition</em></strong>
-          <small>One Story. $100 Prize.</small>
-        </span>
-        <span className="home-featured-learn">Learn More →</span>
-      </Link>
+
     </section>
   );
 }
