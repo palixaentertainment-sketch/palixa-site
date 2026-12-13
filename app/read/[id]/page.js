@@ -250,6 +250,27 @@ export default function Reader() {
     return () => window.removeEventListener('pagehide', leave);
   }, [saveProgress]);
 
+  async function shareChapter() {
+    const chapterTitle = ch.title || "Chapter " + ch.chapter_number;
+    const shareUrl = window.location.origin + "/read/" + ch.id;
+    const shareData = {
+      title: (book.title || "A Palixia story") + " — " + chapterTitle,
+      text: "Read " + chapterTitle + " on Palixia.",
+      url: shareUrl,
+    };
+    try {
+      if (navigator.share) await navigator.share(shareData);
+      else if (navigator.clipboard?.writeText) {
+        await navigator.clipboard.writeText(shareUrl);
+        setMsg("Chapter link copied.");
+      } else {
+        setMsg("Sharing is not available on this device.");
+      }
+    } catch (error) {
+      if (error?.name !== "AbortError") setMsg("Could not share this chapter. Please try again.");
+    }
+  }
+
   async function toggleBookmark() {
     if (!user) { setMsg('Log in to bookmark chapters.'); return; }
     setMsg('');
@@ -416,26 +437,55 @@ export default function Reader() {
         )}
       </article>
 
-      <section className="end" id="end">
-        <div className="endlbl">End of {/^scroll\b/i.test(ch.title || '') ? ch.title : 'Chapter ' + ch.chapter_number}</div>
-        <Link className="next" href={next ? "/read/" + next.id : "/book/" + book.id}>
-          <span className="next-copy"><small>UP NEXT</small><b>{next ? (next.title || "Chapter " + next.chapter_number) : "Back to book"}</b></span>
-          <span className="next-arrow" aria-hidden="true">›</span>
-        </Link>
-        {ch.status === "published" && book.status === "published" && (
-          <div className="spark">
-            <TipAuthor authorName={authorProfile?.name || "the author"} authorId={book.author_id} authorAvatar={authorProfile?.avatar_url || null} bookId={book.id} compact />
-          </div>
-        )}
-        <button type="button" className="comments-shortcut" onClick={() => document.getElementById("comments")?.scrollIntoView({ behavior: "smooth", block: "start" })}>
-          <span>Comments · {commentCount === null ? '…' : commentCount}</span><span>{commentCount === 0 ? 'Be the first to comment' : 'View comments'}</span>
-        </button>
-        {ch.status === "published" && book.status === "published" && (
-          <>
-            <div className="reader-likes"><LikeButton kind="chapter" id={ch.id} count={ch.like_count} authorId={book.author_id} /></div>
-            <Comments chapterId={ch.id} authorId={book.author_id} onCountChange={setCommentCount} />
-          </>
-        )}
+      <section className="chapter-end-screen" id="end">
+        <div className="chapter-end-content">
+          <div className="chapter-end-label">End of chapter {ch.chapter_number}</div>
+
+          <nav className="chapter-end-nav" aria-label="Chapter navigation">
+            {prev ? (
+              <Link className="chapter-end-prev" href={"/read/" + prev.id} aria-label="Previous chapter">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>
+              </Link>
+            ) : (
+              <span className="chapter-end-prev is-disabled" aria-hidden="true">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M15 6l-6 6 6 6"/></svg>
+              </span>
+            )}
+            <Link className="chapter-end-next" href={next ? "/read/" + next.id : "/book/" + book.id}>
+              <span>
+                <span className="chapter-end-next-label">{next ? "Next chapter" : "Back to book"}</span>
+                <span className="chapter-end-next-title">{next ? next.chapter_number + " · " + (next.title || "Chapter " + next.chapter_number) : formatBookTitle(book.title)}</span>
+              </span>
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
+            </Link>
+          </nav>
+
+          {ch.status === "published" && book.status === "published" && (
+            <>
+              <div className="chapter-end-actions">
+                <div className="chapter-end-action chapter-end-like">
+                  <LikeButton kind="chapter" id={ch.id} count={ch.like_count} authorId={book.author_id} className="chapter-end-action-button" />
+                </div>
+                <button type="button" className="chapter-end-action" onClick={() => document.getElementById("comments")?.scrollIntoView({ behavior: "smooth", block: "start" })}>
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/></svg>
+                  {commentCount === null ? "…" : commentCount}
+                </button>
+                <button type="button" className="chapter-end-action" onClick={shareChapter}>
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 15V4M8 8l4-4 4 4M5 13v6a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-6"/></svg>
+                  Share
+                </button>
+              </div>
+
+              <section className="chapter-end-sparks" aria-label="Support the author">
+                <TipAuthor authorName={authorProfile?.name || "the author"} authorId={book.author_id} authorAvatar={authorProfile?.avatar_url || null} bookId={book.id} compact />
+              </section>
+
+              <div className="chapter-end-comments">
+                <Comments chapterId={ch.id} authorId={book.author_id} onCountChange={setCommentCount} compact />
+              </div>
+            </>
+          )}
+        </div>
       </section>
 
       <nav className={"bottom" + (barsHidden ? " hide" : "")} id="bottom" aria-label="Chapter navigation">
