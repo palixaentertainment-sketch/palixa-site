@@ -284,7 +284,15 @@ export default function BookPage() {
         </div>
       </section>
 
-      <TipAuthor authorName={author?.name} authorId={book.author_id} authorAvatar={author?.avatar_url} bookId={book.id} />
+      {!isOwner && (
+        <section className="tip-author-section" aria-label="Support the author">
+          <div className="tip-author-section-copy">
+            <h2>Palixia Sparks</h2>
+            <p>Readers can support independent authors through Sparks on Palixia.</p>
+          </div>
+          <TipAuthor authorName={author?.name} authorId={book.author_id} authorAvatar={author?.avatar_url} bookId={book.id} />
+        </section>
+      )}
 
       <ReleaseJourney chapters={visible} />
 
