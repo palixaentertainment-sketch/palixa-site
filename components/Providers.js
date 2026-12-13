@@ -41,6 +41,8 @@ export default function Providers({ children }) {
                 <Link href="/privacy">Privacy Policy</Link>
                 <Link href="/community-guidelines">Community Guidelines</Link>
                 <Link href="/copyright">Copyright Policy</Link>
+                <Link href="/cookies">Cookie Policy</Link>
+                <Link href="/refund-policy">Payment &amp; Refund Policy</Link>
               </div>
             </nav>
             <div className="foot-bottom">
