@@ -455,33 +455,15 @@ export default function Home() {
 
       {homepageFeaturedBooks.length > 0 && <FeaturedBookHero books={homepageFeaturedBooks} />}
 
-      <section className="home-events" aria-label="Palixia events">
-        <Link className="home-event-half" href="/short-story-competition">
-          <span className="home-event-emoji" aria-hidden="true">🏆</span>
-          <span className="home-event-title">Short story contest</span>
-          <span className="home-event-sub">Opens in January</span>
-        </Link>
-        <span className="home-event-divider" aria-hidden="true" />
-        <Link className="home-event-half" href="/fridays">
-          <span className="home-event-emoji" aria-hidden="true">🔍</span>
-          <span className="home-event-title">Palixia Friday</span>
-          <span className="home-event-sub">Weekly story hunt</span>
-        </Link>
-      </section>
-      <style jsx>{`
-        .home-events{display:grid;grid-template-columns:minmax(0,1fr) 1px minmax(0,1fr);background:#1a1530;border:1px solid #3a3166;border-radius:18px;margin:12px 0;overflow:hidden}
-        .home-event-half{display:flex;min-width:0;flex-direction:column;align-items:center;justify-content:center;padding:14px 8px;text-align:center;text-decoration:none;transition:background .18s ease}
-        .home-event-half:hover,.home-event-half:focus-visible{background:#241d40}
-        .home-event-emoji{font-size:38px;line-height:1;margin-bottom:8px}
-        .home-event-title{font-size:14px;font-weight:500;color:#f1eefc;line-height:1.2}
-        .home-event-sub{font-size:12px;color:#a29bc9;margin-top:2px}
-        .home-event-divider{background:#3a3166}
-        :global(:root[data-theme="light"]) .home-events{background:#fff;border-color:#e6e0f1}
-        :global(:root[data-theme="light"]) .home-event-title{color:#241b38}
-        :global(:root[data-theme="light"]) .home-event-sub{color:#766b8d}
-        :global(:root[data-theme="light"]) .home-event-divider{background:#e6e0f1}
-        :global(:root[data-theme="light"]) .home-event-half:hover,:global(:root[data-theme="light"]) .home-event-half:focus-visible{background:#f7f4fc}
-      `}</style>
+      <Link href="/fridays" className="friday" aria-label="Explore Palixia Friday story hunts">
+        <span className="friday-icon" aria-hidden="true">🔍</span>
+        <span className="friday-text">
+          <span className="friday-badge">Weekly · Every Friday</span>
+          <strong>Palixia Friday</strong>
+          <span className="friday-description">Explore, read and solve your weekly story hunt.</span>
+        </span>
+        <span className="friday-go" aria-hidden="true">→</span>
+      </Link>
 
       {data && data.trending.length > 0 && (
         <section className="home-shelf-section home-trending">
