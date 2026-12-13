@@ -36,7 +36,7 @@ export default function RefundPolicy() {
 
       <h2 className="h2">8. Legal rights and changes</h2>
       <p>This policy does not limit any refund, cancellation, chargeback or other consumer right that cannot lawfully be excluded. Where applicable law gives you a right that differs from this policy, the law applies.</p>
-      <p>We may update this policy before public payment features launch or when provider requirements or applicable law changes. Material changes will be communicated through the platform where reasonably practical.</p>
+      <p>We may update this policy when payment features, provider requirements or applicable law change. Material changes will be communicated through the platform where reasonably practical.</p>
 
       <h2 className="h2">9. Contact</h2>
       <p>For payment questions or refund requests, email <a href="mailto:info@palixia.com">info@palixia.com</a>.</p>
