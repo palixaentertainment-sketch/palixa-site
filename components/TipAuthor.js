@@ -5,13 +5,13 @@ import Link from 'next/link';
 import { supabase } from '@/lib/supabase';
 import { useAuth } from '@/lib/auth';
 
-const GIFT_AMOUNTS = [10, 50, 100];
+const GIFT_AMOUNTS = [50, 100, 200];
 
 export default function TipAuthor({ authorName, authorId, authorAvatar = null, bookId = null, compact = false }) {
   const { user } = useAuth();
   const [open, setOpen] = useState(false);
   const [balance, setBalance] = useState(null);
-  const [amount, setAmount] = useState(5);
+  const [amount, setAmount] = useState(50);
   const [customAmount, setCustomAmount] = useState('');
   const [loadingBalance, setLoadingBalance] = useState(false);
   const [balanceError, setBalanceError] = useState(false);
@@ -71,7 +71,7 @@ export default function TipAuthor({ authorName, authorId, authorAvatar = null, b
       if (!data?.success) throw new Error('Your Sparks could not be sent. Please try again.');
       setBalance((current) => Math.max(0, (current ?? 0) - gift));
       setCustomAmount('');
-      setAmount(5);
+      setAmount(50);
       setNotice('Sparks sent! Thank you for supporting ' + (authorName || 'the author') + '.');
     } catch (e) {
       const message = e?.message || '';
@@ -83,23 +83,39 @@ export default function TipAuthor({ authorName, authorId, authorAvatar = null, b
 
   return (
     <section className={`tip-author-wrap ${compact ? 'is-compact' : ''}`}>
-      <div className="tip-author-trigger">
-        <span className="tip-author-spark" aria-hidden="true">
-          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M13 2 4 14h6l-1 8 9-12h-6z" /></svg>
-        </span>
-        <div className="tip-author-copy">
-          <strong>Enjoyed this story?</strong>
-          <span>Send Sparks to support the author.</span>
-        </div>
-      </div>
-      {compact && <div className="tip-quick-amounts" aria-label="Choose Sparks amount">
-        {GIFT_AMOUNTS.map((value) => <button key={value} type="button" className="tip-quick-amount" onClick={() => { setAmount(value); setCustomAmount(''); setNotice(''); setError(''); setOpen(true); }}>{value}</button>)}
-        <button type="button" className="tip-send-sparks" onClick={() => { setOpen(true); setNotice(''); setError(''); setCustomAmount(''); }}>Send Sparks</button>
-      </div>}
-      {!compact && <button type="button" className="btn" onClick={() => {
-        setOpen(true); setNotice(''); setError(''); setCustomAmount(''); setAmount(5);
-      }}>Send Sparks</button>}
-
+      {compact ? (
+        <>
+          <div className="chapter-sparks-head">
+            <div className="chapter-sparks-title">
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M13 2 4 14h6l-1 8 9-12h-6z" /></svg>
+              Support the author
+            </div>
+            <Link className="chapter-sparks-link" href="/sparks">What are Sparks?</Link>
+          </div>
+          <div className="chapter-sparks-row" aria-label="Choose Sparks amount">
+            {GIFT_AMOUNTS.map((value) => (
+              <button key={value} type="button" className="chapter-spark-chip" aria-pressed={amount === value && !customAmount}
+                onClick={() => { setAmount(value); setCustomAmount(''); setNotice(''); setError(''); }}>{value}</button>
+            ))}
+            <button type="button" className="chapter-sparks-send" onClick={() => { setOpen(true); setNotice(''); setError(''); setCustomAmount(''); }}>Send Sparks</button>
+          </div>
+        </>
+      ) : (
+        <>
+          <div className="tip-author-trigger">
+            <span className="tip-author-spark" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M13 2 4 14h6l-1 8 9-12h-6z" /></svg>
+            </span>
+            <div className="tip-author-copy">
+              <strong>Enjoyed this story?</strong>
+              <span>Send Sparks to support the author.</span>
+            </div>
+          </div>
+          <button type="button" className="btn" onClick={() => {
+            setOpen(true); setNotice(''); setError(''); setCustomAmount(''); setAmount(50);
+          }}>Send Sparks</button>
+        </>
+      )}
       {open && (
         <div className="gift-sheet-backdrop" onMouseDown={(event) => {
           if (event.target === event.currentTarget && !sending) setOpen(false);
@@ -196,6 +212,20 @@ export default function TipAuthor({ authorName, authorId, authorAvatar = null, b
       <style jsx>{`
         .tip-author-wrap { width:100%; max-width:100%; padding:.9rem; border:1px solid var(--line); border-radius:14px; background:var(--surface); box-sizing:border-box; }
         .tip-author-wrap.is-compact { padding:0; border:0; border-radius:0; background:transparent; }
+        .chapter-sparks-head { display:flex; align-items:center; justify-content:space-between; gap:10px; }
+        .chapter-sparks-title { display:flex; align-items:center; gap:8px; color:var(--fg); font-size:14px; font-weight:600; }
+        .chapter-sparks-title svg { color:#5b2fb0; }
+        .chapter-sparks-link { color:#5b2fb0; font-size:12px; font-weight:500; text-decoration:none; }
+        .chapter-sparks-row { display:flex; align-items:center; gap:8px; margin-top:10px; }
+        .chapter-spark-chip { width:48px; height:44px; flex:none; border:1px solid #d4cee6; border-radius:10px; background:#fff; color:#16141f; font-size:14px; font-weight:600; }
+        .chapter-spark-chip[aria-pressed="true"] { border:2px solid #5b2fb0; color:#3f1d85; font-weight:700; }
+        .chapter-sparks-send { flex:1; min-width:0; height:44px; border:0; border-radius:10px; background:#5b2fb0; color:#fff; font-size:14px; font-weight:600; }
+        :global(.reader[data-rtheme="dark"]) .chapter-sparks-title { color:#E6E2F0; }
+        :global(.reader[data-rtheme="dark"]) .chapter-sparks-link { color:#B39DFF; }
+        :global(.reader[data-rtheme="dark"]) .chapter-spark-chip { border-color:#5A5275; background:#1E1A30; color:#E6E2F0; }
+        :global(.reader[data-rtheme="dark"]) .chapter-spark-chip[aria-pressed="true"] { border-color:#B39DFF; color:#B39DFF; }
+        :global(.reader[data-rtheme="dark"]) .chapter-sparks-send { background:#B39DFF; color:#0F0D18; }
+        @media(max-width:360px) { .chapter-sparks-row { gap:6px; } .chapter-spark-chip { width:44px; } .chapter-sparks-send { font-size:13px; } }
         .tip-author-trigger { display:flex; align-items:center; gap:.75rem; }
         .tip-author-spark { display:grid; width:2.5rem; height:2.5rem; flex:none; place-items:center; border-radius:12px; background:#eee5fc; color:#6428a8; font-size:1.2rem; }
         .tip-author-copy { display:grid; min-width:0; flex:1; gap:.12rem; }

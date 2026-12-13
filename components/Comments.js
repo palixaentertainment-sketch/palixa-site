@@ -11,7 +11,7 @@ function ago(value) {
   if (seconds < 86400) return Math.floor(seconds / 3600) + ' h ago';
   return new Date(value).toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' });
 }
-function Composer({ placeholder, onSend, onCancel, initial = '', cta = 'Post' }) {
+function Composer({ placeholder, onSend, onCancel, initial = '', cta = 'Post', compact = false }) {
   const [body, setBody] = useState(initial);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
@@ -23,13 +23,23 @@ function Composer({ placeholder, onSend, onCancel, initial = '', cta = 'Post' })
     setBusy(false);
     if (issue) setError(issue); else setBody('');
   }
+  if (compact) return <>
+    <form className="chapter-comment-composer" onSubmit={submit}>
+      <span className="chapter-comment-avatar" aria-hidden="true">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>
+      </span>
+      <input type="text" maxLength={1000} aria-label="Add a comment" value={body} onChange={(event) => setBody(event.target.value)} placeholder={placeholder} />
+      <button type="submit" disabled={busy || !body.trim()}>{busy ? "Posting…" : "Post"}</button>
+    </form>
+    {error && <p className="msg-err" role="alert">{error}</p>}
+  </>;
   return <form className="cform" onSubmit={submit}>
     <textarea className="in" aria-label="Comment" maxLength={1000} rows={3} value={body} onChange={(e) => setBody(e.target.value)} placeholder={placeholder} />
     {error && <p className="msg-err" role="alert">{error}</p>}
     <span className="row"><button className="btn small" disabled={busy}>{busy ? 'Saving...' : cta}</button>{onCancel && <button className="btn ghost small" type="button" onClick={onCancel}>Cancel</button>}</span>
   </form>;
 }
-export default function Comments({ chapterId, authorId, onCountChange }) {
+export default function Comments({ chapterId, authorId, onCountChange, compact = false }) {
   const { user } = useAuth();
   const [rows, setRows] = useState(null);
   const [failed, setFailed] = useState(false);
@@ -104,9 +114,9 @@ export default function Comments({ chapterId, authorId, onCountChange }) {
     </li>;
   }
   const total = rows ? rows.length : 0;
-  return <section id="comments" className="comments" aria-label="Comments">
-    <h2 className="h2">Comments{total ? ' (' + total + ')' : ''}</h2>
-    {user ? <Composer placeholder="Share what you thought of this chapter" onSend={(t) => post(t)} /> : <p className="fine"><Link className="linkbtn" href={'/login?next=' + encodeURIComponent(typeof window !== 'undefined' ? window.location.pathname : '/')}>Log in</Link> to join the conversation.</p>}
+  return <section id="comments" className={compact ? "comments chapter-comments" : "comments"} aria-label="Comments">
+    <h2 className={compact ? "chapter-comments-heading" : "h2"}>Comments{compact ? <span>{total}</span> : total ? " (" + total + ")" : ""}</h2>
+    {user ? <Composer compact={compact} placeholder="What did you think of this chapter?" onSend={(t) => post(t)} /> : <p className="fine"><Link className="linkbtn" href={'/login?next=' + encodeURIComponent(typeof window !== 'undefined' ? window.location.pathname : '/')}>Log in</Link> to join the conversation.</p>}
     {note && <p className="msg-err" role="alert">{note}</p>}
     {failed && <p className="fine">Comments could not load right now.</p>}
     {rows === null && <p className="fine">Loading comments...</p>}
