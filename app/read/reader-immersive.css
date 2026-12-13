@@ -241,3 +241,8 @@
   .ce-comments .chapter-comment-avatar { width:32px;height:32px; }
   .ce-comments .chapter-comment-composer input { padding:0 12px;font-size:13px; }
 }
+
+.reader[data-rtheme="dark"] .chapter-end-next,
+.reader[data-rtheme="dark"] .chapter-end-next-label,
+.reader[data-rtheme="dark"] .chapter-end-next svg { color:#1a1230; }
+.reader[data-rtheme="dark"] .chapter-end-next-title { color:#3a2a66; }
