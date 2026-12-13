@@ -4,11 +4,11 @@ import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { useAuth } from '@/lib/auth';
 import { supabase, configured } from '@/lib/supabase';
-import Avatar from '@/components/Avatar';
 import Logo from '@/components/Logo';
 import NotificationsBell from '@/components/NotificationsBell';
 import MessagesIcon from '@/components/MessagesIcon';
 import ThemeToggle from '@/components/ThemeToggle';
+import AccountMenu from '@/components/AccountMenu';
 import { openInstallApp } from '@/components/InstallAppPrompt';
 
 // Cache the shared announcement so client-side navigation does not hit Supabase on every page.
@@ -118,24 +118,8 @@ export default function Header() {
               <Link className="authlinks linkbtn" href="/offline">Offline books</Link>
               {isAuthor && <Link className="authlinks linkbtn" href="/dashboard">Dashboard</Link>}
               {isAdmin && <Link className="authlinks linkbtn" href="/admin">Admin</Link>}
-              <details className="menu" key={pathname}>
-                <summary aria-label="Account menu"><Avatar src={profileAvatar} name={profile ? profile.name : '?'} size="2.2rem" /></summary>
-                <div className="pop">
-                  <div className="who"><b>{profile ? profile.name : 'Your account'}</b><span className="fine">{profile ? '@' + profile.username : ''}</span></div>
-                  <Link href="/profile">Profile</Link>
-                  {showInstall && <button type="button" onClick={openInstallApp}>Install Palixia App</button>}
-                  <Link href="/sparks">My Sparks Wallet</Link>
-                  <Link href="/library">Library</Link>
-                  <Link href="/offline">My Books · Offline</Link>
-                  {isAuthor ? <Link href="/dashboard">Author dashboard</Link> : <Link href="/profile#author">Become an author</Link>}
-                  {isAdmin && <Link href="/admin">Admin dashboard</Link>}
-                  {isAdmin && <Link href="/admin/messages">Send Palixia Messages</Link>}
-                  {isAdmin && <Link href="/admin/fridays">Manage Palixia Fridays</Link>}
-                  {isAdmin && <Link href="/admin/newsletter">Palixia Newsletter</Link>}
-                  <button type="button" onClick={signOut}>Sign out</button>
-                </div>
-              </details>
-            </>
+              <AccountMenu profile={profile} signOut={signOut} showInstall={showInstall} onInstall={openInstallApp} />
+           </>
           )}
         </div>
       </div>
