@@ -1,5 +1,8 @@
 'use client';
+import { useEffect, useState } from 'react';
 import Link from 'next/link';
+import { supabase } from '@/lib/supabase';
+import { useAuth } from '@/lib/auth';
 import Avatar from '@/components/Avatar';
 import './AccountMenu.css';
 
@@ -19,17 +22,20 @@ const paths = {
 function I({name,className=''}) { return <svg className={'px-menu-icon '+className} viewBox="0 0 24 24" aria-hidden="true"><path d={paths[name]}/></svg>; }
 
 export default function AccountMenu({profile,signOut,showInstall,onInstall}) {
+ const {user}=useAuth();
+ const [balance,setBalance]=useState(null);
+ useEffect(()=>{let active=true;if(!user){setBalance(null);return()=>{active=false;};}supabase.from('reader_spark_balances').select('sparks_balance').eq('reader_id',user.id).maybeSingle().then(({data,error})=>{if(active&&!error)setBalance(Number(data?.sparks_balance||0));});return()=>{active=false;};},[user]);
  const name=profile?.name||profile?.username||'Palixia reader';
  const username=profile?.username?'@'+profile.username:'@palixia';
  const avatar=profile?.avatar_url&&!/(?:palixia[-_]?logo|\\/brand\\/|icon-512|favicon)/i.test(profile.avatar_url)?profile.avatar_url:null;
- const balance=Number(profile?.sparks_balance??profile?.spark_balance??profile?.sparks??0);
+ const displayBalance=balance===null?'…':balance.toLocaleString('en-NG');
  const admin=profile?.role==='admin';
  const author=profile?.role==='author'||admin;
  return <details className="px-account-menu">
   <summary aria-label="Open account menu"><Avatar src={avatar} name={name} size="2.2rem"/></summary>
   <div className="px-menu">
    <div className="px-top"><Avatar src={avatar} name={name} size="2.5rem"/><div><p className="px-n">{name}</p><p className="px-u">{username}</p></div></div>
-   <Link className="px-wal" href="/sparks"><I name="zap" className="px-wallet-icon"/><div className="px-wallet-copy"><b>{balance.toLocaleString()}</b> <span>Sparks</span></div><em>Top up</em></Link>
+   <Link className="px-wal" href="/sparks"><I name="zap" className="px-wallet-icon"/><div className="px-wallet-copy"><b>{displayBalance}</b> <span>Sparks</span></div><em>Top up</em></Link>
    <div className="px-tiles">
     <Link className="px-tile" href="/profile"><I name="user" className="a1"/>Profile</Link>
     <Link className="px-tile" href="/library"><I name="book" className="a2"/>Library</Link>
