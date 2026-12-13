@@ -102,18 +102,22 @@ export default function TipAuthor({ authorName, authorId, authorAvatar = null, b
         </>
       ) : (
         <>
-          <div className="tip-author-trigger">
-            <span className="tip-author-spark" aria-hidden="true">
-              <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M13 2 4 14h6l-1 8 9-12h-6z" /></svg>
+          <div className="synopsis-sparks-head">
+            <span className="synopsis-sparks-icon" aria-hidden="true">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M13 2 4 14h7l-1 8 9-12h-7l1-8z" /></svg>
             </span>
-            <div className="tip-author-copy">
-              <strong>Enjoyed this story?</strong>
-              <span>Send Sparks to support the author.</span>
+            <div className="synopsis-sparks-copy">
+              <p className="synopsis-sparks-eyebrow">Palixia Sparks</p>
+              <h3 className="synopsis-sparks-title">Enjoyed this story?</h3>
+              <p className="synopsis-sparks-sub">Support independent authors by sending Sparks.</p>
             </div>
           </div>
-          <button type="button" className="btn" onClick={() => {
+          <button type="button" className="synopsis-sparks-button" onClick={() => {
             setOpen(true); setNotice(''); setError(''); setCustomAmount(''); setAmount(50);
-          }}>Send Sparks</button>
+          }}>
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M13 2 4 14h7l-1 8 9-12h-7l1-8z" /></svg>
+            Send Sparks
+          </button>
         </>
       )}
       {open && (
@@ -228,11 +232,17 @@ export default function TipAuthor({ authorName, authorId, authorAvatar = null, b
         :global(.reader[data-rtheme="dark"]) .chapter-spark-chip[aria-pressed="true"] { border-color:#B39DFF; color:#B39DFF; }
         :global(.reader[data-rtheme="dark"]) .chapter-sparks-send { background:#B39DFF; color:#0F0D18; }
         @media(max-width:360px) { .chapter-sparks-row { gap:6px; } .chapter-spark-chip { width:44px; } .chapter-sparks-send { font-size:13px; } }
-        .tip-author-trigger { display:flex; align-items:center; gap:.75rem; }
-        .tip-author-spark { display:grid; width:2.5rem; height:2.5rem; flex:none; place-items:center; border-radius:12px; background:#eee5fc; color:#6428a8; font-size:1.2rem; }
-        .tip-author-copy { display:grid; min-width:0; flex:1; gap:.12rem; }
-        .tip-author-copy strong { color:var(--fg); font-size:.9rem; }
-        .tip-author-copy span { color:var(--muted); font-size:.78rem; }
+        .synopsis-sparks-head { display:flex; align-items:flex-start; gap:12px; }
+        .synopsis-sparks-icon { display:flex; align-items:center; justify-content:center; width:40px; height:40px; flex:none; border-radius:12px; background:#efe9fc; color:#5b2fb0; }
+        .synopsis-sparks-copy { flex:1; min-width:0; }
+        .synopsis-sparks-eyebrow { margin:0 0 2px; color:#5b2fb0; font-size:11px; font-weight:700; letter-spacing:.14em; text-transform:uppercase; }
+        .synopsis-sparks-title { margin:0 0 2px; color:var(--fg); font-size:17px; font-weight:700; line-height:1.3; }
+        .synopsis-sparks-sub { margin:0; color:var(--muted); font-size:14px; line-height:1.45; }
+        .synopsis-sparks-button { display:flex; align-items:center; justify-content:center; gap:8px; width:100%; height:48px; margin-top:16px; border:0; border-radius:12px; background:#5b2fb0; color:#fff; font-family:inherit; font-size:16px; font-weight:600; cursor:pointer; }
+        .synopsis-sparks-button:focus-visible { outline:3px solid #b9a3ec; outline-offset:2px; }
+        :global(:root[data-theme="dark"]) .synopsis-sparks-icon { background:#302344; color:#bda3ff; }
+        :global(:root[data-theme="dark"]) .synopsis-sparks-eyebrow { color:#bda3ff; }
+        :global(:root[data-theme="dark"]) .synopsis-sparks-button { background:#5b2fb0; color:#fff; }
         .tip-quick-amounts { display:flex; align-items:center; gap:.5rem; margin-top:.8rem; flex-wrap:wrap; }
         .tip-quick-amount { min-width:2.8rem; min-height:2.65rem; padding:.45rem .8rem; border:1px solid var(--line); border-radius:999px; background:var(--surface); color:var(--fg); font-weight:750; }
         .tip-send-sparks { min-height:2.65rem; margin-left:auto; padding:.55rem 1rem; border:0; border-radius:999px; background:#B39DFF; color:#0F0D18; font-weight:750; }
