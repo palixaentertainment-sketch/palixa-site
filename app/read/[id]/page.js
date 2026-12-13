@@ -10,7 +10,7 @@ import LikeButton from '@/components/LikeButton';
 import Comments from '@/components/Comments';
 import { cleanRichHtml, richTextToDisplayHtml } from '@/lib/richText';
 import { formatBookTitle } from '@/lib/format';
-import './reader-immersive.css';
+import '../reader-immersive.css';
 
 function load(key, fallback) {
   try { const v = window.localStorage.getItem(key); return v === null ? fallback : v; } catch (e) { return fallback; }
