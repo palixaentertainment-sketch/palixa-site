@@ -46,7 +46,7 @@ export default function Comments({ chapterId, authorId, onCountChange }) {
     const visibleRows = (data || []).filter((c) => c.status === 'visible' || (user && c.user_id === user.id));
     setRows(visibleRows);
     onCountChange?.(visibleRows.length);
-  }, [chapterId, user]);
+  }, [chapterId, user, onCountChange]);
   useEffect(() => { setRows(null); load(); }, [load]);
   async function post(body, parentId = null) {
     if (!user) return 'Log in to comment.';
