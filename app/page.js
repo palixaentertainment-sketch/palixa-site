@@ -455,15 +455,18 @@ export default function Home() {
 
       {homepageFeaturedBooks.length > 0 && <FeaturedBookHero books={homepageFeaturedBooks} />}
 
-      <Link href="/fridays" className="friday" aria-label="Explore Palixia Friday story hunts">
-        <span className="friday-icon" aria-hidden="true">🔍</span>
-        <span className="friday-text">
-          <span className="friday-badge">Weekly · Every Friday</span>
+      <div className="home-feature-tiles" aria-label="Palixia events and features">
+        <Link className="home-feature-tile" href="/short-story-competition">
+          <span className="home-feature-tile-icon" aria-hidden="true">🏆</span>
+          <strong>Short story contest</strong>
+          <span>Opens in January</span>
+        </Link>
+        <Link className="home-feature-tile" href="/fridays">
+          <span className="home-feature-tile-icon" aria-hidden="true">🔍</span>
           <strong>Palixia Friday</strong>
-          <span className="friday-description">Explore, read and solve your weekly story hunt.</span>
-        </span>
-        <span className="friday-go" aria-hidden="true">→</span>
-      </Link>
+          <span>Solve the weekly story hunt</span>
+        </Link>
+      </div>
 
       {data && data.trending.length > 0 && (
         <section className="home-shelf-section home-trending">
