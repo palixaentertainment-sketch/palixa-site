@@ -52,8 +52,11 @@
 .reader .row{display:flex;align-items:center;width:100%;min-height:56px;padding:0 8px;border:0;border-bottom:1px solid var(--soft);background:none;text-align:left;color:var(--mute);font-size:16px;text-decoration:none}
 .reader .row i{font-style:normal;width:32px;font-size:14px;flex:0 0 32px}
 .reader .row.cur{background:var(--soft);color:var(--text);border-radius:12px;font-weight:600}
-.reader .reader-settings{position:fixed;z-index:35;top:60px;left:12px;right:12px;display:flex;flex-wrap:wrap;gap:8px;padding:12px;border-radius:16px;background:var(--card);box-shadow:0 8px 30px #0002}
-.reader .reader-settings button{min-height:44px;padding:8px 12px;border:1px solid var(--line);border-radius:12px;background:var(--soft);color:var(--text)}
+.reader .reader-settings{position:fixed;z-index:35;top:60px;left:12px;right:12px;display:grid;gap:12px;padding:14px;border:1px solid var(--line);border-radius:16px;background:var(--card);color:var(--text);box-shadow:0 8px 30px #0002}
+.reader .reader-setting-group{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.reader .reader-setting-label{width:100%;font:600 12px system-ui,sans-serif;letter-spacing:.04em;color:var(--mute)}
+.reader .reader-settings button{min-height:42px;padding:8px 13px;border:1px solid var(--line);border-radius:12px;background:var(--soft);color:var(--text)}
+.reader .reader-settings button[aria-pressed="true"]{border-color:var(--acc);background:var(--acc);color:#fff}
 .reader .reader-notice{max-width:640px;margin:12px auto;padding:8px 20px;color:var(--mute);font-size:13px}
 .reader .reader-likes{margin:18px 0}
 .reader #comments{scroll-margin-top:24px}
