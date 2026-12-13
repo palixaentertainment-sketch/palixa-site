@@ -58,7 +58,7 @@ export default function TipAuthor({ authorName, authorId, authorAvatar = null, b
     const gift = giftAmount;
     if (!Number.isSafeInteger(gift) || gift < 1) { setError('Choose a valid whole number of Sparks.'); return; }
     if (balance === null) { setError('Your balance is not ready yet.'); return; }
-    if (gift > balance) { setError('You need more Sparks to send this gift.'); return; }
+    if (gift > balance) { setError('You need more Sparks to send this amount.'); return; }
     if (!user) { setError('Log in to send Sparks.'); return; }
     setSending(true);
     try {
@@ -68,7 +68,7 @@ export default function TipAuthor({ authorName, authorId, authorAvatar = null, b
         p_author_id: authorId, p_book_id: bookId, p_sparks: gift, p_reference: reference,
       });
       if (rpcError) throw rpcError;
-      if (!data?.success) throw new Error('The gift could not be completed. Please try again.');
+      if (!data?.success) throw new Error('Your Sparks could not be sent. Please try again.');
       setBalance((current) => Math.max(0, (current ?? 0) - gift));
       setCustomAmount('');
       setAmount(5);
@@ -77,7 +77,7 @@ export default function TipAuthor({ authorName, authorId, authorAvatar = null, b
       const message = e?.message || '';
       if (/Insufficient Sparks balance/i.test(message)) setError('Your Sparks balance has changed. Please refresh your balance and try again.');
       else if (/agreement/i.test(message)) setError('This author has not enabled Sparks support yet.');
-      else setError(message || 'Your gift could not be sent. Please try again.');
+      else setError(message || 'Your Sparks could not be sent. Please try again.');
     } finally { setSending(false); }
   }
 
@@ -108,7 +108,7 @@ export default function TipAuthor({ authorName, authorId, authorAvatar = null, b
             <div className="gift-sheet-handle" aria-hidden="true" />
             <header className="gift-sheet-header">
               <h2 id="gift-sheet-title">Send Sparks</h2>
-              <button type="button" className="gift-sheet-close" onClick={() => setOpen(false)} disabled={sending} aria-label="Close gift window">×</button>
+              <button type="button" className="gift-sheet-close" onClick={() => setOpen(false)} disabled={sending} aria-label="Close Sparks window">×</button>
             </header>
 
             <div className="gift-recipient">
@@ -164,7 +164,7 @@ export default function TipAuthor({ authorName, authorId, authorAvatar = null, b
 
             {insufficient && (
               <div className="gift-insufficient" role="status">
-                <span>You need {Math.max(0, giftAmount - balance).toLocaleString('en-NG')} more Sparks for this gift.</span>
+                <span>You need {Math.max(0, giftAmount - balance).toLocaleString('en-NG')} more Sparks for this amount.</span>
                 <Link href="/sparks">Buy more Sparks</Link>
               </div>
             )}
