@@ -59,6 +59,20 @@ export default function Reader() {
   }, []);
 
   useEffect(() => {
+    if (!panel) return undefined;
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    function closeOnEscape(event) {
+      if (event.key === 'Escape') setPanel(false);
+    }
+    window.addEventListener('keydown', closeOnEscape);
+    return () => {
+      document.body.style.overflow = previousOverflow;
+      window.removeEventListener('keydown', closeOnEscape);
+    };
+  }, [panel]);
+
+  useEffect(() => {
     setTheme(load('palixa-rtheme', 'light') === 'dark' ? 'dark' : 'light');
     const s = parseFloat(load('palixa-rsize', '1.1'));
     if (s >= 0.9 && s <= 1.7) setSize(s);
@@ -316,7 +330,7 @@ export default function Reader() {
       <header className={"top" + (barsHidden ? " hide" : "")} id="top">
         <Link className="icon" href={"/book/" + book.id} aria-label="Exit book">←</Link>
         <div className="lbl">Chapter {ch.chapter_number} of {total || ch.chapter_number}</div>
-        <button type="button" className="icon aa" aria-label="Reading settings" aria-expanded={panel} aria-controls="reader-settings" onClick={() => setPanel((open) => !open)}>Aa</button>
+        <button type="button" className="icon aa" aria-label="Open reading settings" aria-expanded={panel} aria-controls="reader-settings" onClick={() => { setBarsHidden(false); setChapterListOpen(false); setPanel(true); }}>Aa</button>
       </header>
 
       {chapterListOpen && (
@@ -340,28 +354,39 @@ export default function Reader() {
       )}
 
       {panel && (
-        <section className="reader-settings" id="reader-settings" aria-label="Reading settings">
-          {!isComic && (
-            <>
-              <div className="reader-setting-group" role="group" aria-label="Text size">
-                <span className="reader-setting-label">Text size</span>
-                <button type="button" onClick={() => bump(-0.1)} aria-label="Smaller text">A−</button>
-                <button type="button" onClick={() => bump(0.1)} aria-label="Larger text">A+</button>
+        <>
+          <button type="button" className="reader-settings-scrim" aria-label="Close reading settings" onClick={() => setPanel(false)} />
+          <section className="reader-settings" id="reader-settings" role="dialog" aria-modal="true" aria-labelledby="reader-settings-title">
+            <div className="reader-settings-head">
+              <div>
+                <span className="reader-setting-eyebrow">YOUR READING EXPERIENCE</span>
+                <h2 id="reader-settings-title">Reading settings</h2>
               </div>
-              <div className="reader-setting-group" role="group" aria-label="Line spacing">
-                <span className="reader-setting-label">Line spacing</span>
-                <button type="button" aria-pressed={lineSpacing === 1.5} onClick={() => setLineSpacingTo(1.5)}>Compact</button>
-                <button type="button" aria-pressed={lineSpacing === 1.75} onClick={() => setLineSpacingTo(1.75)}>Comfortable</button>
-                <button type="button" aria-pressed={lineSpacing === 2} onClick={() => setLineSpacingTo(2)}>Relaxed</button>
-              </div>
-            </>
-          )}
-          <div className="reader-setting-group" role="group" aria-label="Colour theme">
-            <span className="reader-setting-label">Theme</span>
-            <button type="button" aria-pressed={theme === "light"} onClick={() => setThemeTo("light")}>Light</button>
-            <button type="button" aria-pressed={theme === "dark"} onClick={() => setThemeTo("dark")}>Dark</button>
-          </div>
-        </section>
+              <button type="button" className="reader-settings-close" aria-label="Close reading settings" onClick={() => setPanel(false)}>×</button>
+            </div>
+            {!isComic && (
+              <>
+                <div className="reader-setting-group" role="group" aria-label="Text size">
+                  <span className="reader-setting-label">Text size</span>
+                  <button type="button" onClick={() => bump(-0.1)} aria-label="Smaller text">A−</button>
+                  <span className="reader-setting-value">{Math.round(size * 100)}%</span>
+                  <button type="button" onClick={() => bump(0.1)} aria-label="Larger text">A+</button>
+                </div>
+                <div className="reader-setting-group" role="group" aria-label="Line spacing">
+                  <span className="reader-setting-label">Line spacing</span>
+                  <button type="button" aria-pressed={lineSpacing === 1.5} onClick={() => setLineSpacingTo(1.5)}>Compact</button>
+                  <button type="button" aria-pressed={lineSpacing === 1.75} onClick={() => setLineSpacingTo(1.75)}>Comfortable</button>
+                  <button type="button" aria-pressed={lineSpacing === 2} onClick={() => setLineSpacingTo(2)}>Relaxed</button>
+                </div>
+              </>
+            )}
+            <div className="reader-setting-group" role="group" aria-label="Colour theme">
+              <span className="reader-setting-label">Theme</span>
+              <button type="button" aria-pressed={theme === "light"} onClick={() => setThemeTo("light")}>Light</button>
+              <button type="button" aria-pressed={theme === "dark"} onClick={() => setThemeTo("dark")}>Dark</button>
+            </div>
+          </section>
+        </>
       )}
 
       {ch.status !== "published" && <p className="reader-notice">Draft preview. Readers cannot see this chapter yet, and your progress is not saved.</p>}
