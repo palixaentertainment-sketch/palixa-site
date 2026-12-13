@@ -215,13 +215,15 @@ export default function TipAuthor({ authorName, authorId, authorAvatar = null, b
         .chapter-sparks-head { display:flex; align-items:center; justify-content:space-between; gap:10px; }
         .chapter-sparks-title { display:flex; align-items:center; gap:8px; color:var(--fg); font-size:14px; font-weight:600; }
         .chapter-sparks-title svg { color:#5b2fb0; }
-        .chapter-sparks-link { color:#5b2fb0; font-size:12px; font-weight:500; text-decoration:none; }
+        :global(.chapter-sparks-link) { color:#5b2fb0; font-size:12px; font-weight:500; text-decoration:none; }
         .chapter-sparks-row { display:flex; align-items:center; gap:8px; margin-top:10px; }
-        .chapter-spark-chip { width:48px; height:44px; flex:none; border:1px solid #d4cee6; border-radius:10px; background:#fff; color:#16141f; font-size:14px; font-weight:600; }
+        .chapter-spark-chip { display:flex; align-items:center; justify-content:center; text-align:center; width:48px; height:44px; flex:none; border:1px solid #d4cee6; border-radius:10px; background:#fff; color:#16141f; font-size:14px; font-weight:600; }
         .chapter-spark-chip[aria-pressed="true"] { border:2px solid #5b2fb0; color:#3f1d85; font-weight:700; }
-        .chapter-sparks-send { flex:1; min-width:0; height:44px; border:0; border-radius:10px; background:#5b2fb0; color:#fff; font-size:14px; font-weight:600; }
+        .chapter-sparks-send { display:flex; align-items:center; justify-content:center; text-align:center; flex:1; min-width:0; height:44px; border:0; border-radius:10px; background:#5b2fb0; color:#fff; font-size:14px; font-weight:600; }
+        :global(:root[data-theme="dark"]) .tip-author-wrap.is-compact { background:transparent; border:0; }
         :global(.reader[data-rtheme="dark"]) .chapter-sparks-title { color:#E6E2F0; }
-        :global(.reader[data-rtheme="dark"]) .chapter-sparks-link { color:#B39DFF; }
+        :global(.reader[data-rtheme="dark"]) .chapter-sparks-title svg { color:#B39DFF; }
+        :global(.reader[data-rtheme="dark"] .chapter-sparks-link) { color:#B39DFF; }
         :global(.reader[data-rtheme="dark"]) .chapter-spark-chip { border-color:#5A5275; background:#1E1A30; color:#E6E2F0; }
         :global(.reader[data-rtheme="dark"]) .chapter-spark-chip[aria-pressed="true"] { border-color:#B39DFF; color:#B39DFF; }
         :global(.reader[data-rtheme="dark"]) .chapter-sparks-send { background:#B39DFF; color:#0F0D18; }

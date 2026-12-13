@@ -116,7 +116,7 @@ export default function Comments({ chapterId, authorId, onCountChange, compact =
   const total = rows ? rows.length : 0;
   return <section id="comments" className={compact ? "comments chapter-comments" : "comments"} aria-label="Comments">
     <h2 className={compact ? "chapter-comments-heading" : "h2"}>Comments{compact ? <span>{total}</span> : total ? " (" + total + ")" : ""}</h2>
-    {user ? <Composer compact={compact} placeholder="What did you think of this chapter?" onSend={(t) => post(t)} /> : <p className="fine"><Link className="linkbtn" href={'/login?next=' + encodeURIComponent(typeof window !== 'undefined' ? window.location.pathname : '/')}>Log in</Link> to join the conversation.</p>}
+    {user ? <Composer compact={compact} placeholder={compact ? "Add a comment…" : "What did you think of this chapter?"} onSend={(t) => post(t)} /> : <p className="fine"><Link className="linkbtn" href={'/login?next=' + encodeURIComponent(typeof window !== 'undefined' ? window.location.pathname : '/')}>Log in</Link> to join the conversation.</p>}
     {note && <p className="msg-err" role="alert">{note}</p>}
     {failed && <p className="fine">Comments could not load right now.</p>}
     {rows === null && <p className="fine">Loading comments...</p>}
