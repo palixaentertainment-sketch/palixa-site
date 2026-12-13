@@ -70,3 +70,50 @@
 .reader #comments{scroll-margin-top:24px}
 @media(min-width:760px){.reader .bottom{max-width:640px;left:50%;right:auto;transform:translateX(-50%)}.reader .bottom.hide{transform:translate(-50%,160%)}}
 @media(prefers-reduced-motion:reduce){.reader .top,.reader .bottom,.reader .sheet{transition:none}}
+
+
+/* Chapter-end screen — adapted from the supplied reference and scoped to the reader. */
+.reader .chapter-end-screen{max-width:480px;margin:0 auto;scroll-margin-top:64px}
+.reader .chapter-end-content{padding:16px 20px 24px}
+.reader .chapter-end-label{text-align:center;font-size:11px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--mute)}
+.reader .chapter-end-nav{display:flex;gap:10px;margin-top:12px}
+.reader .chapter-end-prev{width:56px;height:56px;flex-shrink:0;padding:0;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--text);display:flex;align-items:center;justify-content:center;text-decoration:none}
+.reader .chapter-end-prev.is-disabled{opacity:.45;cursor:default}
+.reader .chapter-end-next{flex:1;min-width:0;height:56px;padding:0 16px;border-radius:12px;border:1px solid var(--acc);background:var(--acc);color:#fff;display:flex;align-items:center;justify-content:space-between;text-decoration:none}
+.reader .chapter-end-next-label{display:block;font-size:15px;font-weight:600;line-height:1.2;color:#fff}
+.reader .chapter-end-next-title{display:block;max-width:100%;overflow:hidden;margin-top:2px;font-size:12px;line-height:1.2;color:rgba(255,255,255,.86);text-overflow:ellipsis;white-space:nowrap}
+.reader .chapter-end-next svg{flex:none;color:#fff}
+.reader .chapter-end-actions{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin-top:16px;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.reader .chapter-end-action{height:48px;min-width:0;padding:0;border:0;background:transparent;color:var(--text);font-size:14px;font-weight:500;display:flex;align-items:center;justify-content:center;gap:8px;text-decoration:none}
+.reader .chapter-end-action[aria-pressed="true"]{color:var(--acc)}
+.reader .chapter-end-action svg{flex:none}
+.reader .chapter-end-like .likewrap{display:block;width:100%;height:100%}
+.reader .chapter-end-like .chapter-end-action-button{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;height:100%;padding:0;border:0;border-radius:0;background:transparent;color:var(--text);font-size:14px;font-weight:500}
+.reader .chapter-end-like .chapter-end-action-button.on{color:var(--acc)}
+.reader .chapter-end-sparks{margin-top:16px;padding:12px 14px;border-radius:12px;background:#f6f3fd}
+.reader[data-rtheme="dark"] .chapter-end-sparks{background:#2E2848}
+.reader .chapter-end-comments{margin-top:20px}
+.reader .chapter-comments-heading{display:flex;align-items:baseline;gap:6px;margin:0;color:var(--text);font-size:16px;font-weight:700}
+.reader .chapter-comments-heading span{font-size:14px;font-weight:400;color:var(--mute)}
+.reader .chapter-comment-composer{display:flex;align-items:center;gap:10px;margin-top:12px}
+.reader .chapter-comment-avatar{width:36px;height:36px;flex-shrink:0;border-radius:50%;background:var(--card);color:var(--mute);display:flex;align-items:center;justify-content:center}
+.reader .chapter-comment-composer input{flex:1;min-width:0;height:44px;padding:0 16px;border:1px solid var(--line);border-radius:22px;outline:none;background:var(--bg);color:var(--text);font-family:inherit;font-size:14px}
+.reader .chapter-comment-composer input::placeholder{color:var(--mute);opacity:1}
+.reader .chapter-comment-composer input:focus{outline:2px solid var(--acc);outline-offset:1px}
+.reader .chapter-comment-composer button{height:44px;padding:0 4px;border:0;background:transparent;color:var(--acc);font-size:14px;font-weight:600}
+.reader .chapter-comment-composer button:disabled{color:var(--mute);opacity:.7;cursor:default}
+.reader .chapter-comments .fine{margin-top:12px;color:var(--mute);font-size:13px}
+.reader .chapter-comments .clist{margin-top:14px}
+.reader .chapter-comments .comment{padding-top:12px;border-top:1px solid var(--line)}
+.reader .chapter-comments .cbody{color:var(--text)}
+.reader .chapter-comments .chead{display:flex;align-items:center;flex-wrap:wrap;gap:7px}
+.reader .chapter-comments .cact{display:flex;gap:12px}
+.reader .chapter-comments .msg-err{font-size:12px}
+@media(max-width:360px){
+  .reader .chapter-end-content{padding-right:16px;padding-left:16px}
+  .reader .chapter-end-next{padding:0 12px}
+  .reader .chapter-end-next-title{font-size:11px}
+  .reader .chapter-comment-composer{gap:7px}
+  .reader .chapter-comment-avatar{width:32px;height:32px}
+  .reader .chapter-comment-composer input{padding:0 12px;font-size:13px}
+}
