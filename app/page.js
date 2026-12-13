@@ -464,7 +464,7 @@ export default function Home() {
         <Link className="home-feature-tile" href="/fridays">
           <span className="home-feature-tile-icon" aria-hidden="true">🔍</span>
           <strong>Palixia Friday</strong>
-          <span>Solve the weekly story hunt</span>
+          <span>Weekly story hunt</span>
         </Link>
       </div>
 
