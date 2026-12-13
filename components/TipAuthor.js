@@ -5,13 +5,13 @@ import Link from 'next/link';
 import { supabase } from '@/lib/supabase';
 import { useAuth } from '@/lib/auth';
 
-const GIFT_AMOUNTS = [10, 50, 100, 200];
+const GIFT_AMOUNTS = [1, 5, 10];
 
 export default function TipAuthor({ authorName, authorId, authorAvatar = null, bookId = null, compact = false }) {
   const { user } = useAuth();
   const [open, setOpen] = useState(false);
   const [balance, setBalance] = useState(null);
-  const [amount, setAmount] = useState(50);
+  const [amount, setAmount] = useState(5);
   const [customAmount, setCustomAmount] = useState('');
   const [loadingBalance, setLoadingBalance] = useState(false);
   const [balanceError, setBalanceError] = useState(false);
@@ -71,8 +71,8 @@ export default function TipAuthor({ authorName, authorId, authorAvatar = null, b
       if (!data?.success) throw new Error('The gift could not be completed. Please try again.');
       setBalance((current) => Math.max(0, (current ?? 0) - gift));
       setCustomAmount('');
-      setAmount(50);
-      setNotice('Gift sent! Thank you for supporting ' + (authorName || 'the author') + '.');
+      setAmount(5);
+      setNotice('Sparks sent! Thank you for supporting ' + (authorName || 'the author') + '.');
     } catch (e) {
       const message = e?.message || '';
       if (/Insufficient Sparks balance/i.test(message)) setError('Your Sparks balance has changed. Please refresh your balance and try again.');
@@ -84,15 +84,21 @@ export default function TipAuthor({ authorName, authorId, authorAvatar = null, b
   return (
     <section className={`tip-author-wrap ${compact ? 'is-compact' : ''}`}>
       <div className="tip-author-trigger">
-        <span className="tip-author-spark" aria-hidden="true">✨</span>
+        <span className="tip-author-spark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M13 2 4 14h6l-1 8 9-12h-6z" /></svg>
+        </span>
         <div className="tip-author-copy">
-          <strong>Support the author</strong>
-          <span>Enjoying this story? Send Sparks.</span>
+          <strong>Enjoyed this story?</strong>
+          <span>Send Sparks to support the author.</span>
         </div>
-        <button type="button" className="btn" onClick={() => {
-          setOpen(true); setNotice(''); setError(''); setCustomAmount(''); setAmount(50);
-        }}>Gift</button>
       </div>
+      {compact && <div className="tip-quick-amounts" aria-label="Choose Sparks amount">
+        {GIFT_AMOUNTS.map((value) => <button key={value} type="button" className="tip-quick-amount" onClick={() => { setAmount(value); setCustomAmount(''); setNotice(''); setError(''); setOpen(true); }}>{value}</button>)}
+        <button type="button" className="tip-send-sparks" onClick={() => { setOpen(true); setNotice(''); setError(''); setCustomAmount(''); }}>Send Sparks</button>
+      </div>}
+      {!compact && <button type="button" className="btn" onClick={() => {
+        setOpen(true); setNotice(''); setError(''); setCustomAmount(''); setAmount(5);
+      }}>Send Sparks</button>}
 
       {open && (
         <div className="gift-sheet-backdrop" onMouseDown={(event) => {
@@ -101,7 +107,7 @@ export default function TipAuthor({ authorName, authorId, authorAvatar = null, b
           <section className="gift-sheet" role="dialog" aria-modal="true" aria-labelledby="gift-sheet-title">
             <div className="gift-sheet-handle" aria-hidden="true" />
             <header className="gift-sheet-header">
-              <h2 id="gift-sheet-title">Send a Gift</h2>
+              <h2 id="gift-sheet-title">Send Sparks</h2>
               <button type="button" className="gift-sheet-close" onClick={() => setOpen(false)} disabled={sending} aria-label="Close gift window">×</button>
             </header>
 
@@ -119,7 +125,7 @@ export default function TipAuthor({ authorName, authorId, authorAvatar = null, b
               {balanceError && <button type="button" className="gift-retry" onClick={() => setRetryKey((key) => key + 1)}>Retry</button>}
             </div>
 
-            <div className="gift-amount-heading">Choose a gift amount</div>
+            <div className="gift-amount-heading">Choose Sparks amount</div>
             <div className="gift-amount-grid">
               {GIFT_AMOUNTS.map((value) => (
                 <button
@@ -152,7 +158,7 @@ export default function TipAuthor({ authorName, authorId, authorAvatar = null, b
             />
 
             <div className="gift-summary">
-              <span>Gift amount</span>
+              <span>Sparks amount</span>
               <strong>{validGiftAmount ? giftAmount.toLocaleString('en-NG') + ' Sparks' : '—'}</strong>
             </div>
 
@@ -179,7 +185,7 @@ export default function TipAuthor({ authorName, authorId, authorAvatar = null, b
                 onClick={sendGift}
                 disabled={sending || loadingBalance || balance === null || !validGiftAmount || insufficient || balance < 1}
               >
-                {sending ? 'Sending…' : notice ? 'Send another gift' : 'Send Gift'}
+                {sending ? 'Sending…' : notice ? 'Send more Sparks' : 'Send Sparks'}
               </button>
             </div>
             <p className="gift-sheet-footnote">Your Sparks are transferred from your wallet to the author when you confirm.</p>
@@ -189,11 +195,16 @@ export default function TipAuthor({ authorName, authorId, authorAvatar = null, b
 
       <style jsx>{`
         .tip-author-wrap { width:100%; max-width:100%; padding:.9rem; border:1px solid var(--line); border-radius:14px; background:var(--surface); box-sizing:border-box; }
+        .tip-author-wrap.is-compact { padding:0; border:0; border-radius:0; background:transparent; }
         .tip-author-trigger { display:flex; align-items:center; gap:.75rem; }
         .tip-author-spark { display:grid; width:2.5rem; height:2.5rem; flex:none; place-items:center; border-radius:12px; background:#eee5fc; color:#6428a8; font-size:1.2rem; }
         .tip-author-copy { display:grid; min-width:0; flex:1; gap:.12rem; }
         .tip-author-copy strong { color:var(--fg); font-size:.9rem; }
         .tip-author-copy span { color:var(--muted); font-size:.78rem; }
+        .tip-quick-amounts { display:flex; align-items:center; gap:.5rem; margin-top:.8rem; flex-wrap:wrap; }
+        .tip-quick-amount { min-width:2.8rem; min-height:2.65rem; padding:.45rem .8rem; border:1px solid var(--line); border-radius:999px; background:var(--surface); color:var(--fg); font-weight:750; }
+        .tip-send-sparks { min-height:2.65rem; margin-left:auto; padding:.55rem 1rem; border:0; border-radius:999px; background:#B39DFF; color:#0F0D18; font-weight:750; }
+        .tip-author-wrap.is-compact .tip-author-spark { width:2rem; height:2rem; border-radius:9px; background:#eee5fc; color:#6428a8; }
         .gift-sheet-backdrop { position:fixed; inset:0; z-index:1000; display:flex; align-items:flex-end; justify-content:center; padding-top:1rem; background:rgba(18,12,27,.48); backdrop-filter:blur(3px); }
         .gift-sheet { width:min(100%,34rem); max-height:min(92dvh,54rem); overflow-y:auto; overscroll-behavior:contain; padding:1rem 1.25rem calc(1.25rem + env(safe-area-inset-bottom,0px)); border-radius:25px 25px 0 0; background:#fffdf7; color:#241735; box-shadow:0 -12px 45px rgba(20,10,35,.16); }
         .gift-sheet-handle { width:3.5rem; height:.35rem; margin:0 auto 1.1rem; border-radius:99px; background:#e9e1dc; }
