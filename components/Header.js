@@ -4,7 +4,6 @@ import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { useAuth } from '@/lib/auth';
 import { supabase, configured } from '@/lib/supabase';
-import Avatar from '@/components/Avatar';
 import Logo from '@/components/Logo';
 import NotificationsBell from '@/components/NotificationsBell';
 import MessagesIcon from '@/components/MessagesIcon';
@@ -119,7 +118,7 @@ export default function Header() {
               <Link className="authlinks linkbtn" href="/offline">Offline books</Link>
               {isAuthor && <Link className="authlinks linkbtn" href="/dashboard">Dashboard</Link>}
               {isAdmin && <Link className="authlinks linkbtn" href="/admin">Admin</Link>}
-              <AccountMenu profile={profile} signOut={signOut} showInstall={showInstall} onInstall={openInstallApp} />    </details>
+              <AccountMenu profile={profile} signOut={signOut} showInstall={showInstall} onInstall={openInstallApp} />
             </>
           )}
         </div>
