@@ -117,3 +117,33 @@
   .reader .chapter-comment-avatar{width:32px;height:32px}
   .reader .chapter-comment-composer input{padding:0 12px;font-size:13px}
 }
+
+
+/* Exact chapter-end reference alignment: typography, top bar and compact spacing. */
+.reader { font-family: Inter, system-ui, sans-serif; }
+.reader .top { height:52px; padding-left:8px; padding-right:8px; }
+.reader .top .lbl { color:var(--text); font-family:Inter,system-ui,sans-serif; font-size:14px; font-weight:600; letter-spacing:0; }
+.reader .top .lbl span { color:var(--mute); font-weight:400; }
+.reader .chapter-end-content { padding:16px 20px 24px; font-family:Inter,system-ui,sans-serif; }
+.reader .chapter-end-label { color:var(--mute); }
+.reader .chapter-end-prev { border-color:var(--line); }
+.reader .chapter-end-next { border:0; }
+.reader .chapter-end-actions { margin-top:16px; }
+.reader .chapter-end-sparks { display:flex; flex-direction:column; gap:10px; margin-top:16px; padding:12px 14px; border-radius:12px; background:#f6f3fd; }
+.reader .chapter-end-comments { margin-top:20px; }
+.reader .chapter-comments-heading { gap:6px; font-size:16px; }
+.reader .chapter-comment-avatar { background:#efecf6; color:#5e5a6e; }
+.reader .chapter-comment-composer input { border-color:#dad6e6; }
+.reader .chapter-comment-composer input::placeholder { color:#6b667a; }
+.reader .chapter-comment-composer button { color:#5b2fb0; }
+.reader .chapter-comment-composer button:disabled { color:#6b667a; opacity:1; }
+.reader .chapter-comments .fine { color:#5e5a6e; }
+.reader[data-rtheme="dark"] .chapter-end-sparks { background:#2E2848; }
+.reader[data-rtheme="dark"] .chapter-comment-avatar { background:#1E1A30; color:#A79FC0; }
+.reader[data-rtheme="dark"] .chapter-comment-composer input { border-color:#5A5275; }
+.reader[data-rtheme="dark"] .chapter-comment-composer input::placeholder,
+.reader[data-rtheme="dark"] .chapter-comments .fine { color:#A79FC0; }
+.reader[data-rtheme="dark"] .chapter-comment-composer button { color:#B39DFF; }
+@media(max-width:360px) {
+  .reader .chapter-end-content { padding-right:16px; padding-left:16px; }
+}

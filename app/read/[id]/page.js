@@ -351,7 +351,7 @@ export default function Reader() {
 
       <header className={"top" + (barsHidden ? " hide" : "")} id="top">
         <Link className="icon" href={"/book/" + book.id} aria-label="Exit book">←</Link>
-        <div className="lbl">Chapter {ch.chapter_number} of {total || ch.chapter_number}</div>
+        <div className="lbl">Chapter {ch.chapter_number} <span>of {total || ch.chapter_number}</span></div>
         <button type="button" className="icon aa" aria-label="Open reading settings" aria-expanded={panel} aria-controls="reader-settings" onClick={() => { setBarsHidden(false); setChapterListOpen(false); setPanel(true); }}>Aa</button>
       </header>
 
