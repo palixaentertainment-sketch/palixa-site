@@ -396,7 +396,7 @@ export default function Reader() {
         {ch.status === "published" && book.status === "published" && (
           <>
             <div className="reader-likes"><LikeButton kind="chapter" id={ch.id} count={ch.like_count} authorId={book.author_id} /></div>
-            <div id="comments"><Comments chapterId={ch.id} authorId={book.author_id} /></div>
+            <Comments chapterId={ch.id} authorId={book.author_id} />
           </>
         )}
       </section>
