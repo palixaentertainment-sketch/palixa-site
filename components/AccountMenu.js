@@ -27,7 +27,7 @@ export default function AccountMenu({profile,signOut,showInstall,onInstall}) {
  useEffect(()=>{let active=true;if(!user){setBalance(null);return()=>{active=false;};}supabase.from('reader_spark_balances').select('sparks_balance').eq('reader_id',user.id).maybeSingle().then(({data,error})=>{if(active&&!error)setBalance(Number(data?.sparks_balance||0));});return()=>{active=false;};},[user]);
  const name=profile?.name||profile?.username||'Palixia reader';
  const username=profile?.username?'@'+profile.username:'@palixia';
- const avatar=profile?.avatar_url&&!/(?:palixia[-_]?logo|\\/brand\\/|icon-512|favicon)/i.test(profile.avatar_url)?profile.avatar_url:null;
+ const avatar=profile?.avatar_url&&!/(?:palixia[-_]?logo|brand|icon-512|favicon)/i.test(profile.avatar_url)?profile.avatar_url:null;
  const displayBalance=balance===null?'…':balance.toLocaleString('en-NG');
  const admin=profile?.role==='admin';
  const author=profile?.role==='author'||admin;
