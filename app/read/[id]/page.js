@@ -451,10 +451,10 @@ export default function Reader() {
                 <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M15 6l-6 6 6 6"/></svg>
               </span>
             )}
-            <Link className="ce-next" href={next ? "/read/" + next.id : "/book/" + book.id}>
+            <Link className="ce-next chapter-end-next" href={next ? "/read/" + next.id : "/book/" + book.id}>
               <span>
-                <span className="ce-next-label">{next ? "Next chapter" : "Back to book"}</span>
-                <span className="ce-next-title">{next ? next.chapter_number + " · " + (next.title || "Chapter " + next.chapter_number) : formatBookTitle(book.title)}</span>
+                <span className="ce-next-label chapter-end-next-label">{next ? "Next chapter" : "Back to book"}</span>
+                <span className="ce-next-title chapter-end-next-title">{next ? next.chapter_number + " · " + ((next.title || "").replace(/^Chapter\s*\d+\s*[:.\-–]\s*/i, "") || "Chapter " + next.chapter_number) : formatBookTitle(book.title)}</span>
               </span>
               <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
             </Link>
