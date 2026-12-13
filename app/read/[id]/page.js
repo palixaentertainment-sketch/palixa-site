@@ -437,56 +437,56 @@ export default function Reader() {
         )}
       </article>
 
-      <section className="chapter-end-screen" id="end">
-        <div className="chapter-end-content">
-          <div className="chapter-end-label">End of chapter {ch.chapter_number}</div>
+      <div className="ce" id="end">
+        <main className="ce-content">
+          <div className="ce-end-label">End of chapter {ch.chapter_number}</div>
 
-          <nav className="chapter-end-nav" aria-label="Chapter navigation">
+          <nav className="ce-nav" aria-label="Chapter navigation">
             {prev ? (
-              <Link className="chapter-end-prev" href={"/read/" + prev.id} aria-label="Previous chapter">
+              <Link className="ce-prev" href={"/read/" + prev.id} aria-label="Previous chapter">
                 <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>
               </Link>
             ) : (
-              <span className="chapter-end-prev is-disabled" aria-hidden="true">
+              <span className="ce-prev" aria-hidden="true" style={{ opacity: 0.45, cursor: "default" }}>
                 <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M15 6l-6 6 6 6"/></svg>
               </span>
             )}
-            <Link className="chapter-end-next" href={next ? "/read/" + next.id : "/book/" + book.id}>
+            <Link className="ce-next" href={next ? "/read/" + next.id : "/book/" + book.id}>
               <span>
-                <span className="chapter-end-next-label">{next ? "Next chapter" : "Back to book"}</span>
-                <span className="chapter-end-next-title">{next ? next.chapter_number + " · " + (next.title || "Chapter " + next.chapter_number) : formatBookTitle(book.title)}</span>
+                <span className="ce-next-label">{next ? "Next chapter" : "Back to book"}</span>
+                <span className="ce-next-title">{next ? next.chapter_number + " · " + (next.title || "Chapter " + next.chapter_number) : formatBookTitle(book.title)}</span>
               </span>
-              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
             </Link>
           </nav>
 
           {ch.status === "published" && book.status === "published" && (
             <>
-              <div className="chapter-end-actions">
-                <div className="chapter-end-action chapter-end-like">
-                  <LikeButton kind="chapter" id={ch.id} count={ch.like_count} authorId={book.author_id} className="chapter-end-action-button" />
+              <div className="ce-actions">
+                <div className="ce-action ce-like-wrap">
+                  <LikeButton kind="chapter" id={ch.id} count={ch.like_count} authorId={book.author_id} className="ce-like-button" />
                 </div>
-                <button type="button" className="chapter-end-action" onClick={() => document.getElementById("comments")?.scrollIntoView({ behavior: "smooth", block: "start" })}>
+                <button type="button" className="ce-action" aria-label="Comments" onClick={() => document.getElementById("comments")?.scrollIntoView({ behavior: "smooth", block: "start" })}>
                   <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/></svg>
                   {commentCount === null ? "…" : commentCount}
                 </button>
-                <button type="button" className="chapter-end-action" onClick={shareChapter}>
+                <button type="button" className="ce-action" onClick={shareChapter}>
                   <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 15V4M8 8l4-4 4 4M5 13v6a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-6"/></svg>
                   Share
                 </button>
               </div>
 
-              <section className="chapter-end-sparks" aria-label="Support the author">
+              <section className="ce-sparks" aria-label="Support the author">
                 <TipAuthor authorName={authorProfile?.name || "the author"} authorId={book.author_id} authorAvatar={authorProfile?.avatar_url || null} bookId={book.id} compact />
               </section>
 
-              <div className="chapter-end-comments">
+              <section className="ce-comments" aria-label="Comments">
                 <Comments chapterId={ch.id} authorId={book.author_id} onCountChange={setCommentCount} compact />
-              </div>
+              </section>
             </>
           )}
-        </div>
-      </section>
+        </main>
+      </div>
 
       <nav className={"bottom" + (barsHidden ? " hide" : "")} id="bottom" aria-label="Chapter navigation">
         {prev ? <Link className="round" href={"/read/" + prev.id} aria-label="Previous chapter">‹</Link> : <span className="round disabled">‹</span>}
