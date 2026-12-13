@@ -340,3 +340,24 @@
   .reader .rbar, .reader .rnav-bottom { transition: none; }
   .reader .rchapter-list { animation: none; }
 }
+
+.reader .rnav-chapters {
+  min-width: 0;
+  min-height: 44px;
+  flex: 0 1 auto;
+  padding: .45rem .55rem;
+  border: 1px solid var(--reader-line);
+  border-radius: 24px;
+  background: var(--reader-soft);
+  color: var(--reader-text);
+  font-size: .7rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.reader .rnav-chapters:focus-visible {
+  outline: 3px solid color-mix(in srgb, var(--reader-accent) 55%, transparent);
+  outline-offset: 2px;
+}
+@media (min-width: 760px) {
+  .reader .rnav-chapters { display: none; }
+}
