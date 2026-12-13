@@ -37,6 +37,7 @@ export default function Reader() {
   const [chapterListOpen, setChapterListOpen] = useState(false);
   const [marked, setMarked] = useState(false);
   const [pct, setPct] = useState(0);
+  const [commentCount, setCommentCount] = useState(null);
   const [msg, setMsg] = useState('');
   const [chapterHtml, setChapterHtml] = useState('');
   const [barsHidden, setBarsHidden] = useState(false);
@@ -416,31 +417,23 @@ export default function Reader() {
       </article>
 
       <section className="end" id="end">
-        <div className="endlbl">END OF CHAPTER {ch.chapter_number}</div>
-        {ch.status === "published" && book.status === "published" && (
-          <div className="spark">
-            <h2>Enjoyed this chapter?</h2>
-            <p>Send the author a Spark. Reading stays free.</p>
-            <TipAuthor
-              authorName={authorProfile?.name || "the author"}
-              authorId={book.author_id}
-              authorAvatar={authorProfile?.avatar_url || null}
-              bookId={book.id}
-              compact
-            />
-          </div>
-        )}
+        <div className="endlbl">END OF {/^scroll\b/i.test(ch.title || '') ? ch.title : 'CHAPTER ' + ch.chapter_number}</div>
         <Link className="next" href={next ? "/read/" + next.id : "/book/" + book.id}>
-          <span><small>UP NEXT</small><b>{next ? (next.title || "Chapter " + next.chapter_number) : "Back to book"}</b></span>
+          <span className="next-copy"><small>UP NEXT</small><b>{next ? (next.title || "Chapter " + next.chapter_number) : "Back to book"}</b></span>
           <span className="next-arrow" aria-hidden="true">›</span>
         </Link>
+        {ch.status === "published" && book.status === "published" && (
+          <div className="spark">
+            <TipAuthor authorName={authorProfile?.name || "the author"} authorId={book.author_id} authorAvatar={authorProfile?.avatar_url || null} bookId={book.id} compact />
+          </div>
+        )}
         <button type="button" className="comments-shortcut" onClick={() => document.getElementById("comments")?.scrollIntoView({ behavior: "smooth", block: "start" })}>
-          <span>Comments</span><span>Join the conversation</span>
+          <span>Comments · {commentCount === null ? '…' : commentCount}</span><span>{commentCount === 0 ? 'Be the first to comment' : 'View comments'}</span>
         </button>
         {ch.status === "published" && book.status === "published" && (
           <>
             <div className="reader-likes"><LikeButton kind="chapter" id={ch.id} count={ch.like_count} authorId={book.author_id} /></div>
-            <Comments chapterId={ch.id} authorId={book.author_id} />
+            <Comments chapterId={ch.id} authorId={book.author_id} onCountChange={setCommentCount} />
           </>
         )}
       </section>
