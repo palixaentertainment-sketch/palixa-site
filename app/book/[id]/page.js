@@ -12,7 +12,6 @@ import Empty from '@/components/Empty';
 import LikeButton from '@/components/LikeButton';
 import ProfileBadge from '@/components/ProfileBadge';
 import ReleaseJourney from '@/components/ReleaseJourney';
-import TipAuthor from '@/components/TipAuthor';
 import './book-detail.css';
 
 export default function BookPage() {
@@ -283,10 +282,6 @@ export default function BookPage() {
           )}
         </div>
       </section>
-
-      {!isOwner && (
-        <TipAuthor authorName={author?.name} authorId={book.author_id} authorAvatar={author?.avatar_url} bookId={book.id} />
-      )}
 
       <ReleaseJourney chapters={visible} />
 
