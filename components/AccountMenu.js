@@ -29,11 +29,12 @@ export default function AccountMenu({profile,signOut,showInstall,onInstall}) {
  const username=profile?.username?'@'+profile.username:'@palixia';
  const avatar=profile?.avatar_url&&!/(?:palixia[-_]?logo|brand|icon-512|favicon)/i.test(profile.avatar_url)?profile.avatar_url:null;
  const displayBalance=balance===null?'…':balance.toLocaleString('en-NG');
+ const closeMenuOnAction=(event)=>{if(event.target.closest('a,button')){const menu=event.currentTarget.closest('details.px-account-menu');if(menu)menu.open=false;}};
  const admin=profile?.role==='admin';
  const author=profile?.role==='author'||admin;
  return <details className="px-account-menu">
   <summary aria-label="Open account menu"><Avatar src={avatar} name={name} size="2.2rem"/></summary>
-  <div className="px-menu">
+  <div className="px-menu" onClick={closeMenuOnAction}>
    <div className="px-top"><Avatar src={avatar} name={name} size="2.5rem"/><div><p className="px-n">{name}</p><p className="px-u">{username}</p></div></div>
    <Link className="px-wal" href="/sparks"><I name="zap" className="px-wallet-icon"/><div className="px-wallet-copy"><b>{displayBalance}</b> <span>Sparks</span></div><em>Top up</em></Link>
    <div className="px-tiles">
