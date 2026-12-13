@@ -29,7 +29,7 @@ function Composer({ placeholder, onSend, onCancel, initial = '', cta = 'Post' })
     <span className="row"><button className="btn small" disabled={busy}>{busy ? 'Saving...' : cta}</button>{onCancel && <button className="btn ghost small" type="button" onClick={onCancel}>Cancel</button>}</span>
   </form>;
 }
-export default function Comments({ chapterId, authorId }) {
+export default function Comments({ chapterId, authorId, onCountChange }) {
   const { user } = useAuth();
   const [rows, setRows] = useState(null);
   const [failed, setFailed] = useState(false);
@@ -43,7 +43,9 @@ export default function Comments({ chapterId, authorId }) {
       .eq('chapter_id', chapterId).order('created_at', { ascending: true }).limit(200);
     if (error) { setFailed(true); setRows([]); return; }
     setFailed(false);
-    setRows((data || []).filter((c) => c.status === 'visible' || (user && c.user_id === user.id)));
+    const visibleRows = (data || []).filter((c) => c.status === 'visible' || (user && c.user_id === user.id));
+    setRows(visibleRows);
+    onCountChange?.(visibleRows.length);
   }, [chapterId, user]);
   useEffect(() => { setRows(null); load(); }, [load]);
   async function post(body, parentId = null) {
