@@ -5353,25 +5353,32 @@ body:has(.auth-experience):not(:has(.login-page)) .auth-page-shell {
 }
 
 
-/* Compact paired homepage feature tiles: January contest + Palixia Friday. */
+/* Compact, theme-aware homepage feature tiles. */
 .home-featured-wrap { margin-bottom:0; }
 .home-feature-tiles {
+  --tile-bg:#f4f1ff;
+  --tile-border:#d9d0f5;
+  --tile-title:#1d1830;
+  --tile-sub:#6b6290;
   display:grid;
   grid-template-columns:repeat(2,minmax(0,1fr));
   gap:10px;
   margin:12px 0;
 }
+:root[data-theme="dark"] .home-feature-tiles {
+  --tile-bg:#1a1530;
+  --tile-border:#3a3166;
+  --tile-title:#f1eefc;
+  --tile-sub:#a29bc9;
+}
 .home-feature-tile {
   min-width:0;
-  padding:10px 8px 10px;
-  border:1px solid #3a3166;
+  padding:10px 8px;
+  border:1px solid var(--tile-border);
   border-radius:14px;
-  background:#1a1530;
-  color:#f1eefc;
-  display:flex;
-  flex-direction:column;
-  align-items:center;
-  justify-content:flex-start;
+  background:var(--tile-bg);
+  color:inherit;
+  display:block;
   text-align:center;
   text-decoration:none;
   transition:transform .16s ease,border-color .16s ease;
@@ -5380,33 +5387,25 @@ body:has(.auth-experience):not(:has(.login-page)) .auth-page-shell {
 .home-feature-tile:hover { border-color:#7861bd; }
 .home-feature-tile:focus-visible { outline:2px solid #a78bfa; outline-offset:3px; }
 .home-feature-tile-icon {
-  width:44px;
-  height:44px;
-  flex:0 0 44px;
-  margin:0 auto 6px;
-  border-radius:12px;
-  background:#5b2fd0;
-  display:grid;
-  place-items:center;
-  font-size:26px;
+  display:block;
+  margin-bottom:6px;
+  font-size:34px;
   line-height:1;
 }
 .home-feature-tile strong {
   display:block;
   margin:0 0 1px;
-  color:#f1eefc;
+  color:var(--tile-title);
   font-size:14px;
   font-weight:600;
   line-height:1.2;
 }
 .home-feature-tile > span:last-child {
-  color:#a29bc9;
+  color:var(--tile-sub);
   font-size:12px;
   line-height:1.2;
 }
 @media(max-width:360px) {
   .home-feature-tiles { gap:8px; }
-  .home-feature-tile { padding-inline:7px; }
-  .home-feature-tile strong { font-size:14px; }
 }
 @media(prefers-reduced-motion:reduce) { .home-feature-tile { transition:none; } }
