@@ -84,22 +84,31 @@ export default function TipAuthor({ authorName, authorId, authorAvatar = null, b
   return (
     <section className={`tip-author-wrap ${compact ? 'is-compact' : ''}`}>
       {compact ? (
-        <>
-          <div className="chapter-sparks-head">
-            <div className="chapter-sparks-title">
-              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M13 2 4 14h6l-1 8 9-12h-6z" /></svg>
+        <div id="sparks-strip" style={{ boxSizing: 'border-box', background: '#1c1930', borderRadius: 12, padding: '12px 14px', display: 'flex', flexDirection: 'column', gap: 10, fontFamily: 'Inter,system-ui,sans-serif', width: '100%' }}>
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', background: 'none', padding: 0, borderRadius: 0 }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 14, fontWeight: 600, color: '#f2effa' }}>
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#b79cff" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M13 2L4 14h7l-1 8 9-12h-7l1-8z" /></svg>
               Support the author
             </div>
-            <Link className="chapter-sparks-link" href="/sparks">What are Sparks?</Link>
+            <Link href="/sparks" style={{ fontSize: 12, fontWeight: 500, color: '#b79cff', textDecoration: 'none' }}>What are Sparks?</Link>
           </div>
-          <div className="chapter-sparks-row" aria-label="Choose Sparks amount">
-            {GIFT_AMOUNTS.map((value) => (
-              <button key={value} type="button" className="chapter-spark-chip" aria-pressed={amount === value && !customAmount}
-                onClick={() => { setAmount(value); setCustomAmount(''); setNotice(''); setError(''); }}>{value}</button>
-            ))}
-            <button type="button" className="chapter-sparks-send" onClick={() => { setOpen(true); setNotice(''); setError(''); setCustomAmount(''); }}>Send Sparks</button>
+          <div style={{ display: 'flex', gap: 8, background: 'none', padding: 0, borderRadius: 0 }}>
+            {GIFT_AMOUNTS.map((value) => {
+              const selected = amount === value && !customAmount;
+              return (
+                <button key={value} type="button" data-amount={value} aria-pressed={selected}
+                  onClick={() => { setAmount(value); setCustomAmount(''); setNotice(''); setError(''); }}
+                  style={{ all: 'unset', boxSizing: 'border-box', display: 'flex', alignItems: 'center', justifyContent: 'center', textAlign: 'center', width: 56, height: 44, flex: '0 0 56px', borderRadius: 10, border: selected ? '2px solid #b79cff' : '1px solid #3a3556', background: '#171428', color: selected ? '#d8c9ff' : '#f2effa', font: selected ? '700 14px Inter,system-ui,sans-serif' : '600 14px Inter,system-ui,sans-serif', cursor: 'pointer' }}>
+                  {value}
+                </button>
+              );
+            })}
+            <button type="button" id="sparks-send" onClick={() => { setOpen(true); setNotice(''); setError(''); setCustomAmount(''); }}
+              style={{ all: 'unset', boxSizing: 'border-box', flex: 1, minWidth: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', textAlign: 'center', height: 44, borderRadius: 10, background: '#b79cff', color: '#1a1230', font: '700 14px Inter,system-ui,sans-serif', cursor: 'pointer' }}>
+              Send Sparks
+            </button>
           </div>
-        </>
+        </div>
       ) : (
         <>
           <div className="tip-author-trigger">
