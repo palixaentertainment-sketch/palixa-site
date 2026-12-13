@@ -417,7 +417,7 @@ export default function Reader() {
       </article>
 
       <section className="end" id="end">
-        <div className="endlbl">END OF {/^scroll\b/i.test(ch.title || '') ? ch.title : 'CHAPTER ' + ch.chapter_number}</div>
+        <div className="endlbl">End of {/^scroll\b/i.test(ch.title || '') ? ch.title : 'Chapter ' + ch.chapter_number}</div>
         <Link className="next" href={next ? "/read/" + next.id : "/book/" + book.id}>
           <span className="next-copy"><small>UP NEXT</small><b>{next ? (next.title || "Chapter " + next.chapter_number) : "Back to book"}</b></span>
           <span className="next-arrow" aria-hidden="true">›</span>
