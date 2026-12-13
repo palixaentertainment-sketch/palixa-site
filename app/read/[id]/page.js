@@ -424,6 +424,7 @@ export default function Reader() {
 
         <nav className={"rnav rnav-bottom" + (barsHidden ? " is-hidden" : "")} aria-label="Chapters">
           {prev ? <Link className="btn ghost" href={'/read/' + prev.id}>&larr; Previous</Link> : <span />}
+          <button type="button" className="rnav-chapters" aria-expanded={chapterListOpen} aria-controls="reader-chapter-list" onClick={() => setChapterListOpen((open) => !open)}>Chapters · {ch.chapter_number}/{total || ch.chapter_number}</button>
           {next ? <Link className="btn" href={'/read/' + next.id}>Next chapter &rarr;</Link> : <Link className="btn ghost" href={'/book/' + book.id}>Back to book</Link>}
         </nav>
         {ch.status === 'published' && book.status === 'published' && (
