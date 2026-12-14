@@ -76,7 +76,7 @@ function Dashboard() {
           {firstBook ? (
             <div className="card continue">
               <div className="top">
-                <div className="cover author-dashboard-cover"><Cover b={{ ...firstBook, author_name: '' }} /></div>
+                <Cover b={{ ...firstBook, author_name: '' }} />
                 <div className="author-dashboard-book-heading">
                   <div className="label">Continue writing</div>
                   <div className="h2">{formatBookTitle(firstBook.title)}</div>
@@ -100,7 +100,7 @@ function Dashboard() {
               const reads = Math.max(0, Number(book.reads || 0) + Number(book.read_adjustment || 0));
               return (
                 <Link className="row" href={'/dashboard/books/' + book.id} key={book.id}>
-                  <span className="cover author-dashboard-row-cover"><Cover b={{ ...book, author_name: '' }} /></span>
+                  <Cover b={{ ...book, author_name: '' }} />
                   <span className="info">
                     <span className="name">{formatBookTitle(book.title)}</span>
                     <span className="meta"><i className={'dot ' + (book.status === 'published' ? 'is-live' : 'is-draft')} />{book.story_status === 'completed' ? 'Completed' : book.story_status === 'hiatus' ? 'Hiatus' : 'Ongoing'} · {live} chapters</span>
