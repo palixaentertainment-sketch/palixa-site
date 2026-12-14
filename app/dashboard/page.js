@@ -18,7 +18,7 @@ function Dashboard() {
     let active = true;
     (async () => {
       const [b, s] = await Promise.all([
-        supabase.from('books').select('id,title,cover_url,book_type,status,story_status,reads,read_adjustment,chapters(id,status)').eq('author_id', user.id).order('updated_at', { ascending: false }),
+        supabase.from('books').select('id,title,cover_url,book_type,status,story_status,reads,read_adjustment,like_count,chapters(id,status)').eq('author_id', user.id).order('updated_at', { ascending: false }),
         supabase.rpc('author_stats', { p_author: user.id }),
       ]);
       if (!active) return;
