@@ -69,8 +69,8 @@ function Dashboard() {
       <main className="page author-dashboard-page">
         <section className="tab author-dashboard">
           <div className="head">
-            <div><div className="eyebrow">Welcome back</div><h1 className="title">{first}</h1></div>
-            <div className="avatar">{first.charAt(0).toUpperCase()}</div>
+            <div><div className="eyebrow">Welcome back</div><h1 className="title">Palixia</h1></div>
+            <div className="avatar">P</div>
           </div>
 
           {firstBook ? (
