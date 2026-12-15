@@ -51,18 +51,20 @@
   box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent-fg) 14%, transparent),
     0 18px 40px -24px color-mix(in srgb, var(--accent) 55%, transparent);
 }
-/* Restore the deeper Palixia wallet treatment in dark mode. */
+/* Keep the wallet card in the same dark surface palette as the rest of Palixia. */
 :root[data-theme="dark"] .spw-balance {
-  color: #fff;
-  background: linear-gradient(135deg, #5B21B6 0%, #3B167A 100%);
-  box-shadow: inset 0 0 0 1px rgba(255,255,255,.16),
-    0 18px 40px -24px rgba(91,33,182,.72);
+  color: var(--fg);
+  background:
+    radial-gradient(110% 100% at 100% 0%, rgba(111,85,157,.16) 0%, transparent 58%),
+    linear-gradient(145deg, var(--surface) 0%, var(--soft) 100%);
+  box-shadow: inset 0 0 0 1px var(--line),
+    0 18px 40px -28px rgba(111,85,157,.42);
 }
 :root[data-theme="dark"] .spw-balance-label,
-:root[data-theme="dark"] .spw-unit { color: rgba(255,255,255,.9); }
-:root[data-theme="dark"] .spw-balance-bottom { color: rgba(255,255,255,.9); }
-:root[data-theme="dark"] .spw-eye { background: rgba(14,10,26,.28); color: #fff; }
-:root[data-theme="dark"] .spw-topup { background: #fff; color: #3B167A; }
+:root[data-theme="dark"] .spw-unit { color: var(--fg); }
+:root[data-theme="dark"] .spw-balance-bottom { color: var(--muted); }
+:root[data-theme="dark"] .spw-eye { background: rgba(185,154,255,.14); color: var(--fg); }
+:root[data-theme="dark"] .spw-topup { background: var(--accent); color: var(--accent-fg); }
 
 .spw-balance::before {
   content: "";
