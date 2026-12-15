@@ -1,0 +1,101 @@
+/* Exact supplied Palixia profile layout, wired to the live account and theme tokens. */
+.profile-exact {
+  --p-bg:var(--bg); --p-surface:var(--surface); --p-border:var(--line);
+  --p-text:var(--fg); --p-muted:var(--muted); --p-accent:var(--accent);
+  --p-on-accent:var(--accent-fg); --p-chip-text:var(--accent); --p-danger:var(--danger);
+  width:min(100%,480px); max-width:480px; margin:0 auto; padding:24px 20px 32px;
+  display:flex; flex-direction:column; gap:28px; color:var(--p-text);
+  font-family:var(--body),system-ui,sans-serif;
+}
+.profile-exact,.profile-exact * { box-sizing:border-box; }
+.profile-exact h1,.profile-exact h2 { margin:0; font-family:var(--read),Georgia,serif; }
+.profile-exact a { color:inherit; text-decoration:none; }
+.profile-exact button { font-family:inherit; }
+.profile-exact .p-top { display:flex; flex-direction:column; gap:16px; }
+.profile-exact .p-id { display:flex; align-items:center; gap:16px; min-width:0; }
+.profile-exact .p-avatar {
+  width:80px; height:80px; flex-shrink:0; padding:3px; border:2px solid var(--p-accent);
+  border-radius:50%; background:none; cursor:pointer; display:grid; place-items:center; overflow:hidden;
+}
+.profile-exact .p-avatar .avatar {
+  width:100%!important; height:100%!important; min-width:0; border-radius:50%;
+  object-fit:cover; background:var(--p-surface); display:grid; place-items:center;
+  font:700 32px var(--read),Georgia,serif; color:var(--p-accent);
+}
+.profile-exact .p-name { display:flex; flex-direction:column; gap:6px; min-width:0; }
+.profile-exact .p-name h1 { font-size:clamp(27px,7vw,34px); font-weight:700; line-height:1.1; overflow-wrap:anywhere; }
+.profile-exact .p-handle-row { display:flex; align-items:center; flex-wrap:wrap; gap:8px; min-width:0; }
+.profile-exact .p-handle { font-size:16px; color:var(--p-muted); overflow-wrap:anywhere; }
+.profile-exact .p-chip { font-size:12px; font-weight:600; padding:3px 12px; border-radius:999px; border:1px solid var(--p-border); color:var(--p-chip-text); }
+.profile-exact .p-bio { font-size:17px; line-height:1.5; color:var(--p-muted); overflow-wrap:anywhere; }
+.profile-exact .p-stats { display:flex; flex-wrap:wrap; gap:12px 28px; font-size:16px; color:var(--p-muted); }
+.profile-exact .p-stats b { color:var(--p-text); font-size:20px; }
+.profile-exact .p-actions { display:flex; gap:12px; min-width:0; }
+.profile-exact .p-btn {
+  flex:1; min-width:0; display:inline-flex; align-items:center; justify-content:center;
+  min-height:52px; padding:8px 12px; border-radius:10px; font-size:17px; text-align:center;
+  cursor:pointer; white-space:normal;
+}
+.profile-exact .p-btn.primary { border:0; background:var(--p-accent); color:var(--p-on-accent); font-weight:600; }
+.profile-exact .p-btn.secondary { border:1px solid var(--p-border); background:var(--p-surface); color:var(--p-text); font-weight:500; }
+.profile-exact .p-form {
+  display:none; flex-direction:column; gap:18px; padding:20px; border-radius:14px;
+  background:var(--p-surface); border:1px solid var(--p-border);
+}
+.profile-exact .p-form.open { display:flex; }
+.profile-exact .p-form h2 { font-size:22px; font-weight:600; }
+.profile-exact .p-field { display:flex; flex-direction:column; gap:8px; min-width:0; }
+.profile-exact .p-field label {
+  font-size:15px; font-weight:600; color:var(--p-muted); display:flex; justify-content:space-between; gap:12px;
+}
+.profile-exact .p-field label span { font-weight:400; flex:none; }
+.profile-exact .p-input {
+  width:100%; min-width:0; background:var(--p-bg); border:1px solid var(--p-border);
+  border-radius:10px; padding:16px; color:var(--p-text); font:400 16px var(--body),sans-serif;
+}
+.profile-exact textarea.p-input { min-height:100px; resize:vertical; }
+.profile-exact .p-input:focus { outline:2px solid var(--p-accent); outline-offset:1px; }
+.profile-exact .p-section { display:flex; flex-direction:column; gap:14px; }
+.profile-exact .p-section h2 { font-size:24px; font-weight:700; }
+.profile-exact .p-list { display:flex; flex-direction:column; gap:12px; }
+.profile-exact .p-row {
+  width:100%; min-width:0; min-height:72px; padding:0 18px; border-radius:14px;
+  background:var(--p-surface); border:1px solid var(--p-border);
+  display:flex; align-items:center; gap:16px; text-align:left; cursor:pointer;
+}
+.profile-exact .p-row > svg:first-child { width:24px; height:24px; flex-shrink:0; color:var(--p-accent); }
+.profile-exact .p-row .t { flex:1; min-width:0; display:flex; flex-direction:column; gap:2px; }
+.profile-exact .p-row .t b { font-size:17px; font-weight:600; }
+.profile-exact .p-row .t span { font-size:14px; color:var(--p-muted); line-height:1.4; }
+.profile-exact .p-row .go { width:20px; height:20px; color:var(--p-muted); flex-shrink:0; }
+.profile-exact .p-row-button:disabled { opacity:.65; cursor:wait; }
+.profile-exact .p-signout {
+  width:100%; min-height:52px; padding:8px 14px; border-radius:10px; background:none;
+  cursor:pointer; border:1px solid var(--p-border); color:var(--p-danger); font-size:17px;
+  font-weight:600; text-align:center;
+}
+.profile-exact .p-save { display:none; position:sticky; bottom:calc(16px + env(safe-area-inset-bottom)); z-index:5; }
+.profile-exact .p-save.on { display:block; }
+.profile-exact .p-save button {
+  width:100%; min-height:56px; padding:10px 16px; border-radius:10px; border:0; cursor:pointer;
+  background:var(--p-accent); color:var(--p-on-accent); font-size:17px; font-weight:600;
+  box-shadow:0 12px 28px -8px color-mix(in srgb,var(--p-accent) 55%,transparent); text-align:center;
+}
+.profile-exact .p-save button:disabled { opacity:.7; cursor:wait; }
+.profile-exact .p-message { padding:10px 12px; border-radius:10px; font-size:14px; overflow-wrap:anywhere; }
+.profile-exact .p-message.error {
+  color:var(--p-danger); background:color-mix(in srgb,var(--p-danger) 8%,var(--p-surface));
+  border:1px solid color-mix(in srgb,var(--p-danger) 25%,var(--p-border));
+}
+.profile-exact .p-message.success {
+  color:var(--ok); background:color-mix(in srgb,var(--ok) 8%,var(--p-surface));
+  border:1px solid color-mix(in srgb,var(--ok) 25%,var(--p-border));
+}
+@media(max-width:360px) {
+  .profile-exact { padding-inline:14px; gap:24px; }
+  .profile-exact .p-actions { gap:8px; }
+  .profile-exact .p-btn { font-size:15px; padding-inline:8px; }
+  .profile-exact .p-row { padding-inline:13px; gap:12px; }
+  .profile-exact .p-row .t b { font-size:16px; }
+}
+@media(prefers-reduced-motion:reduce) { .profile-exact * { scroll-behavior:auto!important; } }
