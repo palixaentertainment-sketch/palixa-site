@@ -1,5 +1,6 @@
 'use client';
 import { useEffect, useState } from 'react';
+import './dashboard.css';
 import Link from 'next/link';
 import { supabase } from '@/lib/supabase';
 import { useAuth } from '@/lib/auth';
