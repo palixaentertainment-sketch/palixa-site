@@ -151,13 +151,30 @@
 
 /* Chapter end screen — exact supplied dark-mode reference. */
 .ce {
+  /* Light reader is the default: keep every chapter-end element readable
+     against the light page instead of inheriting the dark palette. */
+  --ce-bg: #fbfaff;
+  --ce-surface: #ffffff;
+  --ce-ink: #292238;
+  --ce-muted: #756d88;
+  --ce-placeholder: #756d88;
+  --ce-line: #ddd5ef;
+  --ce-border: #d5cbe8;
+  --ce-accent: #7042b8;
+  --ce-accent-text: #4d268a;
+  --ce-accent-soft: #f1ebfc;
+  --ce-on-accent: #ffffff;
+  --ce-on-accent-muted: #f0e8ff;
+  --ce-avatar: #eee8f8;
+}
+.reader[data-rtheme="dark"] .ce {
   --ce-bg: #0f0d18;
   --ce-surface: #171428;
   --ce-ink: #f2effa;
-  --ce-muted: #a9a3bd;
-  --ce-placeholder: #9a94ae;
-  --ce-line: #2a2640;
-  --ce-border: #3a3556;
+  --ce-muted: #b9b1cc;
+  --ce-placeholder: #aaa1bd;
+  --ce-line: #38314f;
+  --ce-border: #51476d;
   --ce-accent: #b79cff;
   --ce-accent-text: #d8c9ff;
   --ce-accent-soft: #1c1930;
@@ -233,6 +250,15 @@
 .ce-comments .chapter-comments .fine { color:var(--ce-muted); }
 .ce-comments .chapter-comments .comment { border-color:var(--ce-line); }
 .ce-comments .chapter-comments .cbody { color:var(--ce-ink); }
+.ce-comments .chapter-comments .chead .fine,
+.ce-comments .chapter-comments .cact .fine { color:var(--ce-muted); opacity:1; }
+.ce-comments .chapter-comments .comment { border-top-color:var(--ce-line); }
+.ce-sparks .chapter-sparks-title { color:var(--ce-ink); }
+.ce-sparks .chapter-sparks-link { color:var(--ce-accent); }
+.ce-sparks .chapter-spark-chip { border-color:var(--ce-border); }
+.ce-sparks .chapter-spark-chip[aria-pressed="true"] { border-color:var(--ce-accent); color:var(--ce-accent-text); }
+.ce-sparks .chapter-sparks-send { background:var(--ce-accent); color:var(--ce-on-accent); }
+.reader[data-rtheme="dark"] .ce-sparks .chapter-sparks-send { color:var(--ce-on-accent); }
 @media(max-width:360px) {
   .ce-content { padding-right:16px; padding-left:16px; }
   .ce-next { padding:0 12px; }
