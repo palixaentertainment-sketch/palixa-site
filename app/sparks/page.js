@@ -134,7 +134,7 @@ function SparksWallet() {
 
   return (
     <main className="spw-page">
-      <Link className="spw-back" href="/profile"><span aria-hidden="true">←</span> Profile</Link>
+      <Link className="spw-back" href="/profile" replace><span aria-hidden="true">←</span> Profile</Link>
       <h1 className="spw-title">Your Sparks</h1>
 
       <section className={'spw-balance' + (balanceVisible ? ' is-shown' : '')} aria-label="Sparks balance">
