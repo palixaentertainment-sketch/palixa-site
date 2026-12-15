@@ -2,13 +2,14 @@
 
 /* The supplied Sparks screen, scoped to this page and mapped to Palixia themes. */
 .spw-page {
-  --spw-surface: #1A1428;
-  --spw-surface-hi: #241A3F;
-  --spw-border: #2E2548;
-  --spw-text: #F4F1FB;
-  --spw-muted: #B5ABCB;
-  --spw-lavender: #C4B5FD;
-  --spw-green: #6EE7B7;
+  /* Always inherit Palixia's active site theme instead of using a separate wallet palette. */
+  --spw-surface: var(--surface);
+  --spw-surface-hi: var(--soft);
+  --spw-border: var(--line);
+  --spw-text: var(--fg);
+  --spw-muted: var(--muted);
+  --spw-lavender: var(--accent);
+  --spw-green: var(--ok);
   width: 100%;
   max-width: 480px;
   margin: 0 auto;
@@ -18,24 +19,6 @@
   gap: 28px;
   color: var(--spw-text);
   font-family: 'Inter', system-ui, sans-serif;
-}
-:root:not([data-theme="dark"]) .spw-page {
-  --spw-surface: #faf8ff;
-  --spw-surface-hi: #f1ebfc;
-  --spw-border: #e7defa;
-  --spw-text: #1b1033;
-  --spw-muted: #655b80;
-  --spw-lavender: #6d28d9;
-  --spw-green: #15803d;
-}
-:root[data-theme="dark"] .spw-page {
-  --spw-surface: #1A1428;
-  --spw-surface-hi: #241A3F;
-  --spw-border: #2E2548;
-  --spw-text: #F4F1FB;
-  --spw-muted: #B5ABCB;
-  --spw-lavender: #C4B5FD;
-  --spw-green: #6EE7B7;
 }
 .spw-back {
   display: inline-flex;
