@@ -45,12 +45,11 @@
   overflow: hidden;
   border-radius: 28px;
   padding: 24px;
-  color: #F4F1FB;
-  box-shadow: inset 0 0 0 1px rgba(255,255,255,.14), 0 24px 48px -24px rgba(91,33,182,.48);
-  background:
-    radial-gradient(120% 90% at 100% 0%, rgba(139,92,246,.42) 0%, rgba(167,139,250,0) 55%),
-    radial-gradient(100% 80% at 0% 100%, rgba(14,10,24,.82) 0%, rgba(30,8,80,0) 65%),
-    linear-gradient(145deg, #5B21B6 0%, #3B167A 100%);
+  /* Match Palixia's primary buttons exactly in both light and dark themes. */
+  color: var(--accent-fg);
+  background: var(--accent);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent-fg) 14%, transparent),
+    0 18px 40px -24px color-mix(in srgb, var(--accent) 55%, transparent);
 }
 .spw-balance::before {
   content: "";
@@ -64,13 +63,13 @@
 }
 .spw-balance-inner { position: relative; display: flex; flex-direction: column; gap: 20px; }
 .spw-balance-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
-.spw-balance-label { font-size: 14px; font-weight: 500; color: #EDE9FE; }
+.spw-balance-label { font-size: 14px; font-weight: 500; color: color-mix(in srgb, var(--accent-fg) 82%, transparent); }
 .spw-eye {
   width: 44px; height: 44px;
   flex: 0 0 44px;
   border-radius: 999px;
   border: 0;
-  background: rgba(14,10,26,.4);
+  background: color-mix(in srgb, var(--accent-fg) 12%, transparent);
   color: #fff;
   display: grid;
   place-items: center;
@@ -87,7 +86,7 @@
   letter-spacing: 4px;
 }
 .spw-balance.is-shown .spw-amount { letter-spacing: -1px; }
-.spw-unit { flex: none; font-size: 18px; font-weight: 500; color: #EDE9FE; }
+.spw-unit { flex: none; font-size: 18px; font-weight: 500; color: color-mix(in srgb, var(--accent-fg) 82%, transparent); }
 .spw-balance-bottom {
   display: flex; align-items: center; justify-content: space-between;
   gap: 12px; flex-wrap: wrap;
