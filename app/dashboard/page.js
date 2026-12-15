@@ -1,5 +1,6 @@
 'use client';
 import { useEffect, useState } from 'react';
+import './dashboard.css';
 import Link from 'next/link';
 import { supabase } from '@/lib/supabase';
 import { useAuth } from '@/lib/auth';
@@ -8,6 +9,8 @@ import Guard from '@/components/Guard';
 import Cover from '@/components/Cover';
 import Empty from '@/components/Empty';
 import PromoKit from '@/components/PromoKit';
+import Logo from '@/components/Logo';
+import ThemeToggle from '@/components/ThemeToggle';
 
 function Dashboard() {
   const { user, profile } = useAuth();
@@ -64,6 +67,7 @@ function Dashboard() {
 
   return (
     <div className="author-studio">
+      <div className="author-dashboard-brand"><Logo size="header" /><ThemeToggle /></div>
       <header className="author-studio-hero">
         <div className="author-studio-hero-glow" aria-hidden="true" />
         <div className="author-studio-kicker">PALIXIA AUTHOR STUDIO</div>
