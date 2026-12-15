@@ -47,7 +47,7 @@ function ActivityIcon({ incoming }) {
 
 function activityTitle(entry) {
   if (entry.description) return entry.description;
-  if (entry.entry_type === 'purchase_credit') return 'Sparks purchase';
+  if (entry.entry_type === 'purchase_credit') return 'Purchase';
   if (entry.entry_type === 'tip_debit') return 'Sent to author';
   if (entry.entry_type === 'tip_credit') return 'Received from reader';
   if (entry.entry_type === 'refund_credit') return 'Sparks refund';
@@ -153,7 +153,7 @@ function SparksWallet() {
           </div>
           <div className="spw-amount-row" aria-live="polite">
             <span className="spw-amount">
-              {loading ? '…' : balanceVisible ? numberFormat.format(balance) : '••••'}
+              {balanceVisible ? (loading ? '…' : numberFormat.format(balance)) : '••••'}
             </span>
             <span className="spw-unit">Sparks</span>
           </div>
