@@ -8,35 +8,7 @@ import { checkImage, uploadImage } from '@/lib/upload';
 import { fmtNum, validUsername } from '@/lib/format';
 import Guard from '@/components/Guard';
 import Avatar from '@/components/Avatar';
-
-const COUNTRIES = [
-  'Afghanistan','Albania','Algeria','Andorra','Angola','Argentina','Armenia','Australia','Austria','Azerbaijan',
-  'Bahamas','Bahrain','Bangladesh','Barbados','Belgium','Benin','Bhutan','Bolivia','Botswana','Brazil','Bulgaria','Burkina Faso','Burundi',
-  'Cambodia','Cameroon','Canada','Cape Verde','Central African Republic','Chad','Chile','China','Colombia','Comoros','Congo','Costa Rica','Croatia','Cuba','Cyprus','Czechia',
-  'Democratic Republic of the Congo','Denmark','Djibouti','Dominican Republic',
-  'Ecuador','Egypt','El Salvador','Equatorial Guinea','Eritrea','Estonia','Eswatini','Ethiopia',
-  'Fiji','Finland','France',
-  'Gabon','Gambia','Georgia','Germany','Ghana','Greece','Guatemala','Guinea','Guinea-Bissau','Guyana',
-  'Haiti','Honduras','Hungary',
-  'Iceland','India','Indonesia','Iran','Iraq','Ireland','Israel','Italy','Ivory Coast',
-  'Jamaica','Japan','Jordan',
-  'Kazakhstan','Kenya','Kuwait','Kyrgyzstan',
-  'Laos','Latvia','Lebanon','Lesotho','Liberia','Libya','Lithuania','Luxembourg',
-  'Madagascar','Malawi','Malaysia','Maldives','Mali','Malta','Mauritania','Mauritius','Mexico','Moldova','Monaco','Mongolia','Montenegro','Morocco','Mozambique','Myanmar',
-  'Namibia','Nepal','Netherlands','New Zealand','Nicaragua','Niger','Nigeria','North Korea','North Macedonia','Norway',
-  'Oman',
-  'Pakistan','Palestine','Panama','Papua New Guinea','Paraguay','Peru','Philippines','Poland','Portugal',
-  'Qatar',
-  'Romania','Russia','Rwanda',
-  'Saudi Arabia','Senegal','Serbia','Seychelles','Sierra Leone','Singapore','Slovakia','Slovenia','Somalia','South Africa','South Korea','South Sudan','Spain','Sri Lanka','Sudan','Suriname','Sweden','Switzerland','Syria',
-  'Taiwan','Tajikistan','Tanzania','Thailand','Togo','Trinidad and Tobago','Tunisia','Turkey','Turkmenistan',
-  'Uganda','Ukraine','United Arab Emirates','United Kingdom','United States','Uruguay','Uzbekistan',
-  'Venezuela','Vietnam',
-  'Yemen',
-  'Zambia','Zimbabwe'
-];
-
-
+import './profile-exact.css';
 
 function ProfileForm() {
   const { user, profile, refresh, signOut } = useAuth();
@@ -46,11 +18,13 @@ function ProfileForm() {
   const [country, setCountry] = useState('');
   const [file, setFile] = useState(null);
   const [preview, setPreview] = useState('');
+  const [counts, setCounts] = useState({ followers: 0, following: 0 });
+  const [formOpen, setFormOpen] = useState(false);
+  const [dirty, setDirty] = useState(false);
   const [err, setErr] = useState('');
   const [ok, setOk] = useState('');
   const [busy, setBusy] = useState(false);
-  const [counts, setCounts] = useState({ followers: 0, following: 0 });
-  const [aErr, setAErr] = useState('');
+  const [authorBusy, setAuthorBusy] = useState(false);
 
   useEffect(() => {
     if (!profile) return;
@@ -62,13 +36,18 @@ function ProfileForm() {
 
   useEffect(() => {
     if (!user) return;
+    let active = true;
     (async () => {
-      const [a, b] = await Promise.all([
+      const [followers, following] = await Promise.all([
         supabase.rpc('author_stats', { p_author: user.id }),
         supabase.from('follows').select('id', { count: 'exact', head: true }).eq('user_id', user.id),
       ]);
-      setCounts({ followers: a.data ? a.data.followers : 0, following: b.count || 0 });
+      if (active) setCounts({
+        followers: followers.data?.followers || 0,
+        following: following.count || 0,
+      });
     })();
+    return () => { active = false; };
   }, [user]);
 
   useEffect(() => {
@@ -78,149 +57,176 @@ function ProfileForm() {
     return () => URL.revokeObjectURL(url);
   }, [file]);
 
-  function pick(e) {
-    const f = e.target.files[0] || null;
-    setErr(''); setOk('');
-    if (f) {
-      const problem = checkImage(f, 1);
-      if (problem) { setErr(problem); e.target.value = ''; setFile(null); return; }
+  function pickPhoto(event) {
+    const selected = event.target.files?.[0] || null;
+    setErr('');
+    setOk('');
+    if (selected) {
+      const problem = checkImage(selected, 1);
+      if (problem) {
+        setErr(problem);
+        event.target.value = '';
+        setFile(null);
+        return;
+      }
     }
-    setFile(f);
+    setFile(selected);
+    setDirty(true);
   }
 
-  async function save(e) {
-    e.preventDefault();
-    setErr(''); setOk('');
-    const u = username.trim().toLowerCase();
+  function markEdited(setter) {
+    return (event) => {
+      setter(event.target.value);
+      setDirty(true);
+      setErr('');
+      setOk('');
+    };
+  }
+
+  async function save(event) {
+    event.preventDefault();
+    setErr('');
+    setOk('');
+    const cleanUsername = username.trim().replace(/^@+/, '').toLowerCase();
     if (!name.trim()) { setErr('Enter your name.'); return; }
-    if (!validUsername(u)) { setErr('Usernames use 3 to 24 letters, numbers or underscores.'); return; }
+    if (!validUsername(cleanUsername)) {
+      setErr('Usernames use 3 to 24 letters, numbers or underscores.');
+      return;
+    }
     setBusy(true);
     try {
       let avatar_url = profile.avatar_url || null;
       if (file) avatar_url = await uploadImage('avatars', user.id, file);
       const { error } = await supabase.from('profiles').update({
-        name: name.trim(), username: u, bio: bio.trim() || null, country: country.trim() || null, avatar_url,
+        name: name.trim(),
+        username: cleanUsername,
+        bio: bio.trim() || null,
+        country: country.trim() || null,
+        avatar_url,
       }).eq('id', user.id);
       if (error) throw error;
       setFile(null);
       await refresh();
+      setDirty(false);
       setOk('Your profile has been updated.');
-    } catch (e2) {
-      setErr(e2 && e2.code === '23505' ? 'That username is taken. Try another.' : friendly(e2, 'We could not save your profile. Please try again.'));
+    } catch (error) {
+      setErr(error?.code === '23505'
+        ? 'That username is taken. Try another.'
+        : friendly(error, 'We could not save your profile. Please try again.'));
+    } finally {
+      setBusy(false);
     }
-    setBusy(false);
   }
 
   async function becomeAuthor() {
-    setAErr('');
+    setErr('');
+    setAuthorBusy(true);
     const { error } = await supabase.rpc('become_author');
-    if (error) { setAErr(friendly(error)); return; }
+    if (error) {
+      setErr(friendly(error, 'We could not update your account. Please try again.'));
+      setAuthorBusy(false);
+      return;
+    }
     await refresh();
+    setAuthorBusy(false);
   }
 
-  const isAuthor = profile.role === 'author' || profile.role === 'admin';
+  const role = profile.role || 'reader';
+  const isAdmin = role === 'admin';
+  const isAuthor = role === 'author' || isAdmin;
+  const publicPage = isAuthor && profile.username
+    ? '/author/' + encodeURIComponent(profile.username)
+    : '/profile';
+  const displayName = profile.name || profile.username || 'Palixia reader';
 
   return (
-    <div className="stack narrow profile-page">
-      <header className="profile-page-heading"><span className="profile-eyebrow">YOUR PALIXIA ACCOUNT</span><h1 className="h1">Profile</h1><p>Manage your identity, stories and account settings.</p></header>
-      <div className="row profile-identity" style={{ flexWrap: 'nowrap', gap: '1.2rem' }}>
-        <Avatar src={preview || profile.avatar_url} name={profile.name} size="5rem" />
-        <dl className="facts profile-facts">
-          <div><dt>Followers</dt><dd>{fmtNum(counts.followers)}</dd></div>
-          <div><dt>Following</dt><dd>{fmtNum(counts.following)}</dd></div>
-          <div><dt>Account</dt><dd style={{ textTransform: 'capitalize' }}>{profile.role}</dd></div>
-        </dl>
-      </div>
-
-
-      <section className="card profile-wallet-card">
-        <div className="profile-card-heading"><span className="profile-card-kicker">YOUR BALANCE</span><span className="profile-wallet-mark" aria-label="Sparks icon">✨</span></div>
-        <h2 className="h2">My Sparks Wallet</h2>
-        <p className="muted">Check your Sparks balance, top up when available and view your transaction history.</p>
-        <Link className="btn" href="/sparks">Open Sparks Wallet</Link>
-      </section>
-
-      <form className="card profile-edit-card" onSubmit={save} noValidate>
-        <div className="profile-section-heading">
-          <span className="profile-card-kicker">ACCOUNT DETAILS</span>
-          <h2 className="h2">Personal information</h2>
-          <p className="muted">Keep your Palixia profile up to date.</p>
-        </div>
-
-        <div className="field">
-          <label htmlFor="avatar">Profile picture</label>
-          <div className="profile-photo-picker">
-            <Avatar src={preview || profile.avatar_url} name={name || profile.name} size="4.5rem" />
-            <div className="profile-photo-actions">
-              <label className="profile-photo-button" htmlFor="avatar">Change photo</label>
-              <input id="avatar" className="profile-file-input" type="file" accept="image/png,image/jpeg,image/webp" onChange={pick} />
-              <span className="fine">{file ? file.name : 'JPG, PNG or WebP · Up to 1 MB'}</span>
+    <main className="profile-page profile-exact">
+      <section className="p-top">
+        <div className="p-id">
+          <button className="p-avatar" type="button" onClick={() => document.getElementById('p-photo')?.click()} aria-label="Change profile photo">
+            <Avatar src={preview || profile.avatar_url} name={displayName} size="74px" />
+          </button>
+          <input id="p-photo" type="file" accept="image/png,image/jpeg,image/webp" hidden onChange={pickPhoto} />
+          <div className="p-name">
+            <h1>{displayName}</h1>
+            <div className="p-handle-row">
+              <span className="p-handle">@{profile.username || 'username'}</span>
+              <span className="p-chip">{role.charAt(0).toUpperCase() + role.slice(1)}</span>
             </div>
           </div>
         </div>
-
-        <div className="field">
-          <label htmlFor="pname">Full name</label>
-          <input id="pname" className="in" value={name} onChange={(e) => setName(e.target.value)} maxLength={80} autoComplete="name" />
+        <span className="p-bio">{profile.bio || 'Welcome to your Palixia profile.'}</span>
+        <div className="p-stats">
+          <span><b>{fmtNum(counts.followers)}</b> Followers</span>
+          <span><b>{fmtNum(counts.following)}</b> Following</span>
         </div>
-
-        <div className="field">
-          <label htmlFor="puser">Username</label>
-          <div className="profile-username-input">
-            <span aria-hidden="true">@</span>
-            <input id="puser" className="in" value={username} onChange={(e) => setUsername(e.target.value)} maxLength={24} autoCapitalize="none" autoComplete="username" spellCheck="false" />
-          </div>
-          <span className="fine">Your username is used for your public Palixia profile.</span>
+        <div className="p-actions">
+          <button className="p-btn primary" type="button" onClick={() => setFormOpen((open) => !open)} aria-expanded={formOpen} aria-controls="p-form">
+            {formOpen ? 'Close' : 'Edit profile'}
+          </button>
+          <Link className="p-btn secondary" href={publicPage}>Public page</Link>
         </div>
+      </section>
 
-        <div className="field">
-          <div className="profile-field-label-row"><label htmlFor="pbio">Bio</label><span className="profile-character-count">{bio.length}/500</span></div>
-          <textarea id="pbio" className="in" value={bio} onChange={(e) => setBio(e.target.value)} maxLength={500} placeholder="Tell readers a little about yourself." />
+      <form className={formOpen ? 'p-form open' : 'p-form'} id="p-form" onSubmit={save} noValidate>
+        <h2>Personal information</h2>
+        <div className="p-field">
+          <label htmlFor="p-name">Full name</label>
+          <input className="p-input" id="p-name" value={name} onChange={markEdited(setName)} maxLength={80} autoComplete="name" />
         </div>
-
-        <div className="field">
-          <label htmlFor="pcountry">Country <span className="profile-optional">(optional)</span></label>
-          <input id="pcountry" className="in" list="palixia-country-options" value={country} onChange={(e) => setCountry(e.target.value)} maxLength={60} autoComplete="country-name" placeholder="Search or enter your country" />
-          <datalist id="palixia-country-options">
-            {COUNTRIES.map((item) => <option key={item} value={item} />)}
-          </datalist>
+        <div className="p-field">
+          <label htmlFor="p-username">Username</label>
+          <input className="p-input" id="p-username" value={username} onChange={markEdited(setUsername)} maxLength={24} autoCapitalize="none" autoComplete="username" spellCheck="false" />
         </div>
-
-        {err && <p className="msg-err" role="alert">{err}</p>}
-        {ok && <p className="msg-ok profile-save-success" role="status">{ok}</p>}
-        <button className="btn" type="submit" disabled={busy}>{busy ? 'Saving changes…' : 'Save changes'}</button>
+        <div className="p-field">
+          <label htmlFor="p-bio">Bio <span>{bio.length}/500</span></label>
+          <textarea className="p-input" id="p-bio" value={bio} onChange={markEdited(setBio)} maxLength={500} />
+        </div>
+        <div className="p-field">
+          <label htmlFor="p-country">Country (optional)</label>
+          <input className="p-input" id="p-country" value={country} onChange={markEdited(setCountry)} maxLength={60} autoComplete="country-name" />
+        </div>
+        {err && <p className="p-message error" role="alert">{err}</p>}
+        {ok && <p className="p-message success" role="status">{ok}</p>}
       </form>
 
-      <section id="author" className="card profile-tools-card">
-        {isAuthor ? (
-          <>
-            <h2 className="h2">Author tools</h2>
-            <p className="muted">Publish books, manage chapters and see how your stories are doing.</p>
-            <div className="row">
-              <Link className="btn" href="/dashboard">Author dashboard</Link>
-              <Link className="btn ghost" href={'/author/' + profile.username}>View public page</Link>
-            </div>
-          </>
-        ) : (
-          <>
-            <h2 className="h2">Become an author</h2>
-            <p className="muted">Publish your own books on Palixia. It is free to start and your reader account stays the same.</p>
-            {aErr && <p className="msg-err" role="alert">{aErr}</p>}
-            <div><button type="button" className="btn" onClick={becomeAuthor}>Become an author</button></div>
-          </>
-        )}
+      <section className="p-section">
+        <h2>Your space</h2>
+        <div className="p-list">
+          <Link className="p-row" href="/sparks">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M21 12V7H5a2 2 0 0 1 0-4h14v4" /><path d="M3 5v14a2 2 0 0 0 2 2h16v-5" /><path d="M18 12a2 2 0 0 0 0 4h4v-4z" /></svg>
+            <span className="t"><b>Sparks Wallet</b><span>Top up and view history</span></span>
+            <svg className="go" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6" /></svg>
+          </Link>
+          {isAuthor ? (
+            <Link className="p-row" href="/dashboard">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 20h9" /><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z" /></svg>
+              <span className="t"><b>Author dashboard</b><span>Books, chapters and story stats</span></span>
+              <svg className="go" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6" /></svg>
+            </Link>
+          ) : (
+            <button className="p-row p-row-button" type="button" onClick={becomeAuthor} disabled={authorBusy}>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 20h9" /><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z" /></svg>
+              <span className="t"><b>{authorBusy ? 'Setting up author account…' : 'Become an author'}</b><span>Start publishing your stories on Palixia</span></span>
+              <svg className="go" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6" /></svg>
+            </button>
+          )}
+          {isAdmin && (
+            <Link className="p-row" href="/admin">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" /></svg>
+              <span className="t"><b>Admin dashboard</b><span>Manage Palixia and verification badges</span></span>
+              <svg className="go" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6" /></svg>
+            </Link>
+          )}
+        </div>
       </section>
 
-      {profile.role === 'admin' && (
-        <section className="card profile-tools-card profile-admin-card">
-          <span className="profile-card-kicker">PALIXIA MANAGEMENT</span><h2 className="h2">Administration</h2>
-          <p className="muted">Manage Palixia and official verification badges.</p>
-          <div><Link className="btn" href="/admin">Open Admin Dashboard</Link></div>
-        </section>
-      )}
-
-      <div className="profile-signout-wrap"><button type="button" className="btn ghost profile-signout" onClick={signOut}>Sign out</button></div>
-    </div>
+      {err && !formOpen && <p className="p-message error" role="alert">{err}</p>}
+      <button className="p-signout" type="button" onClick={signOut}>Sign out</button>
+      <div className={dirty ? 'p-save on' : 'p-save'}>
+        <button type="submit" form="p-form" disabled={busy}>{busy ? 'Saving changes…' : 'Save changes'}</button>
+      </div>
+    </main>
   );
 }
 
