@@ -111,14 +111,16 @@
   --fg: #F6F3FF;
   --text: #F6F3FF;
   --muted: #A59EBF;
-  --accent: #B79DFA;
-  --on-accent: #1A1033;
-  --accent-fg: #1A1033;
-  --brand: #7040C4;
+  --accent: #5102C3;
+  --on-accent: #FFFFFF;
+  --accent-fg: #FFFFFF;
+  --brand: #5102C3;
   --gold: #F5C26B;
+  --brand-pink: #FDC9CA;
+  --brand-pink: #FDC9CA;
   /* Existing aliases retained while remaining pages are migrated. */
   --soft: #1F1A36;
-  --accent-deep: #7040C4;
+  --accent-deep: #5102C3;
   --lav: #B79DFA;
   --danger: #b91c45;
   --ok: #15803d;
@@ -1008,12 +1010,12 @@ html.palixia-standalone .get-app-trigger, html.palixia-standalone .get-app-mobil
   --muted: #A59EBF;
   --line: #2A2442;
   --soft: #1F1A36;
-  --accent: #B79DFA;
-  --on-accent: #1A1033;
-  --accent-fg: #1A1033;
-  --brand: #7040C4;
+  --accent: #5102C3;
+  --on-accent: #FFFFFF;
+  --accent-fg: #FFFFFF;
+  --brand: #5102C3;
   --gold: #F5C26B;
-  --accent-deep: #7040C4;
+  --accent-deep: #5102C3;
   --lav: #B79DFA;
   color-scheme: dark;
 }
@@ -1025,14 +1027,15 @@ html.palixia-standalone .get-app-trigger, html.palixia-standalone .get-app-mobil
   --fg: #1E0F40;
   --text: #1E0F40;
   --muted: #5F5878;
-  --accent: #6D28D9;
+  --accent: #5102C3;
   --on-accent: #FFFFFF;
   --accent-fg: #FFFFFF;
-  --brand: #7040C4;
+  --brand: #5102C3;
   --gold: #9A5B00;
   --soft: #F3EEFD;
-  --accent-deep: #7040C4;
-  --lav: #CDBDFB;
+  --accent-deep: #5102C3;
+  --lav: #B79DFA;
+  --brand-pink: #FDC9CA;
   color-scheme: light;
 }
 .theme-toggle {
