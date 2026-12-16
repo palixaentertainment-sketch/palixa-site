@@ -1,6 +1,6 @@
 body:has(.ad){padding-bottom:0;background:#0E0B17;color:#F6F3FF}
 .ad,.ad *{box-sizing:border-box}
-.ad{--bg:#0E0B17;--s1:#17132A;--s2:#1F1A36;--line:#2A2442;--text:#F6F3FF;--muted:#A59EBF;--accent:#B79DFA;--accent-deep:#8B5CF6;--on-accent:#1A1033;--gold:#F5C26B;width:100%;max-width:480px;min-height:100svh;margin:0 auto;padding:28px 20px 40px;display:flex;flex-direction:column;gap:28px;background:var(--bg);color:var(--text);font-family:Inter,system-ui,sans-serif}
+.ad{--bg:#0E0B17;--s1:#17132A;--s2:#1F1A36;--line:#2A2442;--text:#F6F3FF;--muted:#A59EBF;--accent:#B79DFA;--accent-deep:#8B5CF6;--on-accent:#1A1033;--gold:#F5C26B;width:100%;max-width:480px;min-height:100svh;margin:0 auto;padding:20px 20px 110px;display:flex;flex-direction:column;gap:24px;background:var(--bg);color:var(--text);font-family:Inter,system-ui,sans-serif}
 .ad h1,.ad h2{margin:0;color:var(--text);font-family:'Noto Serif',Georgia,serif}
 .ad a{color:inherit;text-decoration:none}.ad button{font-family:inherit}
 .ad .eyebrow{font-size:12px;font-weight:600;letter-spacing:1.6px;text-transform:uppercase;color:var(--accent)}
@@ -13,10 +13,10 @@ body:has(.ad){padding-bottom:0;background:#0E0B17;color:#F6F3FF}
 .ad .btn.gold{background:linear-gradient(180deg,#F8D58E,var(--gold));color:#2B1A03;border:0;font-weight:700;width:100%}
 .ad .btn.small{min-height:48px;padding:0 18px;font-size:16px}
 .ad .pill-btn{min-height:44px;padding:0 16px;border-radius:12px;border:1px solid var(--accent);color:#CDBDFB;font-size:14px;font-weight:600;display:inline-flex;align-items:center;justify-content:center;flex-shrink:0}
-.ad .hero{display:flex;flex-direction:column;gap:10px}.ad .hero h1{font-size:36px;font-weight:700;line-height:1.1;letter-spacing:-.5px;overflow-wrap:anywhere}
-.ad .hero .sub{font-size:16px}.ad .hero .btn{margin-top:8px;width:100%}
-.ad .tabs{position:sticky;top:8px;z-index:5;display:flex;gap:4px;padding:4px;border-radius:999px;background:rgba(23,19,42,.96);border:1px solid var(--line);backdrop-filter:blur(12px)}
-.ad .tab{flex:1;min-width:0;min-height:44px;padding:0 3px;border:0;border-radius:999px;cursor:pointer;background:transparent;color:var(--muted);font-size:14px;font-weight:600}
+.ad .hero{padding:24px;border-radius:24px;display:flex;flex-direction:column;gap:10px;background:linear-gradient(145deg,#2A1070 0%,#5B21B6 100%);box-shadow:inset 0 0 0 1px rgba(255,255,255,.12)}.ad .hero .eyebrow{color:#C9B8FB}.ad .hero h1{font-size:30px;font-weight:700;line-height:1.12;letter-spacing:-.3px;overflow-wrap:anywhere}
+.ad .hero .sub{font-size:16px;color:#E6DEFB}.ad .hero .btn{margin-top:8px;width:100%}
+.ad .tabs{position:sticky;top:8px;z-index:5;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;padding:4px;border-radius:999px;background:rgba(23,19,42,.96);border:1px solid var(--line);backdrop-filter:blur(12px)}
+.ad .tab{min-width:0;min-height:44px;padding:0 3px;border:0;border-radius:999px;cursor:pointer;background:transparent;color:var(--muted);font-size:14px;font-weight:600;white-space:nowrap}
 .ad .tab.on{background:var(--accent);color:var(--on-accent)}
 .ad .panel{display:none;flex-direction:column;gap:28px;min-width:0}.ad .panel.on{display:flex}.ad .panel[hidden]{display:none!important}
 .ad .stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));border-radius:22px;background:var(--s1);border:1px solid var(--line);overflow:hidden}
@@ -69,5 +69,5 @@ body:has(.ad){padding-bottom:0;background:#0E0B17;color:#F6F3FF}
 .ad .author-promo-caption p{margin-top:6px;color:var(--muted);font-size:13px;line-height:1.5;white-space:pre-line;overflow-wrap:anywhere}
 .ad .author-promo-actions{display:flex;flex-wrap:wrap;gap:8px}
 .ad :focus-visible{outline:2px solid var(--accent);outline-offset:3px}
-@media(max-width:380px){.ad{padding-inline:16px}.ad .chips{margin-inline:-16px;padding-inline:16px}.ad .stat{padding:16px 12px}.ad .stat b{font-size:29px}.ad .journey-big{font-size:38px}.ad .tab{font-size:12px}.ad .book-top{gap:11px}.ad .cover-wrap{width:82px;flex-basis:82px}.ad .row-head{gap:9px}.ad .pill-btn{padding-inline:10px;font-size:12px}}
+@media(max-width:380px){.ad{padding-inline:20px}.ad .chips{margin-inline:-20px;padding-inline:20px}.ad .stat{padding:16px 12px}.ad .stat b{font-size:29px}.ad .journey-big{font-size:38px}.ad .tab{font-size:12px}.ad .book-top{gap:11px}.ad .cover-wrap{width:82px;flex-basis:82px}.ad .row-head{gap:9px}.ad .pill-btn{padding-inline:10px;font-size:12px}}
 @media(prefers-reduced-motion:reduce){.ad *,.ad *:before,.ad *:after{scroll-behavior:auto!important;transition-duration:.01ms!important}}
