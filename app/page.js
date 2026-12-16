@@ -584,7 +584,7 @@ export default function Home() {
 
       {originals.length > 0 && (
         <section className="home-shelf-section palixia-originals">
-          <div className="sechead"><div><span className="home-section-kicker">MADE AT PALIXIA</span><h2 className="h2">Palixia Originals</h2></div><Link href="/discover">Explore stories</Link></div>
+          <div className="sechead"><div><span className="home-section-kicker">MADE AT PALIXIA</span><h2 className="h2">Palixia Originals</h2></div><Link className="home-lavender-link" href="/discover">Explore stories</Link></div>
           <div className="shelf home-book-shelf">{originals.map((b) => <BookCard key={b.id} b={b} badge="PALIXIA ORIGINAL" />)}</div>
         </section>
       )}
