@@ -420,3 +420,35 @@ body:has(.ad) { background:var(--bg); color:var(--fg); }
   color:#FFFFFF;
   box-shadow:0 7px 18px rgba(81,2,195,.14);
 }
+
+
+/* Requested stat-number colour and dark-mode surfaces. */
+.ad .stat b,
+.ad .journey-big {
+  color:#8B5CF6!important;
+}
+:root[data-theme="dark"] .ad {
+  --bg:#121018;
+  --s1:#1C1A24;
+  --s2:#25222D;
+  --line:#35313D;
+  --text:#F6F3FF;
+  --muted:#B8B2C5;
+}
+:root[data-theme="dark"] body:has(.ad) {
+  background:#121018;
+  color:#F6F3FF;
+}
+:root[data-theme="dark"] .ad .stat,
+:root[data-theme="dark"] .ad .card,
+:root[data-theme="dark"] .ad .eng,
+:root[data-theme="dark"] .ad .row-card,
+:root[data-theme="dark"] .ad .book,
+:root[data-theme="dark"] .ad .author-promo-card,
+:root[data-theme="dark"] .ad .stats {
+  background:#1C1A24;
+}
+:root[data-theme="dark"] .ad .stat b,
+:root[data-theme="dark"] .ad .journey-big {
+  color:#8B5CF6!important;
+}
