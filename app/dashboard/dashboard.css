@@ -1,6 +1,6 @@
 body:has(.ad){padding-bottom:0;background:#0E0B17;color:#F6F3FF}
 .ad,.ad *{box-sizing:border-box}
-.ad{--bg:#0E0B17;--s1:#17132A;--s2:#1F1A36;--line:#2A2442;--text:#F6F3FF;--muted:#A59EBF;--accent:#B79DFA;--accent-deep:#8B5CF6;--on-accent:#1A1033;--gold:#F5C26B;width:100%;max-width:480px;min-height:100svh;margin:0 auto;padding:20px 20px 110px;display:flex;flex-direction:column;gap:24px;background:var(--bg);color:var(--text);font-family:Inter,system-ui,sans-serif}
+.ad{--bg:#0E0B17;--s1:#17132A;--s2:#1F1A36;--line:#2A2442;--text:#F6F3FF;--muted:#A59EBF;--accent:var(--brand);--accent-deep:var(--brand);--on-accent:#FFFFFF;--gold:#F5C26B;width:100%;max-width:480px;min-height:100svh;margin:0 auto;padding:20px 20px 110px;display:flex;flex-direction:column;gap:24px;background:var(--bg);color:var(--text);font-family:Inter,system-ui,sans-serif}
 .ad h1,.ad h2{margin:0;color:var(--text);font-family:'Noto Serif',Georgia,serif}
 .ad a{color:inherit;text-decoration:none}.ad button{font-family:inherit}
 .ad .eyebrow{font-size:12px;font-weight:600;letter-spacing:1.6px;text-transform:uppercase;color:var(--accent)}
@@ -81,8 +81,8 @@ body:has(.ad){padding-bottom:0;background:#0E0B17;color:#F6F3FF}
   --line:#E3DBF5;
   --text:#1E0F40;
   --muted:#5F5878;
-  --accent:#6D28D9;
-  --accent-deep:#5B21B6;
+  --accent:var(--brand);
+  --accent-deep:var(--brand);
   --on-accent:#FFFFFF;
   --chip-text:#5B21B6;
   --tabs-bg:rgba(255,255,255,.96);
