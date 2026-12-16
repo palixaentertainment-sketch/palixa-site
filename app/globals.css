@@ -5459,3 +5459,49 @@ body:has(.auth-experience):not(:has(.login-page)) .auth-page-shell {
 :root[data-theme="dark"] .book-detail-page .tip-author-section .tip-author-wrap { background:transparent; border:0; }
 :root[data-theme="dark"] .book-detail-page .tip-author-section .tip-author-spark { background:rgba(183,156,255,.16); color:#B79CFF; }
 
+
+
+/* Shared fixed-color hero card palette — intentionally identical in light and dark themes. */
+:root {
+  --brand-card: #2A1A45;
+  --brand-card-border: rgba(255,255,255,.10);
+  --brand-card-text: #FFFFFF;
+  --brand-label: #C4B5FD;
+  --brand-card-decoration: rgba(255,255,255,.06);
+  --brand-button: #FFFFFF;
+  --brand-button-text: #2A1A45;
+  --brand-secondary: #7C3AED;
+  --brand-secondary-text: #FFFFFF;
+  --brand-dark-link: #A78BFA;
+}
+
+/* Community hero uses the same flat plum surface in every theme. */
+.community-hero {
+  background: var(--brand-card) !important;
+  border: 1px solid var(--brand-card-border) !important;
+  color: var(--brand-card-text) !important;
+  box-shadow: none !important;
+}
+.community-hero .mono { color: var(--brand-label) !important; }
+.community-hero h1,
+.community-hero > p:last-of-type { color: var(--brand-card-text) !important; }
+.community-hero::before {
+  border-color: var(--brand-card-decoration) !important;
+  box-shadow: 0 0 0 2.2rem var(--brand-card-decoration), 0 0 0 4.4rem var(--brand-card-decoration) !important;
+}
+.community-hero::after {
+  background: var(--brand-card-decoration) !important;
+  opacity: 1 !important;
+  box-shadow: none !important;
+}
+.community-hero .btn {
+  background: var(--brand-button) !important;
+  border-color: var(--brand-button) !important;
+  color: var(--brand-button-text) !important;
+  box-shadow: none !important;
+}
+.community-hero .community-hero-secondary {
+  background: var(--brand-secondary) !important;
+  border-color: var(--brand-secondary) !important;
+  color: var(--brand-secondary-text) !important;
+}
