@@ -5458,3 +5458,54 @@ body:has(.auth-experience):not(:has(.login-page)) .auth-page-shell {
 /* Dark mode: no inner box, and a soft lavender icon tile instead of the white one */
 :root[data-theme="dark"] .book-detail-page .tip-author-section .tip-author-wrap { background:transparent; border:0; }
 :root[data-theme="dark"] .book-detail-page .tip-author-section .tip-author-spark { background:rgba(183,156,255,.16); color:#B79CFF; }
+
+
+/* Palixia Studio and Community hero cards: soft lavender surfaces only. */
+:root[data-theme="light"] .author-studio-hero,
+:root[data-theme="light"] .community-hero {
+  border-color: #D8C8F4;
+  background: #EEE7FC;
+  color: #26143F;
+  box-shadow: 0 12px 30px rgba(91, 33, 182, .08);
+}
+:root[data-theme="light"] .author-studio-hero h1,
+:root[data-theme="light"] .author-studio-hero-main p,
+:root[data-theme="light"] .community-hero h1,
+:root[data-theme="light"] .community-hero p {
+  color: #26143F;
+}
+:root[data-theme="light"] .author-studio-hero .author-studio-kicker,
+:root[data-theme="light"] .author-studio-hero .author-eyebrow,
+:root[data-theme="light"] .community-hero .eyebrow {
+  color: #6336A4;
+}
+:root[data-theme="light"] .author-studio-hero .author-primary-action {
+  border-color: #B99BEA;
+  background: #D8C5F7;
+  color: #281342;
+  box-shadow: none;
+}
+:root[data-theme="dark"] .author-studio-hero,
+:root[data-theme="dark"] .community-hero {
+  border-color: #5A4678;
+  background: #302342;
+  color: #F7F1FF;
+  box-shadow: 0 12px 30px rgba(0, 0, 0, .18);
+}
+:root[data-theme="dark"] .author-studio-hero h1,
+:root[data-theme="dark"] .author-studio-hero-main p,
+:root[data-theme="dark"] .community-hero h1,
+:root[data-theme="dark"] .community-hero p {
+  color: #F7F1FF;
+}
+:root[data-theme="dark"] .author-studio-hero .author-studio-kicker,
+:root[data-theme="dark"] .author-studio-hero .author-eyebrow,
+:root[data-theme="dark"] .community-hero .eyebrow {
+  color: #D8C5F7;
+}
+:root[data-theme="dark"] .author-studio-hero .author-primary-action {
+  border-color: #B99BEA;
+  background: #C7A9F1;
+  color: #241332;
+  box-shadow: none;
+}
