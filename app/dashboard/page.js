@@ -193,7 +193,7 @@ function Dashboard() {
 
       <section className={'panel' + (activeTab === 'bk' ? ' on' : '')} id="bk" role="tabpanel" hidden={activeTab !== 'bk'}>
         <div className="lib-head">
-          <div className="stack"><span className="eyebrow">Your library as a creator</span><h2>Your books</h2></div>
+          <div className="stack"><span className="eyebrow">Your library as a creator</span><h2>Books</h2></div>
           <Link className="btn primary small" href="/dashboard/books/new"><Icon name="plus" />Create</Link>
         </div>
         <span className="sub">Manage publishing, chapters and the performance of every story.</span>
