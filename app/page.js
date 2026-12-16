@@ -577,7 +577,7 @@ export default function Home() {
 
       {featuredShelf.length > 0 && (
         <section className="home-shelf-section">
-          <div className="sechead"><div><span className="home-section-kicker home-lavender-text">SELECTED FOR DISCOVERY</span><h2 className="h2">Featured stories</h2></div><Link href="/discover">Explore</Link></div>
+          <div className="sechead"><div><span className="home-section-kicker home-lavender-text">SELECTED FOR DISCOVERY</span><h2 className="h2">Featured stories</h2></div><Link className="home-lavender-link" href="/discover">Explore</Link></div>
           <div className="shelf home-book-shelf">{featuredShelf.map((b) => <BookCard key={b.id} b={b} />)}</div>
         </section>
       )}
@@ -591,7 +591,7 @@ export default function Home() {
 
       {freshStories.length > 0 && (
         <section className="home-shelf-section">
-          <div className="sechead"><div><span className="home-section-kicker home-lavender-text">NEW TO THE SHELVES</span><h2 className="h2">Just released</h2></div><Link href="/discover?sort=newest">See all</Link></div>
+          <div className="sechead"><div><span className="home-section-kicker home-lavender-text">NEW TO THE SHELVES</span><h2 className="h2">Just released</h2></div><Link className="home-lavender-link" href="/discover?sort=newest">See all</Link></div>
           <div className="shelf home-book-shelf">{freshStories.map((b) => <BookCard key={b.id} b={b} />)}</div>
         </section>
       )}
