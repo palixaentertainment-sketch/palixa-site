@@ -1,5 +1,6 @@
 'use client';
 import { usePathname } from 'next/navigation';
+import { useEffect } from 'react';
 import Link from 'next/link';
 import { AuthProvider } from '@/lib/auth';
 import Header from '@/components/Header';
@@ -10,6 +11,19 @@ import CommunityAnnouncement from '@/components/CommunityAnnouncement';
 import MobileNav from '@/components/MobileNav';
 
 export default function Providers({ children }) {
+  // Apply the same saved site-wide theme on every route, including auth pages
+  // that intentionally render without the main navigation and theme toggle.
+  useEffect(() => {
+    let theme = 'light';
+    try {
+      const saved = window.localStorage.getItem('palixia-theme');
+      if (saved === 'dark' || saved === 'light') theme = saved;
+    } catch (e) {
+      // Keep the site's light default when browser storage is unavailable.
+    }
+    document.documentElement.dataset.theme = theme;
+  }, []);
+
   const pathname = usePathname() || '/';
   const reading = pathname.startsWith('/read/');
   const signingIn = pathname.startsWith('/login') || pathname.startsWith('/signup');
