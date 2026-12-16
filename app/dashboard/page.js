@@ -99,7 +99,6 @@ function Dashboard() {
   const totalSaves = Object.values(saves).reduce((sum, count) => sum + (Number(count) || 0), 0);
 
   const nextMilestone = publishedWords === null ? null : MILESTONES.find((milestone) => milestone > publishedWords) || null;
-  const previousMilestone = publishedWords === null ? 0 : [...MILESTONES].reverse().find((milestone) => milestone <= publishedWords) || 0;
   const journeyProgress = publishedWords === null ? 0 : nextMilestone
     ? Math.min(100, Math.max(0, (publishedWords / nextMilestone) * 100))
     : 100;
