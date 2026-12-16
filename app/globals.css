@@ -111,15 +111,14 @@
   --fg: #F6F3FF;
   --text: #F6F3FF;
   --muted: #A59EBF;
-  --accent: #5102C3;
-  --on-accent: #FFFFFF;
-  --accent-fg: #FFFFFF;
-  --brand: #5102C3;
+  --accent: #B79DFA;
+  --on-accent: #1A1033;
+  --accent-fg: #1A1033;
+  --brand: #7040C4;
   --gold: #F5C26B;
-  --brand-pink: #FDC9CA;
   /* Existing aliases retained while remaining pages are migrated. */
   --soft: #1F1A36;
-  --accent-deep: #5102C3;
+  --accent-deep: #7040C4;
   --lav: #B79DFA;
   --danger: #b91c45;
   --ok: #15803d;
@@ -1009,12 +1008,12 @@ html.palixia-standalone .get-app-trigger, html.palixia-standalone .get-app-mobil
   --muted: #A59EBF;
   --line: #2A2442;
   --soft: #1F1A36;
-  --accent: #5102C3;
-  --on-accent: #FFFFFF;
-  --accent-fg: #FFFFFF;
-  --brand: #5102C3;
+  --accent: #B79DFA;
+  --on-accent: #1A1033;
+  --accent-fg: #1A1033;
+  --brand: #7040C4;
   --gold: #F5C26B;
-  --accent-deep: #5102C3;
+  --accent-deep: #7040C4;
   --lav: #B79DFA;
   color-scheme: dark;
 }
@@ -1026,15 +1025,14 @@ html.palixia-standalone .get-app-trigger, html.palixia-standalone .get-app-mobil
   --fg: #1E0F40;
   --text: #1E0F40;
   --muted: #5F5878;
-  --accent: #5102C3;
+  --accent: #6D28D9;
   --on-accent: #FFFFFF;
   --accent-fg: #FFFFFF;
-  --brand: #5102C3;
+  --brand: #7040C4;
   --gold: #9A5B00;
   --soft: #F3EEFD;
-  --accent-deep: #5102C3;
-  --lav: #B79DFA;
-  --brand-pink: #FDC9CA;
+  --accent-deep: #7040C4;
+  --lav: #CDBDFB;
   color-scheme: light;
 }
 .theme-toggle {
@@ -5460,141 +5458,3 @@ body:has(.auth-experience):not(:has(.login-page)) .auth-page-shell {
 /* Dark mode: no inner box, and a soft lavender icon tile instead of the white one */
 :root[data-theme="dark"] .book-detail-page .tip-author-section .tip-author-wrap { background:transparent; border:0; }
 :root[data-theme="dark"] .book-detail-page .tip-author-section .tip-author-spark { background:rgba(183,156,255,.16); color:#B79CFF; }
-
-
-/* Community hero: slightly deeper lavender than the Author Studio card.
-   Apply only in light mode; preserve the existing dark-mode plum treatment. */
-:root[data-theme="light"] .community-hero {
-  border:1px solid #D6C2EF;
-  background:
-    radial-gradient(circle at 88% 12%,rgba(255,255,255,.28),transparent 32%),
-    linear-gradient(128deg,#E9D9FA 0%,#DFC9F4 52%,#D2B8EC 100%);
-  color:#24133D;
-  box-shadow:0 16px 36px rgba(81,2,195,.09);
-}
-:root[data-theme="light"] .community-hero .mono { color:#7040A0; }
-:root[data-theme="light"] .community-hero .h1 { color:#24133D; }
-:root[data-theme="light"] .community-hero > p:last-of-type { color:#625477; }
-:root[data-theme="light"] .community-hero::before {
-  border-color:rgba(81,2,195,.12);
-  box-shadow:0 0 0 2.2rem rgba(81,2,195,.035),0 0 0 4.4rem rgba(81,2,195,.025);
-}
-:root[data-theme="light"] .community-hero .btn:not(.community-hero-secondary) {
-  background:#5102C3;
-  border-color:#5102C3;
-  color:#FFFFFF;
-  box-shadow:0 6px 16px rgba(81,2,195,.16);
-}
-:root[data-theme="light"] .community-hero .community-hero-secondary {
-  border-color:rgba(81,2,195,.22) !important;
-  background:rgba(255,255,255,.34) !important;
-  color:#3A205B !important;
-}
-
-
-/* Homepage-only lavender text accents in dark mode.
-   Keep these selectors stronger than the homepage shelf link defaults. */
-:root[data-theme="dark"] .home-shelf-section .home-lavender-text,
-:root[data-theme="dark"] .home-shelf-section .sechead > a.home-lavender-link,
-:root[data-theme="dark"] .home-lavender-link,
-:root[data-theme="dark"] .bottomnav .bn.home-active[aria-current="page"] {
-  color: #A78BFA !important;
-}
-
-/* Palixia dark palette harmony — keep page, cards and raised surfaces consistent. */
-:root[data-theme="dark"] .author-studio-hero,
-:root[data-theme="dark"] .community-hero {
-  border-color: var(--line);
-  background:
-    radial-gradient(circle at 90% 0%, rgba(183,157,250,.12), transparent 34%),
-    var(--surface);
-  box-shadow: 0 12px 30px rgba(0,0,0,.16);
-}
-:root[data-theme="dark"] .author-metric-card,
-:root[data-theme="dark"] .author-panel,
-:root[data-theme="dark"] .author-book-card,
-:root[data-theme="dark"] .author-engagement-grid > div,
-:root[data-theme="dark"] .author-analytics-row,
-:root[data-theme="dark"] .author-promo-card,
-:root[data-theme="dark"] .community-compose,
-:root[data-theme="dark"] .community-post,
-:root[data-theme="dark"] .community-space-card,
-:root[data-theme="dark"] .community-trending-item,
-:root[data-theme="dark"] .sparks-topup,
-:root[data-theme="dark"] .sparks-transactions,
-:root[data-theme="dark"] .sparks-empty {
-  border-color: var(--line);
-  background: var(--surface);
-  box-shadow: none;
-}
-:root[data-theme="dark"] .author-metric-card.author-metric-featured,
-:root[data-theme="dark"] .author-word-panel,
-:root[data-theme="dark"] .author-earnings-panel,
-:root[data-theme="dark"] .community-comments,
-:root[data-theme="dark"] .community-feed-toolbar,
-:root[data-theme="dark"] .sparks-explainer,
-:root[data-theme="dark"] .sparks-coming {
-  border-color: var(--line);
-  background: var(--surface-2);
-}
-:root[data-theme="dark"] .author-metric-icon,
-:root[data-theme="dark"] .author-panel-emblem,
-:root[data-theme="dark"] .community-compose-mark,
-:root[data-theme="dark"] .community-space-icon,
-:root[data-theme="dark"] .sparks-topup-icon,
-:root[data-theme="dark"] .sparks-transaction-icon.credit {
-  border-color: var(--line);
-  background: rgba(183,157,250,.13);
-  color: var(--lav);
-}
-:root[data-theme="dark"] .author-progress-track,
-:root[data-theme="dark"] .author-mini-track {
-  background: var(--line);
-}
-:root[data-theme="dark"] .author-promo-caption > div:first-child,
-:root[data-theme="dark"] .author-view-toggle,
-:root[data-theme="dark"] .author-book-card-cover,
-:root[data-theme="dark"] .author-promo-cover,
-:root[data-theme="dark"] .author-section-count,
-:root[data-theme="dark"] .community-category,
-:root[data-theme="dark"] .community-book-link,
-:root[data-theme="dark"] .community-textarea,
-:root[data-theme="dark"] .community-compose-controls .in,
-:root[data-theme="dark"] .community-reply-form .in,
-:root[data-theme="dark"] .sparks-package {
-  border-color: var(--line);
-  background: var(--bg);
-  color: var(--fg);
-}
-:root[data-theme="dark"] .author-metric-icon,
-:root[data-theme="dark"] .author-panel-emblem,
-:root[data-theme="dark"] .community-category,
-:root[data-theme="dark"] .author-section-count {
-  color: var(--lav);
-}
-:root[data-theme="dark"] .author-earnings-panel h2,
-:root[data-theme="dark"] .author-earnings-panel p,
-:root[data-theme="dark"] .author-earnings-panel > small {
-  color: var(--fg);
-}
-:root[data-theme="dark"] .author-earnings-panel .author-eyebrow,
-:root[data-theme="dark"] .author-analytics-manage {
-  color: var(--lav);
-}
-:root[data-theme="dark"] .community-categories .chip:hover,
-:root[data-theme="dark"] .community-sort button.active,
-:root[data-theme="dark"] .community-post-actions button:hover {
-  border-color: var(--line);
-  background: var(--surface-2);
-  color: var(--lav);
-}
-:root[data-theme="dark"] .community-space-card:hover,
-:root[data-theme="dark"] .community-trending-item:hover,
-:root[data-theme="dark"] .community-post:hover {
-  border-color: var(--lav);
-}
-:root[data-theme="dark"] .sparks-package-featured {
-  background: color-mix(in srgb, var(--accent) 14%, var(--surface));
-  border-color: color-mix(in srgb, var(--lav) 55%, var(--line));
-}
-
