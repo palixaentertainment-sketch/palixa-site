@@ -5,9 +5,9 @@ import { useRouter, useSearchParams } from 'next/navigation';
 import { supabase, configured } from '@/lib/supabase';
 import { useAuth } from '@/lib/auth';
 import GoogleButton, { useOAuthReturnError } from '@/components/GoogleButton';
+import Logo from '@/components/Logo';
 import { friendlyAuth } from '@/lib/errors';
 import { safeNext } from '@/lib/next';
-import './login.css';
 
 function LoginForm() {
   const router = useRouter();
@@ -57,68 +57,71 @@ function LoginForm() {
   }
 
   return (
-    <div className="stack authcol login-page">
-      <header className="login-intro">
-        <h1 className="h1">Welcome back</h1>
-        <p>Log in to your Palixia account.</p>
-      </header>
+    <div className="login-page">
+      <div className="login-content">
+        <Logo size="auth" />
+        <header className="login-intro">
+          <h1 className="h1">Welcome back</h1>
+          <p>Log in to your Palixia account.</p>
+        </header>
 
-      {err && <div className="login-alert" role="alert">{err}</div>}
+        {err && <div className="login-alert" role="alert">{err}</div>}
 
-      <form className="login-form" onSubmit={submit} noValidate>
-        <div className="login-field">
-          <label htmlFor="email">Email</label>
-          <input
-            id="email"
-            name="email"
-            type="email"
-            inputMode="email"
-            autoComplete="username"
-            placeholder="you@example.com"
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
-            required
-          />
-        </div>
-
-        <div className="login-field">
-          <div className="login-field-row">
-            <label htmlFor="password">Password</label>
-            <Link className="login-forgot" href="/forgot-password">Forgot password?</Link>
-          </div>
-          <div className="login-password-wrap">
+        <form className="login-form" onSubmit={submit} noValidate>
+          <div className="login-field">
+            <label htmlFor="email">Email</label>
             <input
-              id="password"
-              name="password"
-              type={showPassword ? 'text' : 'password'}
-              autoComplete="current-password"
-              placeholder="Enter your password"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
+              id="email"
+              name="email"
+              type="email"
+              inputMode="email"
+              autoComplete="username"
+              placeholder="you@example.com"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
               required
             />
-            <button
-              className="login-toggle"
-              type="button"
-              onClick={() => setShowPassword((value) => !value)}
-              aria-pressed={showPassword}
-              aria-label={showPassword ? 'Hide password' : 'Show password'}
-            >
-              {showPassword ? 'Hide' : 'Show'}
-            </button>
           </div>
-        </div>
 
-        <button className="login-submit" type="submit" disabled={busy} aria-busy={busy}>
-          {busy && <span className="login-spinner" aria-hidden="true" />}
-          <span>{busy ? 'Logging in…' : 'Log in'}</span>
-        </button>
-      </form>
+          <div className="login-field">
+            <div className="login-field-row">
+              <label htmlFor="password">Password</label>
+              <Link className="login-forgot" href="/forgot-password">Forgot password?</Link>
+            </div>
+            <div className="login-password-wrap">
+              <input
+                id="password"
+                name="password"
+                type={showPassword ? 'text' : 'password'}
+                autoComplete="current-password"
+                placeholder="Enter your password"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                required
+              />
+              <button
+                className="login-toggle"
+                type="button"
+                onClick={() => setShowPassword((value) => !value)}
+                aria-pressed={showPassword}
+                aria-label={showPassword ? 'Hide password' : 'Show password'}
+              >
+                {showPassword ? 'Hide' : 'Show'}
+              </button>
+            </div>
+          </div>
 
-      <GoogleButton returnTo={'/login?next=' + encodeURIComponent(next)} onError={setErr} />
+          <button className="login-submit" type="submit" disabled={busy} aria-busy={busy}>
+            {busy && <span className="login-spinner" aria-hidden="true" />}
+            <span>{busy ? 'Logging in…' : 'Log in'}</span>
+          </button>
+        </form>
+
+        <GoogleButton returnTo={'/login?next=' + encodeURIComponent(next)} onError={setErr} />
+        <p className="login-signup">New to Palixia? <Link href={'/signup' + (params.get('next') ? '?next=' + encodeURIComponent(next) : '')}>Create an account</Link></p>
+      </div>
 
       <footer className="login-footer">
-        <p className="login-signup">New to Palixia? <Link href={'/signup' + (params.get('next') ? '?next=' + encodeURIComponent(next) : '')}>Create an account</Link></p>
         <p className="login-legal">By continuing, you agree to our <Link href="/terms">Terms</Link> and <Link href="/privacy">Privacy Policy</Link>.</p>
       </footer>
     </div>
