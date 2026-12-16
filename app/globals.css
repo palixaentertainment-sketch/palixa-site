@@ -5490,3 +5490,11 @@ body:has(.auth-experience):not(:has(.login-page)) .auth-page-shell {
   background:rgba(255,255,255,.34) !important;
   color:#3A205B !important;
 }
+
+
+/* Homepage-only lavender text accents in dark mode. */
+:root[data-theme="dark"] .home-lavender-text,
+:root[data-theme="dark"] .home-lavender-link,
+:root[data-theme="dark"] .bottomnav .bn.home-active[aria-current="page"] {
+  color: #A78BFA;
+}
