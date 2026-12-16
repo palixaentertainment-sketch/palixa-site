@@ -135,7 +135,7 @@ function MessageStyles() {
     .px-message-list{display:grid}
     .px-message-row{display:flex;align-items:center;gap:.8rem;width:100%;padding:1rem .25rem;border-bottom:1px solid var(--line);text-align:left;color:var(--fg);min-width:0}
     .px-message-row.is-unread{background:linear-gradient(90deg,var(--soft),transparent 85%)}
-    .px-brand-avatar{display:grid;place-items:center;flex:none;width:2.9rem;height:2.9rem;padding:.28rem;border-radius:50%;background:#fff;border:1px solid var(--line);overflow:hidden;box-shadow:0 3px 10px rgba(81,2,195,.10)}.px-brand-avatar img{width:100%;height:100%;object-fit:contain;display:block}
+    .px-brand-avatar{display:grid;place-items:center;flex:none;width:2.9rem;height:2.9rem;padding:.28rem;border-radius:50%;background:#fff;border:1px solid var(--line);overflow:hidden;box-shadow:0 3px 10px #4c1d9525}.px-brand-avatar img{width:100%;height:100%;object-fit:contain;display:block}
     .px-row-content{min-width:0;flex:1;display:grid;gap:.2rem}
     .px-row-top{display:flex;justify-content:space-between;align-items:center;gap:.5rem}
     .px-row-top b{font-size:.88rem}.px-row-top time{font-size:.67rem;color:var(--muted);white-space:nowrap}
@@ -174,7 +174,7 @@ function MessageStyles() {
     .px-mini-avatar{width:1.55rem;height:1.55rem;display:grid;place-items:center;flex:none;border-radius:50%;background:#fff;border:1px solid var(--line);padding:.15rem;overflow:hidden}.px-mini-avatar img{width:100%;height:100%;object-fit:contain;display:block}
     .px-chat-message{display:grid;gap:.22rem;min-width:0}
     .px-chat-bubble{padding:.72rem .9rem;border-radius:16px 16px 16px 5px;background:var(--surface);border:1px solid var(--line);font-size:.9rem;line-height:1.55;white-space:pre-wrap;overflow-wrap:anywhere}
-    .px-from-user .px-chat-bubble{background:var(--surface-2);border-color:var(--line);color:var(--fg);border-radius:16px 16px 5px 16px}
+    .px-from-user .px-chat-bubble{background:#eee5fc;border-color:#e0d1f8;color:#28134a;border-radius:16px 16px 5px 16px}
     .px-chat-message time{font-size:.63rem;color:var(--muted);padding:0 .25rem}
     .px-from-user .px-chat-message time{text-align:right}
     .px-chat-hint{align-self:center;display:flex;align-items:center;gap:.6rem;max-width:23rem;margin:.3rem auto;padding:.7rem .85rem;border-radius:12px;background:var(--surface);color:var(--muted);font-size:.77rem}
@@ -182,13 +182,13 @@ function MessageStyles() {
     .px-composer{display:flex;align-items:flex-end;gap:.6rem;flex:none;padding:.65rem .8rem calc(.65rem + env(safe-area-inset-bottom,0px));border-top:1px solid var(--line);background:var(--bg)}
     .px-composer textarea{flex:1;min-width:0;max-height:7rem;min-height:2.7rem;resize:none;padding:.68rem .9rem;border:1px solid var(--line);border-radius:22px;background:var(--surface);color:var(--fg);font:inherit;font-size:.9rem;line-height:1.35;outline-offset:2px}
     .px-composer textarea::placeholder{color:var(--muted)}
-    .px-composer button{width:2.7rem;height:2.7rem;display:grid;place-items:center;flex:none;border-radius:50%;background:var(--accent);color:white;box-shadow:0 3px 9px rgba(81,2,195,.16)}
+    .px-composer button{width:2.7rem;height:2.7rem;display:grid;place-items:center;flex:none;border-radius:50%;background:var(--accent);color:white;box-shadow:0 3px 9px #4c1d9528}
     .px-composer button:disabled{opacity:.45}
     .px-composer button svg{width:1.25rem;height:1.25rem}
     .px-send-loading{font-size:1.3rem;font-weight:800}
     @media(min-width:52rem){.px-inbox-thread{padding:0 1rem}.px-chat-screen{height:calc(100vh - 8rem);min-height:500px;border:1px solid var(--line);border-radius:14px;margin:1rem auto;box-shadow:0 8px 30px rgba(45,20,90,.05)}.px-chat-header{padding:.85rem 1.1rem}.px-chat-scroll{padding:1.2rem 1.4rem}.px-composer{padding:.8rem 1rem}}
     @media(max-width:420px){.px-inbox{padding:1rem .85rem 5rem}.px-inbox-thread{padding:0}.px-chat-screen{height:calc(100dvh - 10.2rem)}.px-chat-scroll{padding:.8rem .75rem 1rem;gap:.75rem}.px-original-message{width:97%;padding:.85rem .9rem}.px-chat-row{max-width:94%}.px-composer{padding-inline:.65rem}}
-    
+    :root[data-theme="dark"] .px-from-user .px-chat-bubble{background:#38245a;border-color:#5b4380;color:#fff}
     :root[data-theme="dark"] .px-error{background:#351b2a;color:#fecdd3}
     @media(prefers-reduced-motion:reduce){.px-chat-scroll{scroll-behavior:auto}}
   `}</style>;
