@@ -263,3 +263,26 @@
 .spw-discover { border-color:var(--line); }
 :root:not([data-theme="dark"]) .spw-pack.popular .spw-pack-name { color:var(--fg); }
 :root:not([data-theme="dark"]) .spw-popular-badge { background:var(--accent); color:var(--on-accent); }
+
+
+/* Light-mode Sparks balance card: match the Author Studio's soft lavender.
+   Keep the dark wallet treatment independent and unchanged. */
+:root[data-theme="light"] .spw-balance {
+  color:#24133D;
+  background:linear-gradient(125deg,#F0E7FF 0%,#E6D6FC 55%,#D9C2F5 100%);
+  box-shadow:inset 0 0 0 1px #E3D5F6,0 12px 28px -20px rgba(81,2,195,.22);
+}
+:root[data-theme="light"] .spw-balance-label,
+:root[data-theme="light"] .spw-unit,
+:root[data-theme="light"] .spw-balance-bottom {
+  color:#625477;
+}
+:root[data-theme="light"] .spw-eye {
+  color:#5102C3;
+  background:rgba(81,2,195,.08);
+}
+:root[data-theme="light"] .spw-topup {
+  background:#5102C3;
+  color:#FFFFFF;
+  box-shadow:0 7px 18px rgba(81,2,195,.14);
+}
