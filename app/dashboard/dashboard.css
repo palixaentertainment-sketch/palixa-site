@@ -216,3 +216,69 @@ body:has(.ad) { padding-bottom:0; background:var(--bg); color:var(--fg); }
 }
 body:has(.ad) { background:var(--bg); color:var(--fg); }
 .ad .hero { background:linear-gradient(145deg,var(--brand) 0%,var(--accent) 100%); }
+
+
+/* Author Studio alignment: match the Community page's restrained plum surfaces. */
+:root[data-theme="dark"] .ad .hero {
+  position:relative;
+  isolation:isolate;
+  overflow:hidden;
+  background:linear-gradient(125deg,#17111f 0%,#24172f 58%,#382044 100%);
+  border:1px solid #3a2b48;
+  box-shadow:none;
+}
+:root[data-theme="dark"] .ad .hero::before,
+:root[data-theme="dark"] .ad .hero::after {
+  content:"";
+  position:absolute;
+  z-index:-1;
+  width:310px;
+  height:310px;
+  border:1px solid rgba(205,189,251,.09);
+  border-radius:50%;
+  pointer-events:none;
+}
+:root[data-theme="dark"] .ad .hero::before {
+  top:-220px;
+  right:-45px;
+  box-shadow:0 0 0 28px rgba(205,189,251,.025),0 0 0 58px rgba(205,189,251,.02);
+}
+:root[data-theme="dark"] .ad .hero::after {
+  right:-135px;
+  bottom:-245px;
+  box-shadow:0 0 0 30px rgba(205,189,251,.025),0 0 0 62px rgba(205,189,251,.02);
+}
+:root[data-theme="dark"] .ad .hero .eyebrow { color:#CDBDFB; }
+:root[data-theme="dark"] .ad .hero h1,
+:root[data-theme="dark"] .ad .hero .sub { color:#F6F3FF; }
+:root[data-theme="dark"] .ad .hero .btn.primary {
+  position:relative;
+  z-index:1;
+  background:#FFFFFF;
+  color:#21152D;
+  box-shadow:none;
+}
+:root[data-theme="dark"] .ad .stats { gap:12px; }
+:root[data-theme="dark"] .ad .stat {
+  border:1px solid #302638!important;
+  border-radius:20px;
+  background:#1B1521;
+  box-shadow:none;
+}
+:root[data-theme="dark"] .ad .stat::after { display:none; }
+:root[data-theme="dark"] .ad .stat b { color:#CDBDFB; }
+
+/* Keep light mode on the existing Palixia lavender palette. */
+:root[data-theme="light"] .ad .hero {
+  background:linear-gradient(125deg,#7040C4 0%,#8B62D4 58%,#A98BE8 100%);
+  border:1px solid rgba(112,64,196,.16);
+  box-shadow:none;
+}
+:root[data-theme="light"] .ad .stats { gap:12px; }
+:root[data-theme="light"] .ad .stat {
+  border:1px solid var(--line)!important;
+  border-radius:20px;
+  background:var(--surface);
+  box-shadow:none;
+}
+:root[data-theme="light"] .ad .stat::after { display:none; }
