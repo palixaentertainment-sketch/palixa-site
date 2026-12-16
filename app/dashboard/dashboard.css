@@ -366,3 +366,30 @@ body:has(.ad) { background:var(--bg); color:var(--fg); }
   color:#281936;
   box-shadow:none;
 }
+
+
+/* Light-mode Author Studio hero: use the actual Palixia logo purple.
+   Dark mode deliberately keeps the existing deep-plum Community treatment. */
+:root[data-theme="light"] .ad .hero {
+  background:linear-gradient(125deg,#5102C3 0%,#6420C9 54%,#8050D6 100%);
+  border:1px solid rgba(81,2,195,.22);
+  box-shadow:0 12px 28px -18px rgba(81,2,195,.38);
+}
+:root[data-theme="light"] .ad .hero::before,
+:root[data-theme="light"] .ad .hero::after {
+  border-color:rgba(253,201,202,.18);
+}
+:root[data-theme="light"] .ad .hero::before {
+  box-shadow:0 0 0 28px rgba(253,201,202,.045),0 0 0 58px rgba(253,201,202,.025);
+}
+:root[data-theme="light"] .ad .hero::after {
+  box-shadow:0 0 0 30px rgba(253,201,202,.045),0 0 0 62px rgba(253,201,202,.025);
+}
+:root[data-theme="light"] .ad .hero .eyebrow { color:#FDC9CA; }
+:root[data-theme="light"] .ad .hero h1,
+:root[data-theme="light"] .ad .hero .sub { color:#FFFFFF; }
+:root[data-theme="light"] .ad .hero .btn.primary {
+  background:#FFFFFF;
+  color:#5102C3;
+  box-shadow:0 7px 18px rgba(25,8,54,.16);
+}
