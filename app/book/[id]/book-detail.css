@@ -91,7 +91,7 @@
   font-weight: 750;
   text-decoration: none;
 }
-.book-detail-byline a:hover { color: var(--accent, var(--brand)); }
+.book-detail-byline a:hover { color: var(--accent, #5b21b6); }
 .book-detail-follow {
   display: inline-flex;
   min-height: 2.65rem;
@@ -308,100 +308,4 @@
 }
 :root[data-theme="dark"] .book-detail-page .book-report-link {
   color: #d1baff;
-}
-
-
-/* Shared Palixia tokens for book-detail surfaces, typography and actions. */
-.book-detail-title,.book-detail-byline a { color:var(--fg); }
-.book-detail-byline { color:var(--muted); }
-.book-detail-byline a:hover { color:var(--accent); }
-.book-detail-follow {
-  border-color:var(--accent);
-  color:var(--accent);
-}
-.book-detail-follow.is-following {
-  background:var(--accent);
-  color:var(--on-accent);
-}
-.book-detail-stats {
-  background:var(--surface);
-  border:1px solid var(--line);
-}
-.book-detail-stats > div + div { border-left-color:var(--line); }
-.book-detail-stats strong { color:var(--fg); }
-.book-detail-stats span { color:var(--muted); }
-.book-detail-page .book-read-primary {
-  background:var(--accent);
-  color:var(--on-accent);
-  box-shadow:0 6px 16px color-mix(in srgb,var(--accent) 23%,transparent);
-}
-.book-detail-page .book-read-primary:hover {
-  background:var(--brand);
-  color:#fff;
-}
-.book-detail-action {
-  border-color:var(--line);
-  background:var(--surface);
-  color:var(--fg);
-}
-.book-detail-action:hover { background:var(--surface-2); }
-.book-detail-action[aria-pressed="true"],
-.book-detail-action.is-active {
-  border-color:var(--accent);
-  color:var(--accent);
-}
-:root[data-theme="dark"] .book-detail-title,
-:root[data-theme="dark"] .book-detail-byline a,
-:root[data-theme="dark"] .book-detail-stats strong,
-:root[data-theme="dark"] .book-detail-action { color:var(--fg); }
-:root[data-theme="dark"] .book-detail-byline,
-:root[data-theme="dark"] .book-detail-stats span { color:var(--muted); }
-:root[data-theme="dark"] .book-detail-stats,
-:root[data-theme="dark"] .book-detail-action {
-  background:var(--surface);
-  border-color:var(--line);
-}
-:root[data-theme="dark"] .book-detail-stats > div + div { border-left-color:var(--line); }
-:root[data-theme="dark"] .book-detail-action:hover { background:var(--surface-2); }
-:root[data-theme="dark"] .book-detail-follow {
-  border-color:var(--accent);
-  color:var(--accent);
-}
-:root[data-theme="dark"] .book-detail-follow.is-following {
-  background:var(--accent);
-  color:var(--on-accent);
-}
-:root[data-theme="dark"] .book-detail-page .book-read-primary,
-:root[data-theme="dark"] .book-detail-page .book-read-primary:hover {
-  background:var(--accent);
-  color:var(--on-accent);
-}
-
-
-/* Requested synopsis stat-number colour and dark-mode surface palette. */
-.book-detail-page .book-detail-stats strong {
-  color:#8B5CF6!important;
-}
-:root[data-theme="dark"] body:has(.book-detail-page) {
-  background:#121018;
-  color:#F6F3FF;
-}
-:root[data-theme="dark"] .book-detail-page {
-  color:#F6F3FF;
-}
-:root[data-theme="dark"] .book-detail-page .book-detail-stats,
-:root[data-theme="dark"] .book-detail-page .book-detail-action,
-:root[data-theme="dark"] .book-detail-page .tip-author-section,
-:root[data-theme="dark"] .book-detail-page .tip-author-wrap {
-  background:#1C1A24;
-  color:#F6F3FF;
-  border-color:#35313D;
-}
-:root[data-theme="dark"] .book-detail-page .book-detail-stats span,
-:root[data-theme="dark"] .book-detail-page .book-detail-byline,
-:root[data-theme="dark"] .book-detail-page .tip-author-section-copy p {
-  color:#B8B2C5;
-}
-:root[data-theme="dark"] .book-detail-page .book-detail-stats strong {
-  color:#8B5CF6!important;
 }

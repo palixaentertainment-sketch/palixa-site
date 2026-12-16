@@ -35,7 +35,7 @@ export default function MobileNav() {
     <nav className="bottomnav" aria-label="Main">
       <div className="wrap">
         {items.map((it) => (
-          <Link key={it.label} href={it.href} className={it.href === '/' ? 'bn home-active' : 'bn'} aria-current={it.match(pathname) ? 'page' : undefined}>
+          <Link key={it.label} href={it.href} className="bn" aria-current={it.match(pathname) ? 'page' : undefined}>
             <svg viewBox="0 0 24 24" {...ICON}>{it.icon}</svg>
             {it.label}
           </Link>
