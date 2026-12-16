@@ -187,7 +187,7 @@ export default function OfflineBooksPage() {
         .offline-page { gap: 2rem; }
         .offline-list { display:grid; gap:.8rem; }
         .offline-card { display:flex; align-items:center; gap:1rem; padding:.8rem; border:1px solid var(--line); border-radius:10px; background:var(--surface); min-width:0; }
-        .offline-cover { flex:0 0 5rem; width:5rem; aspect-ratio:2/3; border-radius:5px; padding:.45rem; display:flex; align-items:center; justify-content:center; text-align:center; overflow:hidden; background:linear-gradient(145deg,#30105e,#8c65d8); color:#fff; font-family:var(--read); font-size:.72rem; font-weight:700; }
+        .offline-cover { flex:0 0 5rem; width:5rem; aspect-ratio:2/3; border-radius:5px; padding:.45rem; display:flex; align-items:center; justify-content:center; text-align:center; overflow:hidden; background:linear-gradient(145deg,var(--brand),#7040C4); color:#fff; font-family:var(--read); font-size:.72rem; font-weight:700; }
         .offline-details { min-width:0; display:grid; gap:.35rem; }
         .offline-details h3 { font-size:1rem; overflow-wrap:anywhere; }
       `}</style>
