@@ -183,7 +183,7 @@ function AdminMessageStyles(){return <style jsx global>{`
 .am-original p,.am-reply p{margin-top:.45rem;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.65;font-size:.88rem}
 .am-reply-list{display:grid;gap:.65rem}
 .am-reply{max-width:90%;padding:.75rem .85rem;border:1px solid var(--line);border-radius:12px;background:var(--bg)}
-.am-reply.user-reply{justify-self:end;background:var(--soft);border-color:#d8c8f5}
+.am-reply.user-reply{justify-self:end;background:var(--surface-2);border-color:var(--line)}
 .am-reply.admin-reply{justify-self:start}
 .am-reply-form{display:grid;gap:.55rem;padding-top:.9rem;border-top:1px solid var(--line)}
 .am-alert,.am-success{padding:.7rem .85rem;border-radius:9px;font-size:.82rem}
