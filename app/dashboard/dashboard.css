@@ -164,3 +164,42 @@ body:has(.ad) { padding-bottom:0; background:var(--bg); color:var(--fg); }
 }
 .ad .stat span,.ad .stat small { color:var(--muted); }
 .ad .stat b { color:var(--text); }
+
+
+/* Soft lavender treatment for the Author Studio welcome card and Community space cards. */
+.ad .hero {
+  background: #DCCCF8;
+  border: 1px solid #C7B4EA;
+  box-shadow: none;
+}
+.ad .hero h1,
+.ad .hero .sub,
+.ad .hero .eyebrow {
+  color: #24163B;
+}
+.ad .hero .btn,
+.ad .hero .btn.primary {
+  background: #B79DFA;
+  color: #1A1033;
+  border: 1px solid rgba(36,22,59,.12);
+}
+.ad .hero .btn:hover {
+  background: #A98BEF;
+}
+.community-space-card {
+  background: #E5D9FA;
+  border-color: #CDBBEF;
+  color: #24163B;
+}
+.community-space-icon {
+  background: #D1BFF1;
+}
+.community-space-card:hover {
+  background: #DCCCF8;
+  border-color: #B79DFA;
+  box-shadow: 0 8px 22px rgba(46,16,101,.09);
+}
+.community-space-card:focus-visible {
+  outline: 2px solid #8B5CF6;
+  outline-offset: 3px;
+}
