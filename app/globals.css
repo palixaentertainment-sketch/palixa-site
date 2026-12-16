@@ -5460,3 +5460,33 @@ body:has(.auth-experience):not(:has(.login-page)) .auth-page-shell {
 /* Dark mode: no inner box, and a soft lavender icon tile instead of the white one */
 :root[data-theme="dark"] .book-detail-page .tip-author-section .tip-author-wrap { background:transparent; border:0; }
 :root[data-theme="dark"] .book-detail-page .tip-author-section .tip-author-spark { background:rgba(183,156,255,.16); color:#B79CFF; }
+
+
+/* Community hero: slightly deeper lavender than the Author Studio card.
+   Apply only in light mode; preserve the existing dark-mode plum treatment. */
+:root[data-theme="light"] .community-hero {
+  border:1px solid #D6C2EF;
+  background:
+    radial-gradient(circle at 88% 12%,rgba(255,255,255,.28),transparent 32%),
+    linear-gradient(128deg,#E9D9FA 0%,#DFC9F4 52%,#D2B8EC 100%);
+  color:#24133D;
+  box-shadow:0 16px 36px rgba(81,2,195,.09);
+}
+:root[data-theme="light"] .community-hero .mono { color:#7040A0; }
+:root[data-theme="light"] .community-hero .h1 { color:#24133D; }
+:root[data-theme="light"] .community-hero > p:last-of-type { color:#625477; }
+:root[data-theme="light"] .community-hero::before {
+  border-color:rgba(81,2,195,.12);
+  box-shadow:0 0 0 2.2rem rgba(81,2,195,.035),0 0 0 4.4rem rgba(81,2,195,.025);
+}
+:root[data-theme="light"] .community-hero .btn:not(.community-hero-secondary) {
+  background:#5102C3;
+  border-color:#5102C3;
+  color:#FFFFFF;
+  box-shadow:0 6px 16px rgba(81,2,195,.16);
+}
+:root[data-theme="light"] .community-hero .community-hero-secondary {
+  border-color:rgba(81,2,195,.22) !important;
+  background:rgba(255,255,255,.34) !important;
+  color:#3A205B !important;
+}
