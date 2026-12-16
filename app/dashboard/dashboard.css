@@ -282,3 +282,45 @@ body:has(.ad) { background:var(--bg); color:var(--fg); }
   box-shadow:none;
 }
 :root[data-theme="light"] .ad .stat::after { display:none; }
+
+
+/* Light Author Studio hero follows the Community page's soft lavender treatment. */
+:root[data-theme="light"] .ad .hero {
+  position:relative;
+  isolation:isolate;
+  overflow:hidden;
+  background:linear-gradient(115deg,#F2EAFF 0%,#EADBFF 58%,#D9C3FF 100%);
+  border:1px solid #E3D5F6;
+  box-shadow:none;
+}
+:root[data-theme="light"] .ad .hero::before,
+:root[data-theme="light"] .ad .hero::after {
+  content:"";
+  position:absolute;
+  z-index:-1;
+  width:260px;
+  height:260px;
+  border:1px solid rgba(104,38,215,.08);
+  border-radius:50%;
+  pointer-events:none;
+}
+:root[data-theme="light"] .ad .hero::before {
+  top:-195px;
+  right:-35px;
+  box-shadow:0 0 0 26px rgba(104,38,215,.025),0 0 0 54px rgba(104,38,215,.018);
+}
+:root[data-theme="light"] .ad .hero::after {
+  right:-125px;
+  bottom:-205px;
+  box-shadow:0 0 0 28px rgba(104,38,215,.025),0 0 0 56px rgba(104,38,215,.018);
+}
+:root[data-theme="light"] .ad .hero .eyebrow { color:#6B2BC7; }
+:root[data-theme="light"] .ad .hero h1 { color:#26103F; }
+:root[data-theme="light"] .ad .hero .sub { color:#655477; }
+:root[data-theme="light"] .ad .hero .btn.primary {
+  position:relative;
+  z-index:1;
+  background:linear-gradient(135deg,#762FE5,#5415B9);
+  color:#FFFFFF;
+  box-shadow:0 7px 18px rgba(100,36,189,.16);
+}
