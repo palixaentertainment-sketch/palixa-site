@@ -53,8 +53,8 @@ export default function PromoKit({ book, authorName }) {
       ctx.restore();
     } else {
       const fallback = ctx.createLinearGradient(0, 0, 1080, 1350);
-      fallback.addColorStop(0, '#17111F');
-      fallback.addColorStop(1, '#5102C3');
+      fallback.addColorStop(0, '#160b32');
+      fallback.addColorStop(1, '#6d28d9');
       ctx.fillStyle = fallback;
       ctx.fillRect(0, 0, 1080, 1350);
     }
@@ -94,7 +94,7 @@ export default function PromoKit({ book, authorName }) {
       ctx.fillText('PALIXIA', 72, 92);
     }
     ctx.textAlign = 'right';
-    ctx.fillStyle = '#F3EEFD';
+    ctx.fillStyle = '#eadcff';
     ctx.font = '700 19px Arial';
     ctx.fillText('A BOOK TO DISCOVER', 1008, 92);
     ctx.textAlign = 'left';
