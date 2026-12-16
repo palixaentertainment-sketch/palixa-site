@@ -5717,3 +5717,168 @@ body:has(.login-page) .auth-page-shell {
 @media(max-height:700px) {
   .login-page { padding-top:4px; }
 }
+
+
+/* Compact signup page: reuse the global Palixia theme tokens and existing form controls. */
+.auth-page-shell:has(.signup-page) {
+  width:100%;
+  max-width:none;
+  min-height:100dvh;
+  margin:0;
+  padding:0;
+  align-items:stretch;
+}
+.signup-page {
+  min-height:100dvh;
+  width:100%;
+  display:flex;
+  flex-direction:column;
+  justify-content:center;
+  padding:16px 20px;
+  box-sizing:border-box;
+}
+.signup-main {
+  width:100%;
+  max-width:400px;
+  margin:auto;
+}
+.signup-main > .logo-link {
+  display:flex;
+  justify-content:center;
+  margin:0 auto 6px;
+}
+.signup-main .logo-auth { display:block; height:44px; width:auto; }
+.signup-title {
+  text-align:center;
+  font-size:22px;
+  line-height:1.25;
+  margin:0 0 14px;
+}
+.signup-main > .fine { margin:0 0 10px; text-align:center; line-height:1.4; }
+.signup-page .oauth {
+  display:flex;
+  flex-direction:column;
+  gap:0;
+  margin:0;
+}
+.signup-page .oauth .btn {
+  width:100%;
+  height:48px;
+  min-height:48px;
+  padding:0 12px;
+  border-radius:12px;
+  font-size:15px;
+  font-weight:600;
+  justify-content:center;
+  box-shadow:none;
+}
+.signup-page .orline { margin:12px 0; font-size:11px; }
+.signup-form {
+  display:grid;
+  gap:0;
+  padding:0;
+  border:0;
+  border-radius:0;
+  background:transparent;
+  box-shadow:none;
+}
+.signup-form .field {
+  display:block;
+  min-width:0;
+  margin:0 0 10px;
+}
+.signup-label {
+  display:block;
+  color:var(--fg);
+  font-size:13px;
+  font-weight:600;
+  line-height:1.35;
+  margin:0 0 4px;
+}
+.signup-input,
+.signup-form .auth-password-field .in {
+  display:block;
+  width:100%;
+  min-width:0;
+  height:48px;
+  min-height:48px;
+  box-sizing:border-box;
+  border:1px solid var(--line);
+  border-radius:12px;
+  padding:0 14px;
+  background:var(--surface);
+  color:var(--fg);
+  font-size:16px;
+  margin:0;
+}
+.signup-input::placeholder { color:var(--muted); }
+.signup-help {
+  display:block;
+  color:var(--muted);
+  font-size:12px;
+  line-height:1.4;
+  margin:4px 0 0;
+}
+.signup-form .auth-password-field { min-width:0; }
+.signup-form .auth-password-field .in { padding-right:4.2rem!important; }
+.signup-form .auth-password-toggle { min-height:40px; }
+.signup-toggle {
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:8px;
+  width:100%;
+  min-width:0;
+  margin:0 0 12px;
+  overflow:visible;
+}
+.signup-toggle label {
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  width:100%;
+  min-width:0;
+  height:44px;
+  padding:0 8px;
+  border-radius:12px;
+  font-size:15px;
+  font-weight:600;
+  white-space:nowrap;
+}
+:root:not([data-theme="dark"]) .signup-toggle input:checked + label {
+  background:#5B21B6;
+  border-color:#5B21B6;
+  color:#fff;
+}
+.signup-submit {
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  width:100%;
+  height:48px;
+  min-height:48px;
+  padding:0 14px;
+  border:0;
+  border-radius:12px;
+  font-size:16px;
+  font-weight:600;
+  box-shadow:none;
+}
+:root:not([data-theme="dark"]) .signup-submit {
+  background:#5B21B6;
+  color:#fff;
+}
+.signup-submit:disabled { opacity:.75; cursor:wait; }
+.signup-form .msg-err { margin:0 0 8px; }
+.signup-login {
+  text-align:center;
+  font-size:14px;
+  margin:14px 0 0;
+  line-height:1.45;
+}
+.signup-login .linkbtn { color:var(--accent); font-weight:650; }
+@media(max-width:360px) {
+  .signup-page { padding:12px 16px; }
+  .signup-title { margin-bottom:12px; }
+  .signup-form .field { margin-bottom:8px; }
+  .signup-toggle { gap:8px; }
+}
