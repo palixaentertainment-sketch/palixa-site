@@ -91,7 +91,7 @@
   font-weight: 750;
   text-decoration: none;
 }
-.book-detail-byline a:hover { color: var(--accent, #5b21b6); }
+.book-detail-byline a:hover { color: var(--accent, var(--brand)); }
 .book-detail-follow {
   display: inline-flex;
   min-height: 2.65rem;
