@@ -5,6 +5,7 @@ import { useRouter, useSearchParams } from 'next/navigation';
 import { supabase, configured } from '@/lib/supabase';
 import { useAuth } from '@/lib/auth';
 import GoogleButton, { useOAuthReturnError } from '@/components/GoogleButton';
+import Logo from '@/components/Logo';
 import { usePublishHref } from '@/components/PublishLink';
 import { friendlyAuth } from '@/lib/errors';
 import { validUsername } from '@/lib/format';
@@ -63,45 +64,50 @@ function SignupForm() {
 
   if (done) {
     return (
-      <div className="stack authcol">
-        <h1 className="h1">Check your email</h1>
+      <div className="signup-page">
+        <div className="signup-main">
+          <Logo size="auth" />
+          <h1 className="h1 signup-title">Check your email</h1>
         <p>We sent a confirmation link to <b>{email}</b>. Open it, then log in to finish setting up your account.</p>
-        <div><Link className="btn" href="/login">Log in</Link></div>
+          <div><Link className="btn" href="/login">Log in</Link></div>
+        </div>
       </div>
     );
   }
 
   return (
-    <div className="stack authcol">
-      <h1 className="h1">Create your account</h1>
+    <div className="signup-page">
+      <div className="signup-main">
+        <Logo size="auth" />
+        <h1 className="h1 signup-title">Create your account</h1>
       {params.get('next')?.startsWith('/read/') && <p className="fine">Your story is waiting. Create a free account to continue reading, and we’ll take you right back to the chapter.</p>}
       {params.get('next')?.startsWith('/book/') && <p className="fine">Create a free account to save this book, follow its author, and start reading.</p>}
       <GoogleButton returnTo={'/signup?' + (params.get('as') === 'author' ? 'as=author&' : '') + 'next=' + encodeURIComponent(safeNext(params.get('next'), '/'))} onError={setErr} />
-      <form className="card" onSubmit={submit} noValidate>
+      <form className="card signup-form" onSubmit={submit} noValidate>
         <div className="field">
-          <span className="lab" id="lab-kind">I want to</span>
-          <div className="seg" role="radiogroup" aria-labelledby="lab-kind">
+          <span className="lab signup-label" id="lab-kind">I want to</span>
+          <div className="seg signup-toggle" role="radiogroup" aria-labelledby="lab-kind">
             <input type="radio" name="kind" id="k-reader" checked={kind === 'reader'} onChange={() => setKind('reader')} /><label htmlFor="k-reader">Read</label>
             <input type="radio" name="kind" id="k-author" checked={kind === 'author'} onChange={() => setKind('author')} /><label htmlFor="k-author">Publish</label>
           </div>
         </div>
         <div className="field">
-          <label htmlFor="name">{kind === 'author' ? 'Full name' : 'Display name (optional)'}</label>
-          <input id="name" className="in" value={name} onChange={(e) => setName(e.target.value)} maxLength={80} autoComplete="name" />
+          <label className="signup-label" htmlFor="name">{kind === 'author' ? 'Full name' : 'Display name (optional)'}</label>
+          <input id="name" className="in signup-input" value={name} onChange={(e) => setName(e.target.value)} maxLength={80} autoComplete="name" />
         </div>
         <div className="field">
-          <label htmlFor="username">Username</label>
-          <input id="username" className="in" value={username} onChange={(e) => setUsername(e.target.value)} maxLength={24} autoComplete="username" autoCapitalize="none" />
-          <span className="fine">Letters, numbers and underscores. This becomes your public page address.</span>
+          <label className="signup-label" htmlFor="username">Username</label>
+          <input id="username" className="in signup-input" value={username} onChange={(e) => setUsername(e.target.value)} maxLength={24} autoComplete="username" autoCapitalize="none" />
+          <span className="fine signup-help">Letters, numbers and underscores. This becomes your public page address.</span>
         </div>
         <div className="field">
-          <label htmlFor="email">Email</label>
-          <input id="email" className="in" type="email" value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="email" />
+          <label className="signup-label" htmlFor="email">Email</label>
+          <input id="email" className="in signup-input" type="email" inputMode="email" value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="email" />
         </div>
         <div className="field">
-          <label htmlFor="password">Password</label>
-          <div className="auth-password-field"><input id="password" className="in" type={showPassword ? "text" : "password"} value={password} onChange={(e) => setPassword(e.target.value)} autoComplete="new-password" /><button type="button" className="auth-password-toggle" onClick={() => setShowPassword((value) => !value)} aria-label={showPassword ? "Hide password" : "Show password"}>{showPassword ? "Hide" : "Show"}</button></div>
-          <span className="fine">At least 8 characters.</span>
+          <label className="signup-label" htmlFor="password">Password</label>
+          <div className="auth-password-field"><input id="password" className="in signup-input" type={showPassword ? "text" : "password"} value={password} onChange={(e) => setPassword(e.target.value)} autoComplete="new-password" /><button type="button" className="auth-password-toggle" onClick={() => setShowPassword((value) => !value)} aria-label={showPassword ? "Hide password" : "Show password"}>{showPassword ? "Hide" : "Show"}</button></div>
+          <span className="fine signup-help">At least 8 characters.</span>
         </div>
         {kind === 'author' && (
           <>
@@ -117,9 +123,10 @@ function SignupForm() {
           </>
         )}
         <p className="msg-err" role="alert">{err}</p>
-        <button className="btn" type="submit" disabled={busy}>{busy ? 'Creating account...' : 'Create account'}</button>
+        <button className="btn signup-submit" type="submit" disabled={busy}>{busy ? 'Creating account...' : 'Create account'}</button>
       </form>
-      <p className="muted">Already have an account? <Link className="linkbtn" href="/login">Log in</Link></p>
+        <p className="muted signup-login">Already have an account? <Link className="linkbtn" href="/login">Log in</Link></p>
+      </div>
     </div>
   );
 }
