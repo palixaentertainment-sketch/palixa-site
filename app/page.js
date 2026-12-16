@@ -439,7 +439,7 @@ export default function Home() {
       {failed && <p className="notice">Some stories could not load right now. Please refresh the page and try again.</p>}
       {data === null && configured && !failed && (
         <section className="home-shelf-section home-trending-skeleton" aria-label="Loading trending stories">
-          <div className="sechead"><div><span className="home-section-kicker">WHAT READERS ARE INTO</span><h2 className="h2">🔥 Trending now</h2></div></div>
+          <div className="sechead"><div><span className="home-section-kicker home-lavender-text">WHAT READERS ARE INTO</span><h2 className="h2">🔥 Trending now</h2></div></div>
           <div className="home-skeleton-shelf" aria-hidden="true">
             {[0, 1, 2].map((item) => <div className="home-skeleton-book" key={item}><span /><i /><i /><b /></div>)}
           </div>
@@ -470,28 +470,28 @@ export default function Home() {
 
       {data && data.trending.length > 0 && (
         <section className="home-shelf-section home-trending">
-          <div className="sechead"><div><span className="home-section-kicker">WHAT READERS ARE INTO</span><h2 className="h2">🔥 Trending now</h2></div><Link href="/discover?sort=most_read">See all</Link></div>
+          <div className="sechead"><div><span className="home-section-kicker home-lavender-text">WHAT READERS ARE INTO</span><h2 className="h2">🔥 Trending now</h2></div><Link className="home-lavender-link" href="/discover?sort=most_read">See all</Link></div>
           <div className="shelf home-book-shelf">{data.trending.map((b) => <BookCard key={b.id} b={b} />)}</div>
         </section>
       )}
 
       {visibleReaderPicks.length > 0 && (
         <section className="home-shelf-section home-readers-picks">
-          <div className="sechead"><div><span className="home-section-kicker">LOVED BY THE COMMUNITY</span><h2 className="h2">Readers’ picks</h2></div><Link href="/discover?sort=most_read">Explore</Link></div>
+          <div className="sechead"><div><span className="home-section-kicker home-lavender-text">LOVED BY THE COMMUNITY</span><h2 className="h2">Readers’ picks</h2></div><Link className="home-lavender-link" href="/discover?sort=most_read">Explore</Link></div>
           <div className="shelf home-book-shelf">{visibleReaderPicks.map((b) => <BookCard key={b.id} b={b} />)}</div>
         </section>
       )}
 
       {romanceBooks.length > 0 && (
         <section className="home-shelf-section home-romance">
-          <div className="sechead"><div><span className="home-section-kicker">LOVE, LONGING & EVERYTHING BETWEEN</span><h2 className="h2">Romance</h2></div><Link href="/discover?genre=romance">Explore romance</Link></div>
+          <div className="sechead"><div><span className="home-section-kicker home-lavender-text">LOVE, LONGING & EVERYTHING BETWEEN</span><h2 className="h2">Romance</h2></div><Link className="home-lavender-link" href="/discover?genre=romance">Explore romance</Link></div>
           <div className="shelf home-book-shelf">{romanceBooks.map((b) => <BookCard key={b.id} b={b} />)}</div>
         </section>
       )}
 
       {user && continueReading.length > 0 && (
         <section className="home-shelf-section home-continue-section">
-          <div className="sechead"><div><span className="home-section-kicker">YOUR READING SPACE</span><h2 className="h2">Continue reading</h2></div><Link href="/library">Your library</Link></div>
+          <div className="sechead"><div><span className="home-section-kicker home-lavender-text">YOUR READING SPACE</span><h2 className="h2">Continue reading</h2></div><Link className="home-lavender-link" href="/library">Your library</Link></div>
           <div className="home-continue-panel">
             {continueReading.map((b) => (
               <Link key={b.id} href={b.chapter_id ? '/read/' + b.chapter_id : '/book/' + b.id} className="home-continue-card">
@@ -512,7 +512,7 @@ export default function Home() {
 
       {user && followedUpdates.length > 0 && (
         <section className="home-shelf-section">
-          <div className="sechead"><div><span className="home-section-kicker">FROM YOUR FAVOURITE WRITERS</span><h2 className="h2">New chapters</h2></div><Link href="/profile">Following</Link></div>
+          <div className="sechead"><div><span className="home-section-kicker home-lavender-text">FROM YOUR FAVOURITE WRITERS</span><h2 className="h2">New chapters</h2></div><Link className="home-lavender-link" href="/profile">Following</Link></div>
           <div className="shelf home-book-shelf">
             {followedUpdates.map((chapter) => (
               <Link key={chapter.id} href={'/read/' + chapter.id} className="bcard">
@@ -526,7 +526,7 @@ export default function Home() {
 
       {user && (
         <section className="home-shelf-section">
-          <div className="sechead"><div><span className="home-section-kicker">A LITTLE MORE YOUR TASTE</span><h2 className="h2">Picked for you</h2></div><Link href="/discover">Explore all</Link></div>
+          <div className="sechead"><div><span className="home-section-kicker home-lavender-text">A LITTLE MORE YOUR TASTE</span><h2 className="h2">Picked for you</h2></div><Link className="home-lavender-link" href="/discover">Explore all</Link></div>
           {picks.length > 0 ? <div className="shelf home-book-shelf">{picks.map((b) => <BookCard key={b.id} b={b} />)}</div> : <p className="muted">More recommendations will appear as stories are published.</p>}
         </section>
       )}
@@ -555,10 +555,10 @@ export default function Home() {
               <Cover b={creatorBook} showTags={false} />
             </div>
             <div className="cr-meta">
-              <small>Featured story</small>
+              <small className="home-lavender-text">Featured story</small>
               <h4>{formatBookTitle(creatorBook.title)}</h4>
               <p>{creatorBook.description || 'Discover this story on Palixia.'}</p>
-              <span className="cr-read">Read story <span aria-hidden="true">→</span></span>
+              <span className="cr-read home-lavender-text">Read story <span aria-hidden="true">→</span></span>
             </div>
           </Link>
 
@@ -570,14 +570,14 @@ export default function Home() {
 
       {quickReads.length > 0 && (
         <section className="home-shelf-section home-quick-reads">
-          <div className="sechead"><div><span className="home-section-kicker">A STORY FOR YOUR SPARE MOMENTS</span><h2 className="h2">Quick reads</h2></div><Link href="/discover?genre=short-stories">More short stories</Link></div>
+          <div className="sechead"><div><span className="home-section-kicker home-lavender-text">A STORY FOR YOUR SPARE MOMENTS</span><h2 className="h2">Quick reads</h2></div><Link className="home-lavender-link" href="/discover?genre=short-stories">More short stories</Link></div>
           <div className="shelf home-book-shelf">{quickReads.map((b) => <BookCard key={b.id} b={b} />)}</div>
         </section>
       )}
 
       {featuredShelf.length > 0 && (
         <section className="home-shelf-section">
-          <div className="sechead"><div><span className="home-section-kicker">SELECTED FOR DISCOVERY</span><h2 className="h2">Featured stories</h2></div><Link href="/discover">Explore</Link></div>
+          <div className="sechead"><div><span className="home-section-kicker home-lavender-text">SELECTED FOR DISCOVERY</span><h2 className="h2">Featured stories</h2></div><Link href="/discover">Explore</Link></div>
           <div className="shelf home-book-shelf">{featuredShelf.map((b) => <BookCard key={b.id} b={b} />)}</div>
         </section>
       )}
@@ -591,14 +591,14 @@ export default function Home() {
 
       {freshStories.length > 0 && (
         <section className="home-shelf-section">
-          <div className="sechead"><div><span className="home-section-kicker">NEW TO THE SHELVES</span><h2 className="h2">Just released</h2></div><Link href="/discover?sort=newest">See all</Link></div>
+          <div className="sechead"><div><span className="home-section-kicker home-lavender-text">NEW TO THE SHELVES</span><h2 className="h2">Just released</h2></div><Link href="/discover?sort=newest">See all</Link></div>
           <div className="shelf home-book-shelf">{freshStories.map((b) => <BookCard key={b.id} b={b} />)}</div>
         </section>
       )}
 
       {genres.length > 0 && (
         <section className="home-shelf-section home-genres">
-          <div className="sechead"><div><span className="home-section-kicker">FIND YOUR NEXT MOOD</span><h2 className="h2">Browse genres</h2></div><Link href="/categories">All genres</Link></div>
+          <div className="sechead"><div><span className="home-section-kicker home-lavender-text">FIND YOUR NEXT MOOD</span><h2 className="h2">Browse genres</h2></div><Link className="home-lavender-link" href="/categories">All genres</Link></div>
           <div className="genres">{genres.map((g) => <Link key={g.id} href={'/discover?genre=' + g.slug} className="gcard" style={genreStyle(g.slug)}>{g.name}</Link>)}</div>
         </section>
       )}
