@@ -71,3 +71,69 @@ body:has(.ad){padding-bottom:0;background:#0E0B17;color:#F6F3FF}
 .ad :focus-visible{outline:2px solid var(--accent);outline-offset:3px}
 @media(max-width:380px){.ad{padding-inline:20px}.ad .chips{margin-inline:-20px;padding-inline:20px}.ad .stat{padding:16px 12px}.ad .stat b{font-size:29px}.ad .journey-big{font-size:38px}.ad .tab{font-size:12px}.ad .book-top{gap:11px}.ad .cover-wrap{width:82px;flex-basis:82px}.ad .row-head{gap:9px}.ad .pill-btn{padding-inline:10px;font-size:12px}}
 @media(prefers-reduced-motion:reduce){.ad *,.ad *:before,.ad *:after{scroll-behavior:auto!important;transition-duration:.01ms!important}}
+
+
+/* Author Studio theme correction: the site toggles themes with :root[data-theme="light|dark"]. */
+:root[data-theme="light"] .ad {
+  --bg:#FFFFFF;
+  --s1:#FFFFFF;
+  --s2:#F3EEFD;
+  --line:#E3DBF5;
+  --text:#1E0F40;
+  --muted:#5F5878;
+  --accent:#6D28D9;
+  --accent-deep:#5B21B6;
+  --on-accent:#FFFFFF;
+  --chip-text:#5B21B6;
+  --tabs-bg:rgba(255,255,255,.96);
+  --gold:#8A5A12;
+}
+:root[data-theme="dark"] .ad {
+  --bg:#0E0B17;
+  --s1:#17132A;
+  --s2:#1F1A36;
+  --line:#2A2442;
+  --text:#F6F3FF;
+  --muted:#A59EBF;
+  --accent:#B79DFA;
+  --accent-deep:#8B5CF6;
+  --on-accent:#1A1033;
+  --chip-text:#CDBDFB;
+  --tabs-bg:rgba(23,19,42,.96);
+  --gold:#F5C26B;
+}
+.wrap.page:has(.ad) { padding-left:0!important; padding-right:0!important; }
+body:has(.ad) { padding-bottom:0; background:var(--bg); color:var(--fg); }
+.ad { background:var(--bg); color:var(--text); padding:20px 20px 110px; gap:24px; }
+.ad .hero { padding:24px; }
+.ad .hero h1 { font-size:30px; }
+.ad .tabs { grid-template-columns:repeat(4,minmax(0,1fr)); background:var(--tabs-bg); border-color:var(--line); }
+.ad .tab { min-width:0; padding-inline:2px; color:var(--muted); white-space:nowrap; font-size:clamp(10px,3.1vw,14px); }
+.ad .tab.on,.ad .chip.on,.ad .btn.primary { background:var(--accent); color:var(--on-accent); }
+.ad .stat,.ad .card,.ad .eng,.ad .row-card,.ad .book,.ad .author-promo-card,.ad .stats { background:var(--s1); border-color:var(--line); color:var(--text); }
+.ad .stat span,.ad .stat small,.ad .sub,.ad .meta span,.ad .journey-next,.ad .eng span,
+.ad .author-promo-summary-copy small,.ad .author-promo-content .fine,.ad .author-promo-caption p,
+.ad .author-promo-book-link span,.ad .author-promo-book-link a { color:var(--muted); }
+.ad .stat b,.ad .eng b,.ad h1,.ad h2,.ad .row-title,.ad .book-title,
+.ad .meta b,.ad .author-promo-content,.ad .author-promo-content p,.ad .author-promo-content b { color:var(--text); }
+.ad .tabs { border-color:var(--line); }
+.ad .tab.on { color:var(--on-accent); }
+.ad .chip { background:var(--s1); color:var(--text); border-color:var(--line); }
+.ad .pill-btn { color:var(--chip-text); border-color:var(--accent); }
+.ad .bar { background:var(--line); }
+.ad .journey-big,.ad .eng svg,.ad .tip svg { color:var(--accent); }
+.ad .manage,.ad .tip,.ad .author-promo-book-link,.ad .author-promo-cover { background:var(--s2); border-color:var(--line); color:var(--text); }
+.ad .manage span { color:var(--muted); }
+.ad .author-promo-summary-action { color:var(--chip-text); }
+.ad .author-promo-content .btn { background:var(--s2); border-color:var(--line); color:var(--text); }
+.ad .tag.Ongoing,.ad .tag.Published,.ad .tag.Completed,.ad .tag.Hiatus,
+.ad .tag.Draft,.ad .tag.Unpublished,.ad .tag.Book { background:var(--s2); color:var(--chip-text); }
+.ad .earn { background:var(--s1); border-color:var(--line); }
+.ad .earn-icon { background:var(--s2); color:var(--accent); }
+.ad .btn.gold { background:var(--accent); color:var(--on-accent); }
+.ad .hero { background:linear-gradient(145deg,#2A1070 0%,#5B21B6 100%); }
+.ad .hero h1,.ad .hero .sub,.ad .hero .eyebrow { color:#FFFFFF; }
+@media(max-width:380px) {
+  .ad { padding-left:20px; padding-right:20px; }
+  .ad .tab { font-size:clamp(10px,3vw,12px); }
+}
