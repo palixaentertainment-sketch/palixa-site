@@ -219,7 +219,7 @@
 }
 :root:not([data-theme="dark"]) .spw-discover { border-color: var(--spw-border); }
 :root:not([data-theme="dark"]) .spw-pack.popular .spw-pack-name { color: #4c1d95; }
-:root:not([data-theme="dark"]) .spw-popular-badge { background: #6d28d9; color: #fff; }
+:root:not([data-theme="dark"]) .spw-popular-badge { background: var(--brand); color: #fff; }
 
 @media (max-width: 380px) {
   .spw-page { padding-inline: 20px; }
