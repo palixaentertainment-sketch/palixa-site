@@ -205,3 +205,14 @@ body:has(.ad) { padding-bottom:0; background:var(--bg); color:var(--fg); }
   --card-shadow:0 10px 24px -14px rgba(91,33,182,.25);
   --top-light:inset 0 1px 0 rgba(255,255,255,.9);
 }
+
+/* Author Studio consumes the shared site tokens; no separate page palette. */
+.ad {
+  --s1:var(--surface);
+  --s2:var(--surface-2);
+  --text:var(--fg);
+  --chip-text:var(--accent);
+  --tabs-bg:color-mix(in srgb,var(--surface) 96%,transparent);
+}
+body:has(.ad) { background:var(--bg); color:var(--fg); }
+.ad .hero { background:linear-gradient(145deg,var(--brand) 0%,var(--accent) 100%); }
