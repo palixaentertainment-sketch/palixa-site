@@ -13,7 +13,7 @@ body:has(.ad){padding-bottom:0;background:#0E0B17;color:#F6F3FF}
 .ad .btn.gold{background:linear-gradient(180deg,#F8D58E,var(--gold));color:#2B1A03;border:0;font-weight:700;width:100%}
 .ad .btn.small{min-height:48px;padding:0 18px;font-size:16px}
 .ad .pill-btn{min-height:44px;padding:0 16px;border-radius:12px;border:1px solid var(--accent);color:#CDBDFB;font-size:14px;font-weight:600;display:inline-flex;align-items:center;justify-content:center;flex-shrink:0}
-.ad .hero{padding:24px;border-radius:24px;display:flex;flex-direction:column;gap:10px;background:linear-gradient(145deg,#2A1070 0%,#5B21B6 100%);box-shadow:inset 0 0 0 1px rgba(255,255,255,.12)}.ad .hero .eyebrow{color:#C9B8FB}.ad .hero h1{font-size:30px;font-weight:700;line-height:1.12;letter-spacing:-.3px;overflow-wrap:anywhere}
+.ad .hero{padding:24px;border-radius:24px;display:flex;flex-direction:column;gap:10px;background:linear-gradient(145deg,#4C1D95 0%,#6D28D9 100%);box-shadow:inset 0 0 0 1px rgba(255,255,255,.12)}.ad .hero .eyebrow{color:#C9B8FB}.ad .hero h1{font-size:30px;font-weight:700;line-height:1.12;letter-spacing:-.3px;overflow-wrap:anywhere}
 .ad .hero .sub{font-size:16px;color:#E6DEFB}.ad .hero .btn{margin-top:8px;width:100%}
 .ad .tabs{position:sticky;top:8px;z-index:5;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;padding:4px;border-radius:999px;background:rgba(23,19,42,.96);border:1px solid var(--line);backdrop-filter:blur(12px)}
 .ad .tab{min-width:0;min-height:44px;padding:0 3px;border:0;border-radius:999px;cursor:pointer;background:transparent;color:var(--muted);font-size:14px;font-weight:600;white-space:nowrap}
@@ -131,7 +131,7 @@ body:has(.ad) { padding-bottom:0; background:var(--bg); color:var(--fg); }
 .ad .earn { background:var(--s1); border-color:var(--line); }
 .ad .earn-icon { background:var(--s2); color:var(--accent); }
 .ad .btn.gold { background:var(--accent); color:var(--on-accent); }
-.ad .hero { background:linear-gradient(145deg,#2A1070 0%,#5B21B6 100%); }
+.ad .hero { background:linear-gradient(145deg,#4C1D95 0%,#6D28D9 100%); }
 .ad .hero h1,.ad .hero .sub,.ad .hero .eyebrow { color:#FFFFFF; }
 @media(max-width:380px) {
   .ad { padding-left:20px; padding-right:20px; }
