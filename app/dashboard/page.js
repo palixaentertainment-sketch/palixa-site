@@ -1,5 +1,6 @@
 'use client';
-import { useEffect, useState } from 'react';
+
+import { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import { supabase } from '@/lib/supabase';
 import { useAuth } from '@/lib/auth';
@@ -8,6 +9,34 @@ import Guard from '@/components/Guard';
 import Cover from '@/components/Cover';
 import Empty from '@/components/Empty';
 import PromoKit from '@/components/PromoKit';
+import './dashboard.css';
+
+const FILTERS = ['All', 'Published', 'Ongoing', 'Completed', 'Draft'];
+const MILESTONES = [5000, 10000, 25000, 50000, 100000, 250000, 500000, 1000000];
+
+function Icon({ name }) {
+  const common = { viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', strokeWidth: 1.8, strokeLinecap: 'round', strokeLinejoin: 'round', 'aria-hidden': true };
+  if (name === 'eye') return <svg {...common}><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z" /><circle cx="12" cy="12" r="3" /></svg>;
+  if (name === 'heart') return <svg {...common}><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8l1 1.1L12 21l7.8-7.5 1-1.1a5.5 5.5 0 0 0 0-7.8z" /></svg>;
+  if (name === 'mark') return <svg {...common}><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z" /></svg>;
+  if (name === 'page') return <svg {...common}><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" /><path d="M14 2v6h6" /></svg>;
+  if (name === 'comment') return <svg {...common}><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" /></svg>;
+  return <svg {...common}><path d="M12 5v14M5 12h14" /></svg>;
+}
+
+function bookStoryStatus(book) {
+  const value = String(book.story_status || 'ongoing').toLowerCase();
+  if (value === 'completed') return 'Completed';
+  if (value === 'hiatus') return 'Hiatus';
+  return 'Ongoing';
+}
+
+function publicationStatus(book) {
+  const value = String(book.status || '').toLowerCase();
+  if (value === 'published') return 'Published';
+  if (value === 'draft') return 'Draft';
+  return 'Unpublished';
+}
 
 function Dashboard() {
   const { user, profile } = useAuth();
@@ -17,257 +46,192 @@ function Dashboard() {
   const [saves, setSaves] = useState({});
   const [commentCount, setCommentCount] = useState(0);
   const [failed, setFailed] = useState(false);
-  const [bookLayout, setBookLayout] = useState('cards');
+  const [activeTab, setActiveTab] = useState('ov');
+  const [filter, setFilter] = useState('All');
 
   useEffect(() => {
     if (!user) return;
+    let alive = true;
     (async () => {
-      const [b, s, sv, wordCount] = await Promise.all([
-        supabase.from('books').select('id,title,cover_url,book_type,status,story_status,reads,read_adjustment,is_sample,like_count,chapters(id,status,like_count)').eq('author_id', user.id).order('updated_at', { ascending: false }),
+      const [bookResult, statsResult, savesResult, wordResult] = await Promise.all([
+        supabase.from('books')
+          .select('id,title,cover_url,book_type,status,story_status,reads,read_adjustment,is_sample,like_count,chapters(id,status,like_count)')
+          .eq('author_id', user.id)
+          .order('updated_at', { ascending: false }),
         supabase.rpc('author_stats', { p_author: user.id }),
         supabase.rpc('book_saves'),
         supabase.rpc('author_published_word_count'),
       ]);
-      if (b.error) { setFailed(true); setBooks([]); return; }
-      const loadedBooks = b.data || [];
+
+      if (!alive) return;
+      if (bookResult.error) {
+        setFailed(true);
+        setBooks([]);
+        return;
+      }
+
+      const loadedBooks = bookResult.data || [];
       setBooks(loadedBooks);
-      setStats(s.data || null);
-      if (!wordCount.error) setPublishedWords(Number(wordCount.data || 0));
-      const m = {};
-      (sv.data || []).forEach((r) => { m[r.book_id] = Number(r.saves); });
-      setSaves(m);
+      setStats(statsResult.error ? null : statsResult.data || null);
+      if (!wordResult.error) setPublishedWords(Number(wordResult.data || 0));
+
+      const saveMap = {};
+      (savesResult.data || []).forEach((row) => {
+        saveMap[row.book_id] = Number(row.saves || 0);
+      });
+      setSaves(saveMap);
+
       const chapterIds = loadedBooks.flatMap((book) => (book.chapters || []).map((chapter) => chapter.id));
       if (chapterIds.length) {
-        const c = await supabase.from('comments').select('chapter_id').in('chapter_id', chapterIds);
-        if (!c.error) setCommentCount((c.data || []).length);
+        const commentsResult = await supabase.from('comments').select('id').in('chapter_id', chapterIds);
+        if (alive && !commentsResult.error) setCommentCount((commentsResult.data || []).length);
       }
     })();
+
+    return () => { alive = false; };
   }, [user]);
 
-  const all = books || [];
-  const totalReads = all.reduce((sum, book) => sum + Math.max(0, Number(book.reads || 0) + Number(book.read_adjustment || 0)), 0);
-  const published = all.filter((book) => book.status === 'published').length;
-  const totalBookLikes = all.reduce((sum, book) => sum + (Number(book.like_count) || 0), 0);
-  const totalChapterLikes = all.reduce((sum, book) => sum + (book.chapters || []).reduce((chapterSum, chapter) => chapterSum + (Number(chapter.like_count) || 0), 0), 0);
+  const allBooks = books || [];
+  const totalReads = allBooks.reduce((sum, book) => sum + Math.max(0, Number(book.reads || 0) + Number(book.read_adjustment || 0)), 0);
+  const publishedCount = allBooks.filter((book) => publicationStatus(book) === 'Published').length;
+  const totalBookLikes = allBooks.reduce((sum, book) => sum + (Number(book.like_count) || 0), 0);
+  const totalChapterLikes = allBooks.reduce((sum, book) => sum + (book.chapters || []).reduce((chapterSum, chapter) => chapterSum + (Number(chapter.like_count) || 0), 0), 0);
   const totalSaves = Object.values(saves).reduce((sum, count) => sum + (Number(count) || 0), 0);
-  const wordMilestones = [5000, 10000, 25000, 50000, 100000, 250000, 500000, 1000000];
-  const nextWordMilestone = publishedWords === null ? null : wordMilestones.find((milestone) => milestone > publishedWords) || null;
-  const previousWordMilestone = publishedWords === null ? 0 : [...wordMilestones].reverse().find((milestone) => milestone <= publishedWords) || 0;
-  const wordProgress = publishedWords === null ? 0 : nextWordMilestone
-    ? Math.min(100, Math.max(0, ((publishedWords - previousWordMilestone) / (nextWordMilestone - previousWordMilestone)) * 100))
+
+  const nextMilestone = publishedWords === null ? null : MILESTONES.find((milestone) => milestone > publishedWords) || null;
+  const journeyProgress = publishedWords === null ? 0 : nextMilestone
+    ? Math.min(100, Math.max(0, (publishedWords / nextMilestone) * 100))
     : 100;
-  const first = (profile.name || '').split(' ')[0] || profile.name || 'Author';
-  const rankedBooks = [...all].sort((a, b) => (Number(b.reads || 0) + Number(b.read_adjustment || 0)) - (Number(a.reads || 0) + Number(a.read_adjustment || 0)));
+  const firstName = (profile?.name || '').trim().split(/\s+/)[0] || 'Author';
+
+  const rankedBooks = useMemo(() => [...allBooks].sort((a, b) =>
+    (Number(b.reads || 0) + Number(b.read_adjustment || 0)) -
+    (Number(a.reads || 0) + Number(a.read_adjustment || 0))
+  ), [allBooks]);
   const topBooks = rankedBooks.slice(0, 5);
-  const maxBookReads = Math.max(1, ...topBooks.map((book) => Math.max(0, Number(book.reads || 0) + Number(book.read_adjustment || 0))));
-  const maxBookLikes = Math.max(1, ...topBooks.map((book) => Number(book.like_count) || 0));
+  const maxReads = Math.max(1, ...topBooks.map((book) => Math.max(0, Number(book.reads || 0) + Number(book.read_adjustment || 0))));
+
+  const filteredBooks = allBooks.filter((book) => {
+    if (filter === 'All') return true;
+    if (filter === 'Published' || filter === 'Draft') return publicationStatus(book) === filter;
+    return bookStoryStatus(book) === filter;
+  });
+
+  function switchTab(tab) {
+    setActiveTab(tab);
+  }
 
   return (
-    <div className="author-studio">
-      <header className="author-studio-hero">
-        <div className="author-studio-hero-glow" aria-hidden="true" />
-        <div className="author-studio-kicker">PALIXIA AUTHOR STUDIO</div>
-        <div className="author-studio-hero-main">
-          <div>
-            <h1>Welcome back, {first}.</h1>
-            <p>Your stories, your readers, your journey.</p>
-          </div>
-          <div className="author-studio-hero-actions">
-            <Link className="btn author-primary-action" href="/dashboard/books/new">＋ Create a book</Link>
-            <Link className="btn author-secondary-action" href={'/author/' + profile.username}>View public page <span aria-hidden="true">↗</span></Link>
-          </div>
-        </div>
-        <nav className="author-studio-jumpnav" aria-label="Author dashboard sections">
-          <a href="#author-overview">Overview</a>
-          <a href="#author-analytics">Analytics</a>
-          <a href="#author-books">Your books</a>
-          <a href="#author-promotion">Promote</a>
-        </nav>
-      </header>
+    <main className="ad">
+      <section className="hero">
+        <span className="eyebrow">Palixia author studio</span>
+        <h1>Welcome back, {firstName}</h1>
+        <span className="sub">Your stories, your readers, your journey.</span>
+        <Link className="btn primary" href="/dashboard/books/new"><Icon name="plus" />Create a book</Link>
+      </section>
 
-      <section className="author-overview-grid" id="author-overview" aria-label="Author overview">
-        <div className="author-metric-card author-metric-featured">
-          <span className="author-metric-icon" aria-hidden="true">↗</span>
-          <span className="author-metric-label">Total reads</span>
-          <strong>{books === null ? '—' : fmtNum(totalReads)}</strong>
-          <small>Across all your books</small>
+      <nav className="tabs" role="tablist" aria-label="Author studio sections">
+        {[['ov', 'Overview'], ['an', 'Analytics'], ['bk', 'Your books'], ['pr', 'Promote']].map(([id, label]) => (
+          <button key={id} className={'tab' + (activeTab === id ? ' on' : '')} type="button" role="tab" aria-selected={activeTab === id} onClick={() => switchTab(id)}>{label}</button>
+        ))}
+      </nav>
+
+      <section className={'panel' + (activeTab === 'ov' ? ' on' : '')} id="ov" role="tabpanel">
+        <div className="stats">
+          <div className="stat"><span>Total reads</span><b>{books === null ? '—' : fmtNum(totalReads)}</b><small>Across all your books</small></div>
+          <div className="stat"><span>Your books</span><b>{books === null ? '—' : fmtNum(allBooks.length)}</b><small>{fmtNum(publishedCount)} published</small></div>
+          <div className="stat"><span>Followers</span><b>{stats ? fmtNum(stats.followers || 0) : '—'}</b><small>Readers following you</small></div>
+          <div className="stat"><span>Published words</span><b>{publishedWords === null ? '—' : fmtNum(publishedWords)}</b><small>Your writing so far</small></div>
         </div>
-        <div className="author-metric-card">
-          <span className="author-metric-icon" aria-hidden="true">▤</span>
-          <span className="author-metric-label">Your books</span>
-          <strong>{books === null ? '—' : fmtNum(all.length)}</strong>
-          <small>{published} published</small>
+
+        <div className="card">
+          <div className="stack"><span className="eyebrow">Every word counts</span><h2>Your Word Journey</h2></div>
+          <div className="journey-row"><span className="journey-big">{publishedWords === null ? '—' : fmtNum(publishedWords)}</span><span className="journey-next">{nextMilestone ? 'Next milestone ' + fmtNum(nextMilestone) : publishedWords === null ? 'Milestone loading' : '1M+ milestone reached'}</span></div>
+          <div className="bar" role="progressbar" aria-label="Published words toward next milestone" aria-valuemin="0" aria-valuemax="100" aria-valuenow={Math.round(journeyProgress)}><i style={{ width: journeyProgress + '%' }} /></div>
+          <span className="sub small-sub">{publishedWords === null ? 'Your published word count is loading.' : nextMilestone ? fmtNum(Math.max(0, nextMilestone - publishedWords)) + ' words to go. Only published chapters count toward your milestone.' : 'You have passed the listed milestones. Keep writing.'}</span>
         </div>
-        <div className="author-metric-card">
-          <span className="author-metric-icon" aria-hidden="true">♡</span>
-          <span className="author-metric-label">Followers</span>
-          <strong>{stats ? fmtNum(stats.followers || 0) : '—'}</strong>
-          <small>Readers following your work</small>
+
+        <div className="card earn">
+          <div className="earn-head">
+            <span className="earn-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M13 3L5 14h6l-1 7 8-11h-6l1-7z" /></svg></span>
+            <div className="stack"><span className="eyebrow gold">Reader support</span><h2>Your stories can earn.</h2></div>
+          </div>
+          <span className="sub">Readers can support you with Sparks. Your Sparks are available in your author wallet.</span>
+          <Link className="btn gold" href="/dashboard/earnings">View author wallet</Link>
         </div>
-        <div className="author-metric-card">
-          <span className="author-metric-icon" aria-hidden="true">✎</span>
-          <span className="author-metric-label">Published words</span>
-          <strong>{publishedWords === null ? '—' : fmtNum(publishedWords)}</strong>
-          <small>Your writing so far</small>
+
+        <div className="stack engagement-section">
+          <div className="stack"><span className="eyebrow">Reader response</span><h2>Engagement</h2><span className="sub">How readers are responding to your published work.</span></div>
+          <div className="eng-grid">
+            <div className="eng"><Icon name="heart" /><b>{fmtNum(totalBookLikes)}</b><span>Book likes</span></div>
+            <div className="eng"><Icon name="heart" /><b>{fmtNum(totalChapterLikes)}</b><span>Chapter likes</span></div>
+            <div className="eng"><Icon name="mark" /><b>{fmtNum(totalSaves)}</b><span>Bookmarks</span></div>
+            <div className="eng"><Icon name="comment" /><b>{fmtNum(commentCount)}</b><span>Comments</span></div>
+          </div>
         </div>
       </section>
 
-      <section className="author-panel author-word-panel">
-        <div className="author-panel-heading">
-          <div>
-            <span className="author-eyebrow">KEEP THE PAGES TURNING</span>
-            <h2>Your Word Journey</h2>
-            <p>Every published word is a step forward.</p>
-          </div>
-          <span className="author-panel-emblem" aria-hidden="true">Aa</span>
-        </div>
-        <div className="author-word-progress-row">
-          <div><strong>{publishedWords === null ? '—' : fmtNum(publishedWords)}</strong><span>published words</span></div>
-          <div className="author-word-next"><span>Next milestone</span><strong>{publishedWords === null ? '—' : nextWordMilestone ? fmtNum(nextWordMilestone) : '1M+ reached'}</strong></div>
-        </div>
-        <div className="author-progress-track" role="progressbar" aria-label="Progress to next word milestone" aria-valuemin="0" aria-valuemax="100" aria-valuenow={Math.round(wordProgress)}>
-          <span style={{ width: wordProgress + '%' }} />
-        </div>
-        <p className="author-panel-footnote">{publishedWords === null ? 'Word Journey data is not available yet. Check the database migration in the release notes.' : nextWordMilestone ? fmtNum(Math.max(0, nextWordMilestone - publishedWords)) + ' more published words to your next milestone.' : 'You have passed every current Word Journey milestone. Congratulations!'}</p>
-        <p className="author-panel-footnote">Only published chapters in published text books count. Drafts, unpublished books and comic pages are excluded.</p>
+      <section className={'panel' + (activeTab === 'an' ? ' on' : '')} id="an" role="tabpanel" hidden={activeTab !== 'an'}>
+        <div className="stack"><span className="eyebrow">What readers are opening</span><h2>Reader analytics</h2><span className="sub">Your most-read stories and the response they are getting.</span></div>
+        {books === null && <p className="sub">Loading your latest book activity…</p>}
+        {failed && <p className="sub">We could not load your books. Check your connection and refresh.</p>}
+        {books && topBooks.length > 0 && <div className="list">{topBooks.map((book, index) => {
+          const reads = Math.max(0, Number(book.reads || 0) + Number(book.read_adjustment || 0));
+          return <article className="row-card" key={book.id}>
+            <div className="row-head">
+              <div className="cover-wrap compact-cover"><Cover b={{ ...book, author_name: '' }} showTags={false} /></div>
+              <span className="row-title">{formatBookTitle(book.title)}</span>
+              <Link className="pill-btn" href={'/dashboard/books/' + book.id}>Manage</Link>
+            </div>
+            <div className="bar thin"><i style={{ width: Math.round(reads / maxReads * 100) + '%' }} /></div>
+            <div className="meta"><span><Icon name="eye" /><b>{fmtNum(reads)}</b> reads</span><span><Icon name="heart" /><b>{fmtNum(book.like_count || 0)}</b> likes</span></div>
+          </article>;
+        })}</div>}
+        {books && topBooks.length === 0 && !failed && <p className="sub">Your published story activity will appear here.</p>}
+        <span className="sub fine-print">Based on the latest recorded activity across your books.</span>
       </section>
 
-      <div className="author-two-column">
-        <section className="author-earnings-panel">
-          <div className="author-panel-topline"><span className="author-eyebrow">SPARKS · LIVE</span><span className="author-live-dot">● Live</span></div>
-          <h2>Your stories can earn.</h2>
-          <p>Readers can support your work with Sparks. Your share is recorded in your author wallet.</p>
-          <Link className="btn author-earnings-button" href="/dashboard/earnings">View author wallet <span aria-hidden="true">→</span></Link>
-          <small>You receive 90% of eligible reader support; Palixia retains 10%. Withdrawals are not open yet.</small>
-        </section>
-        <section className="author-panel author-engagement-panel">
-          <div className="author-panel-heading compact">
-            <div><span className="author-eyebrow">READER RESPONSE</span><h2>Engagement</h2></div>
-          </div>
-          <div className="author-engagement-grid">
-            <div><strong>{fmtNum(totalBookLikes)}</strong><span>Book likes</span></div>
-            <div><strong>{fmtNum(totalChapterLikes)}</strong><span>Chapter likes</span></div>
-            <div><strong>{fmtNum(totalSaves)}</strong><span>Bookmarks</span></div>
-            <div><strong>{fmtNum(commentCount)}</strong><span>Comments</span></div>
-          </div>
-          <p className="author-panel-footnote">A quick look at how readers are responding to your published work.</p>
-        </section>
-      </div>
-
-      {failed && <p className="notice">We could not load your books. Check your connection and refresh.</p>}
-      {books === null && <p className="muted">Loading your author studio…</p>}
-      {books && books.length === 0 && !failed && (
-        <Empty title="Your next story starts here." text="Create a title, add a cover and description, then publish your first chapter." href="/dashboard/books/new" cta="Create your first book" />
-      )}
-
-      {books && books.length > 0 && (
-        <section className="author-panel author-analytics-panel" id="author-analytics">
-          <div className="author-section-heading">
-            <div><span className="author-eyebrow">WHAT READERS ARE OPENING</span><h2>Reader analytics</h2><p>Your most-read stories and the response they are receiving.</p></div>
-          </div>
-          {topBooks.length ? (
-            <div className="author-book-analytics">
-              {topBooks.map((book, index) => {
-                const reads = Math.max(0, Number(book.reads || 0) + Number(book.read_adjustment || 0));
-                const likes = Number(book.like_count) || 0;
-                return (
-                  <div className="author-analytics-row" key={book.id}>
-                    <span className="author-analytics-rank">{index + 1}</span>
-                    <div className="author-analytics-cover"><Cover b={{ ...book, author_name: '' }} /></div>
-                    <div className="author-analytics-main">
-                      <strong>{formatBookTitle(book.title)}</strong>
-                      <div className="author-bar-line"><span>Reads</span><div className="author-mini-track"><i style={{ width: (reads / maxBookReads * 100) + '%' }} /></div><b>{fmtNum(reads)}</b></div>
-                      <div className="author-bar-line likes"><span>Likes</span><div className="author-mini-track"><i style={{ width: (likes / maxBookLikes * 100) + '%' }} /></div><b>{fmtNum(likes)}</b></div>
-                    </div>
-                    <Link className="author-analytics-manage" href={'/dashboard/books/' + book.id}>Manage</Link>
-                  </div>
-                );
-              })}
+      <section className={'panel' + (activeTab === 'bk' ? ' on' : '')} id="bk" role="tabpanel" hidden={activeTab !== 'bk'}>
+        <div className="lib-head">
+          <div className="stack"><span className="eyebrow">Your library as a creator</span><h2>Your books</h2></div>
+          <Link className="btn primary small" href="/dashboard/books/new"><Icon name="plus" />Create</Link>
+        </div>
+        <span className="sub">Manage publishing, chapters and the performance of every story.</span>
+        <div className="chips" aria-label="Filter books by status">
+          {FILTERS.map((value) => <button key={value} type="button" className={'chip' + (filter === value ? ' on' : '')} aria-pressed={filter === value} onClick={() => setFilter(value)}>{value}</button>)}
+        </div>
+        {books === null && <p className="sub">Loading your books…</p>}
+        {failed && <p className="sub">We could not load your books. Check your connection and refresh.</p>}
+        {books && books.length === 0 && !failed && <Empty title="Your next story starts here." text="Create a title, add a cover and description, then publish your first chapter." href="/dashboard/books/new" cta="Create your first book" />}
+        {books && books.length > 0 && filteredBooks.length > 0 && <div className="list">{filteredBooks.map((book) => {
+          const chapters = book.chapters || [];
+          const publishedChapters = chapters.filter((chapter) => chapter.status === 'published').length;
+          const storyStatus = bookStoryStatus(book);
+          const pubStatus = publicationStatus(book);
+          return <article className="book" key={book.id}>
+            <div className="book-top">
+              <div className="cover-wrap"><Cover b={{ ...book, author_name: '' }} showTags={false} /></div>
+              <div className="book-info">
+                <span className="book-title">{formatBookTitle(book.title)}</span>
+                <div className="tags"><span className={'tag ' + pubStatus}>{pubStatus}</span><span className={'tag ' + storyStatus}>{storyStatus}</span><span className="tag Book">{typeLabel(book.book_type)}</span></div>
+                <div className="meta"><span><Icon name="page" />{fmtNum(chapters.length)} ch.</span><span><Icon name="heart" />{fmtNum(book.like_count || 0)}</span><span><Icon name="mark" />{fmtNum(saves[book.id] || 0)}</span></div>
+              </div>
             </div>
-          ) : <p className="muted">Your book activity will appear here.</p>}
-          <p className="author-panel-footnote">Based on the read and like totals currently recorded for each book. This is not a daily or historical activity chart.</p>
-        </section>
-      )}
+            <Link className="manage" href={'/dashboard/books/' + book.id}>Manage book <span aria-hidden="true">›</span></Link>
+          </article>;
+        })}</div>}
+        {books && books.length > 0 && filteredBooks.length === 0 && <p className="sub">No books match this status yet.</p>}
+      </section>
 
-      {books && books.length > 0 && (
-        <section className="author-panel author-promotion-panel" id="author-promotion">
-          <div className="author-section-heading">
-            <div><span className="author-eyebrow">HELP YOUR STORIES TRAVEL</span><h2>Promotional toolkit</h2><p>Ready-made links, captions and graphics for sharing your published books.</p></div>
-            <span className="author-section-count">{books.filter((book) => book.status === 'published').length} published</span>
-          </div>
-          <div className="author-promo-list">
-            {books.filter((book) => book.status === 'published').map((book) => (
-              <PromoKit key={book.id} book={book} authorName={profile.name} />
-            ))}
-          </div>
-        </section>
-      )}
-
-      {books && books.length > 0 && (
-        <section className="author-books-section" id="author-books">
-          <div className="author-section-heading">
-            <div><span className="author-eyebrow">YOUR LIBRARY AS A CREATOR</span><h2>Your books</h2><p>Manage publishing, chapters and the performance of every story.</p></div>
-            <div className="author-view-toggle" role="group" aria-label="Book display">
-              <button type="button" className={bookLayout === 'cards' ? 'active' : ''} aria-pressed={bookLayout === 'cards'} onClick={() => setBookLayout('cards')}>▦ Cards</button>
-              <button type="button" className={bookLayout === 'table' ? 'active' : ''} aria-pressed={bookLayout === 'table'} onClick={() => setBookLayout('table')}>☷ Table</button>
-            </div>
-          </div>
-          {bookLayout === 'cards' ? (
-            <div className="author-books-grid">
-              {books.map((book) => {
-                const live = (book.chapters || []).filter((chapter) => chapter.status === 'published').length;
-                const reads = Math.max(0, Number(book.reads || 0) + Number(book.read_adjustment || 0));
-                return (
-                  <article className="author-book-card" key={book.id}>
-                    <div className="author-book-card-cover"><Cover b={{ ...book, author_name: '' }} /></div>
-                    <div className="author-book-card-content">
-                      <div className="author-book-statuses">
-                        <span className={'badge ' + (book.status === 'published' ? 'live' : 'draft')}>{book.status === 'published' ? 'Published' : book.status === 'draft' ? 'Draft' : 'Unpublished'}</span>
-                        <span className="badge">{book.story_status === 'completed' ? 'Completed' : book.story_status === 'hiatus' ? 'On hiatus' : 'Ongoing'}</span>
-                      </div>
-                      <h3>{formatBookTitle(book.title)}</h3>
-                      <span className="author-book-format">{typeLabel(book.book_type)}</span>
-                      <div className="author-book-card-stats">
-                        <span><b>{live}/{(book.chapters || []).length}</b> Chapters</span>
-                        <span><b>{fmtNum(reads)}</b> Reads</span>
-                        <span><b>{fmtNum(book.like_count || 0)}</b> Likes</span>
-                        <span><b>{fmtNum(saves[book.id] || 0)}</b> Saves</span>
-                      </div>
-                      <Link className="btn author-book-manage" href={'/dashboard/books/' + book.id}>Manage book <span aria-hidden="true">→</span></Link>
-                    </div>
-                  </article>
-                );
-              })}
-            </div>
-          ) : (
-            <div className="tablewrap author-books-table-wrap">
-              <table>
-                <thead><tr><th>Book</th><th>Format</th><th>Publishing</th><th>Story</th><th className="num">Chapters</th><th className="num">Reads</th><th className="num">Likes</th><th className="num">Saves</th><th /></tr></thead>
-                <tbody>
-                  {books.map((book) => {
-                    const live = (book.chapters || []).filter((chapter) => chapter.status === 'published').length;
-                    return (
-                      <tr key={book.id}>
-                        <td><div className="tcell"><div style={{ width: '2.4rem' }}><Cover b={{ ...book, author_name: '' }} /></div><b style={{ overflowWrap: 'anywhere' }}>{formatBookTitle(book.title)}</b></div></td>
-                        <td>{typeLabel(book.book_type)}</td>
-                        <td><span className={'badge ' + (book.status === 'published' ? 'live' : 'draft')}>{book.status === 'published' ? 'Published' : book.status === 'draft' ? 'Draft' : 'Unpublished'}</span></td>
-                        <td><span className="badge">{book.story_status === 'completed' ? 'Completed' : book.story_status === 'hiatus' ? 'On hiatus' : 'Ongoing'}</span></td>
-                        <td className="num">{live} / {(book.chapters || []).length}</td>
-                        <td className="num">{fmtNum(Math.max(0, Number(book.reads || 0) + Number(book.read_adjustment || 0)))}</td>
-                        <td className="num">{fmtNum(book.like_count || 0)}</td>
-                        <td className="num">{fmtNum(saves[book.id] || 0)}</td>
-                        <td><Link className="btn ghost small" href={'/dashboard/books/' + book.id}>Manage</Link></td>
-                      </tr>
-                    );
-                  })}
-                </tbody>
-              </table>
-            </div>
-          )}
-          <p className="author-panel-footnote">Chapters shows published / total. Reads count the first time a signed-in reader opens any chapter of your book.</p>
-        </section>
-      )}
-    </div>
+      <section className={'panel' + (activeTab === 'pr' ? ' on' : '')} id="pr" role="tabpanel" hidden={activeTab !== 'pr'}>
+        <div className="stack"><span className="eyebrow">Help your story travel</span><h2>Promotional toolkit</h2><span className="sub">Ready-made share cards, captions and graphics for sharing your published books.</span></div>
+        <div className="tip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3" /><circle cx="6" cy="12" r="3" /><circle cx="18" cy="19" r="3" /><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4" /></svg>Pick a published book below to open its toolkit.</div>
+        {books === null && <p className="sub">Loading your books…</p>}
+        {books && allBooks.filter((book) => publicationStatus(book) === 'Published').length > 0
+          ? <div className="list">{allBooks.filter((book) => publicationStatus(book) === 'Published').map((book) => <PromoKit key={book.id} book={book} authorName={profile?.name} />)}</div>
+          : books && <p className="sub">Your published books will appear here once you publish a story.</p>}
+      </section>
+    </main>
   );
 }
 
