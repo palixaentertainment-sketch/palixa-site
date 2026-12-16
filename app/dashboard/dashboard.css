@@ -165,18 +165,3 @@ body:has(.ad) { padding-bottom:0; background:var(--bg); color:var(--fg); }
 .ad .stat span,.ad .stat small { color:var(--muted); }
 .ad .stat b { color:var(--text); }
 
-
-/* Muted lavender for the Author Studio welcome card in light mode only. */
-:root[data-theme="light"] .ad .hero {
-  background:#B7A7C8;
-  box-shadow:inset 0 0 0 1px #9D8BAF;
-}
-:root[data-theme="light"] .ad .hero h1 { color:#241B2D; }
-:root[data-theme="light"] .ad .hero .eyebrow { color:#493A57; }
-:root[data-theme="light"] .ad .hero .sub { color:#4C4357; }
-:root[data-theme="light"] .ad .hero .btn.primary {
-  background:#77618D;
-  color:#FFFFFF;
-  border:1px solid #66517B;
-}
-:root[data-theme="light"] .ad .hero .btn.primary:hover { background:#66517B; }
