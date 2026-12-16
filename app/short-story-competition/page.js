@@ -122,8 +122,8 @@ export default function ShortStoryCompetitionPage() {
         </section>
       </main>
       <style>{`
-        .competition-page{--cmp-lav:var(--lav);--cmp-purple:var(--brand);--cmp-deep:#281936;max-width:720px;margin:0 auto;padding:16px 16px calc(var(--nav-h,76px) + 90px);color:var(--fg);background:var(--bg)}
-        .competition-hero{position:relative;isolation:isolate;overflow:hidden;margin:0;border-radius:26px;color:#fff;background:radial-gradient(ellipse at 88% 12%,rgba(184,145,255,.30),transparent 38%),linear-gradient(125deg,#17111F 0%,#281936 56%,#4A2A65 100%)}
+        .competition-page{--cmp-lav:#a78bfa;--cmp-purple:#6d28d9;--cmp-deep:#241044;max-width:720px;margin:0 auto;padding:16px 16px calc(var(--nav-h,76px) + 90px);color:var(--fg);background:var(--bg)}
+        .competition-hero{position:relative;isolation:isolate;overflow:hidden;margin:0;border-radius:26px;color:#fff;background:radial-gradient(ellipse at 88% 12%,rgba(184,145,255,.30),transparent 38%),linear-gradient(135deg,#211039 0%,#3c176f 58%,#602c9d 100%)}
         .competition-hero-inner{position:relative;z-index:1;min-height:0;display:flex;flex-direction:column;align-items:flex-start;padding:30px 22px 26px}
         .competition-kicker{margin:0 0 18px;color:#e5d6ff;font-size:10px;font-weight:800;letter-spacing:.16em}
         .competition-edition{display:inline-flex;align-items:center;gap:7px;margin:0 0 15px;padding:7px 11px;border:1px solid rgba(167,139,250,.55);border-radius:99px;background:rgba(167,139,250,.12);color:var(--cmp-lav);font-size:10px;font-weight:800;letter-spacing:.1em}
@@ -170,7 +170,7 @@ export default function ShortStoryCompetitionPage() {
         .competition-steps li>span{width:30px;flex:0 0 30px;color:var(--accent);font-size:11px;font-weight:800;padding-top:2px}
         .competition-steps p{font-size:13px;line-height:1.65}
         .competition-submit-note{margin-bottom:14px;color:var(--muted);font-size:12px}
-        .competition-signup{background:var(--brand);color:#fff}
+        .competition-signup{background:var(--accent);color:#fff}
         .competition-faq-list{border-top:1px solid var(--line)}
         .competition-faq-list details{padding:14px 2px;border-bottom:1px solid var(--line)}
         .competition-faq-list summary{position:relative;padding-right:24px;cursor:pointer;list-style:none;font-size:13px;font-weight:750}
