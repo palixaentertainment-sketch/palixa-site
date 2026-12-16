@@ -376,3 +376,32 @@
   background:var(--accent);
   color:var(--on-accent);
 }
+
+
+/* Requested synopsis stat-number colour and dark-mode surface palette. */
+.book-detail-page .book-detail-stats strong {
+  color:#8B5CF6!important;
+}
+:root[data-theme="dark"] body:has(.book-detail-page) {
+  background:#121018;
+  color:#F6F3FF;
+}
+:root[data-theme="dark"] .book-detail-page {
+  color:#F6F3FF;
+}
+:root[data-theme="dark"] .book-detail-page .book-detail-stats,
+:root[data-theme="dark"] .book-detail-page .book-detail-action,
+:root[data-theme="dark"] .book-detail-page .tip-author-section,
+:root[data-theme="dark"] .book-detail-page .tip-author-wrap {
+  background:#1C1A24;
+  color:#F6F3FF;
+  border-color:#35313D;
+}
+:root[data-theme="dark"] .book-detail-page .book-detail-stats span,
+:root[data-theme="dark"] .book-detail-page .book-detail-byline,
+:root[data-theme="dark"] .book-detail-page .tip-author-section-copy p {
+  color:#B8B2C5;
+}
+:root[data-theme="dark"] .book-detail-page .book-detail-stats strong {
+  color:#8B5CF6!important;
+}
