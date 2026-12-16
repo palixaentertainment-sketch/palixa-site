@@ -103,16 +103,23 @@
 
 /* Palixia design system: white and purple, literary display type, mobile first. */
 :root {
-  --bg: #ffffff;
-  --surface: #faf8ff;
-  --fg: #1b1033;
-  --muted: #655b80;
-  --line: #e7defa;
-  --soft: #f1ebfc;
-  --accent: #6d28d9;
-  --accent-deep: #2e1065;
-  --accent-fg: #ffffff;
-  --lav: #c4b0f5;
+  /* Shared Palixia design tokens — dark is the default. */
+  --bg: #0F0B1A;
+  --surface: #17132A;
+  --surface-2: #1F1A36;
+  --line: #2A2442;
+  --fg: #F6F3FF;
+  --text: #F6F3FF;
+  --muted: #A59EBF;
+  --accent: #B79DFA;
+  --on-accent: #1A1033;
+  --accent-fg: #1A1033;
+  --brand: #7040C4;
+  --gold: #F5C26B;
+  /* Existing aliases retained while remaining pages are migrated. */
+  --soft: #1F1A36;
+  --accent-deep: #7040C4;
+  --lav: #B79DFA;
   --danger: #b91c45;
   --ok: #15803d;
   --display: 'Instrument Sans', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
@@ -993,17 +1000,40 @@ html.palixia-standalone .get-app-trigger, html.palixia-standalone .get-app-mobil
 
 /* Palixia site-wide light/dark theme. The book reader keeps its own existing reader control. */
 :root[data-theme="dark"] {
-  --bg: #100c18;
-  --surface: #191326;
-  --fg: #eee8fb;
-  --muted: #b0a4c7;
-  --line: #342847;
-  --soft: #241b34;
-  --accent: #b99aff;
-  --accent-deep: #3b2068;
-  --accent-fg: #160d25;
-  --lav: #6f559d;
+  --bg: #0F0B1A;
+  --surface: #17132A;
+  --surface-2: #1F1A36;
+  --fg: #F6F3FF;
+  --text: #F6F3FF;
+  --muted: #A59EBF;
+  --line: #2A2442;
+  --soft: #1F1A36;
+  --accent: #B79DFA;
+  --on-accent: #1A1033;
+  --accent-fg: #1A1033;
+  --brand: #7040C4;
+  --gold: #F5C26B;
+  --accent-deep: #7040C4;
+  --lav: #B79DFA;
   color-scheme: dark;
+}
+:root[data-theme="light"] {
+  --bg: #FFFFFF;
+  --surface: #FFFFFF;
+  --surface-2: #F3EEFD;
+  --line: #E3DBF5;
+  --fg: #1E0F40;
+  --text: #1E0F40;
+  --muted: #5F5878;
+  --accent: #6D28D9;
+  --on-accent: #FFFFFF;
+  --accent-fg: #FFFFFF;
+  --brand: #7040C4;
+  --gold: #9A5B00;
+  --soft: #F3EEFD;
+  --accent-deep: #7040C4;
+  --lav: #CDBDFB;
+  color-scheme: light;
 }
 .theme-toggle {
   position:relative;
