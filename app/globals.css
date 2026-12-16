@@ -5459,20 +5459,3 @@ body:has(.auth-experience):not(:has(.login-page)) .auth-page-shell {
 :root[data-theme="dark"] .book-detail-page .tip-author-section .tip-author-wrap { background:transparent; border:0; }
 :root[data-theme="dark"] .book-detail-page .tip-author-section .tip-author-spark { background:rgba(183,156,255,.16); color:#B79CFF; }
 
-
-/* Muted lavender Community cards in light mode; dark mode keeps its existing palette. */
-:root[data-theme="light"] .community-space-card {
-  background:#B7A7C8;
-  border-color:#9D8BAF;
-  color:#241B2D;
-}
-:root[data-theme="light"] .community-space-card b { color:#241B2D; }
-:root[data-theme="light"] .community-space-card > span:last-child { color:#4C4357; }
-:root[data-theme="light"] .community-space-icon {
-  background:#9F8BAF;
-  color:#241B2D;
-}
-:root[data-theme="light"] .community-space-card:hover {
-  border-color:#77618D;
-  box-shadow:0 8px 22px rgba(46,16,101,.12);
-}
