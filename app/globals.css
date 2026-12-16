@@ -5463,8 +5463,8 @@ body:has(.auth-experience):not(:has(.login-page)) .auth-page-shell {
 /* Palixia Studio and Community hero cards: soft lavender surfaces only. */
 :root[data-theme="light"] .author-studio-hero,
 :root[data-theme="light"] .community-hero {
-  border-color: #D8C8F4;
-  background: #EEE7FC;
+  border-color: #C5B1E3;
+  background: #DCD0EF;
   color: #26143F;
   box-shadow: 0 12px 30px rgba(91, 33, 182, .08);
 }
@@ -5480,8 +5480,8 @@ body:has(.auth-experience):not(:has(.login-page)) .auth-page-shell {
   color: #6336A4;
 }
 :root[data-theme="light"] .author-studio-hero .author-primary-action {
-  border-color: #B99BEA;
-  background: #D8C5F7;
+  border-color: #B49AD8;
+  background: #CBB8E8;
   color: #281342;
   box-shadow: none;
 }
