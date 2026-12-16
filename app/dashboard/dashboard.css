@@ -84,7 +84,7 @@ body:has(.ad){padding-bottom:0;background:#0E0B17;color:#F6F3FF}
   --accent:var(--brand);
   --accent-deep:var(--brand);
   --on-accent:#FFFFFF;
-  --chip-text:#5B21B6;
+  --chip-text:var(--brand);
   --tabs-bg:rgba(255,255,255,.96);
   --gold:#8A5A12;
 }
@@ -96,7 +96,7 @@ body:has(.ad){padding-bottom:0;background:#0E0B17;color:#F6F3FF}
   --text:#F6F3FF;
   --muted:#A59EBF;
   --accent:#B79DFA;
-  --accent-deep:#8B5CF6;
+  --accent-deep:var(--brand);
   --on-accent:#1A1033;
   --chip-text:#CDBDFB;
   --tabs-bg:rgba(23,19,42,.96);
@@ -200,7 +200,7 @@ body:has(.ad) { padding-bottom:0; background:var(--bg); color:var(--fg); }
   --stat-top:#FFFFFF;
   --stat-bot:#F6F2FE;
   --stat-edge:#E3DBF5;
-  --stat-num:#5B21B6;
+  --stat-num:var(--brand);
   --stat-glow:rgba(139,92,246,.14);
   --card-shadow:0 10px 24px -14px rgba(91,33,182,.25);
   --top-light:inset 0 1px 0 rgba(255,255,255,.9);
