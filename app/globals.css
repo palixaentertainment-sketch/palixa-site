@@ -5663,12 +5663,14 @@ body:has(.auth-experience):not(:has(.login-page)) .auth-page-shell {
   background:#321d24;
   color:#ffb4ab;
 }
-body:has(.login-page) .auth-page-shell { padding-inline:16px; }
+@media(max-width:360px) {
+  body:has(.login-page) .auth-page-shell { padding-inline:16px; }
   .login-page .login-intro { margin-bottom:13px; }
   .login-form { gap:10px; }
   .login-footer { padding-top:12px; }
 }
-.login-page { padding-top:8px; }
+@media(max-height:700px) {
+  .login-page { padding-top:8px; }
 }
 @media(prefers-reduced-motion:reduce) {
   .login-spinner,.login-field input,.login-submit { animation:none; transition:none; }
