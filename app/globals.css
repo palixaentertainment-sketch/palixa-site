@@ -5500,3 +5500,101 @@ body:has(.auth-experience):not(:has(.login-page)) .auth-page-shell {
 :root[data-theme="dark"] .bottomnav .bn.home-active[aria-current="page"] {
   color: #A78BFA !important;
 }
+
+/* Palixia dark palette harmony — keep page, cards and raised surfaces consistent. */
+:root[data-theme="dark"] .author-studio-hero,
+:root[data-theme="dark"] .community-hero {
+  border-color: var(--line);
+  background:
+    radial-gradient(circle at 90% 0%, rgba(183,157,250,.12), transparent 34%),
+    var(--surface);
+  box-shadow: 0 12px 30px rgba(0,0,0,.16);
+}
+:root[data-theme="dark"] .author-metric-card,
+:root[data-theme="dark"] .author-panel,
+:root[data-theme="dark"] .author-book-card,
+:root[data-theme="dark"] .author-engagement-grid > div,
+:root[data-theme="dark"] .author-analytics-row,
+:root[data-theme="dark"] .author-promo-card,
+:root[data-theme="dark"] .community-compose,
+:root[data-theme="dark"] .community-post,
+:root[data-theme="dark"] .community-space-card,
+:root[data-theme="dark"] .community-trending-item,
+:root[data-theme="dark"] .sparks-topup,
+:root[data-theme="dark"] .sparks-transactions,
+:root[data-theme="dark"] .sparks-empty {
+  border-color: var(--line);
+  background: var(--surface);
+  box-shadow: none;
+}
+:root[data-theme="dark"] .author-metric-card.author-metric-featured,
+:root[data-theme="dark"] .author-word-panel,
+:root[data-theme="dark"] .author-earnings-panel,
+:root[data-theme="dark"] .community-comments,
+:root[data-theme="dark"] .community-feed-toolbar,
+:root[data-theme="dark"] .sparks-explainer,
+:root[data-theme="dark"] .sparks-coming {
+  border-color: var(--line);
+  background: var(--surface-2);
+}
+:root[data-theme="dark"] .author-metric-icon,
+:root[data-theme="dark"] .author-panel-emblem,
+:root[data-theme="dark"] .community-compose-mark,
+:root[data-theme="dark"] .community-space-icon,
+:root[data-theme="dark"] .sparks-topup-icon,
+:root[data-theme="dark"] .sparks-transaction-icon.credit {
+  border-color: var(--line);
+  background: rgba(183,157,250,.13);
+  color: var(--lav);
+}
+:root[data-theme="dark"] .author-progress-track,
+:root[data-theme="dark"] .author-mini-track {
+  background: var(--line);
+}
+:root[data-theme="dark"] .author-promo-caption > div:first-child,
+:root[data-theme="dark"] .author-view-toggle,
+:root[data-theme="dark"] .author-book-card-cover,
+:root[data-theme="dark"] .author-promo-cover,
+:root[data-theme="dark"] .author-section-count,
+:root[data-theme="dark"] .community-category,
+:root[data-theme="dark"] .community-book-link,
+:root[data-theme="dark"] .community-textarea,
+:root[data-theme="dark"] .community-compose-controls .in,
+:root[data-theme="dark"] .community-reply-form .in,
+:root[data-theme="dark"] .sparks-package {
+  border-color: var(--line);
+  background: var(--bg);
+  color: var(--fg);
+}
+:root[data-theme="dark"] .author-metric-icon,
+:root[data-theme="dark"] .author-panel-emblem,
+:root[data-theme="dark"] .community-category,
+:root[data-theme="dark"] .author-section-count {
+  color: var(--lav);
+}
+:root[data-theme="dark"] .author-earnings-panel h2,
+:root[data-theme="dark"] .author-earnings-panel p,
+:root[data-theme="dark"] .author-earnings-panel > small {
+  color: var(--fg);
+}
+:root[data-theme="dark"] .author-earnings-panel .author-eyebrow,
+:root[data-theme="dark"] .author-analytics-manage {
+  color: var(--lav);
+}
+:root[data-theme="dark"] .community-categories .chip:hover,
+:root[data-theme="dark"] .community-sort button.active,
+:root[data-theme="dark"] .community-post-actions button:hover {
+  border-color: var(--line);
+  background: var(--surface-2);
+  color: var(--lav);
+}
+:root[data-theme="dark"] .community-space-card:hover,
+:root[data-theme="dark"] .community-trending-item:hover,
+:root[data-theme="dark"] .community-post:hover {
+  border-color: var(--lav);
+}
+:root[data-theme="dark"] .sparks-package-featured {
+  background: color-mix(in srgb, var(--accent) 14%, var(--surface));
+  border-color: color-mix(in srgb, var(--lav) 55%, var(--line));
+}
+
