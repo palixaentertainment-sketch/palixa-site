@@ -4,7 +4,6 @@ import { useEffect } from 'react';
 import Link from 'next/link';
 import { AuthProvider } from '@/lib/auth';
 import Header from '@/components/Header';
-import AuthHeader from '@/components/AuthHeader';
 import SocialLinks from '@/components/SocialLinks';
 import InstallAppPrompt from '@/components/InstallAppPrompt';
 import CommunityAnnouncement from '@/components/CommunityAnnouncement';
@@ -32,7 +31,6 @@ export default function Providers({ children }) {
       {!signingIn && !reading && <><InstallAppPrompt /><CommunityAnnouncement /></>}
       {reading ? children : signingIn ? (
         <div className="auth-experience">
-          <AuthHeader />
           <main className="auth-page-shell">{children}</main>
         </div>
       ) : (
