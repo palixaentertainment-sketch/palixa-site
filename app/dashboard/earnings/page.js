@@ -255,7 +255,7 @@ function EarningsWallet() {
         .wallet-page { gap: 1.35rem; }
         .wallet-head { display:flex; align-items:flex-end; justify-content:space-between; gap:1rem; flex-wrap:wrap; }
         .wallet-kicker { color:var(--accent); font-size:.75rem; font-weight:800; letter-spacing:.13em; text-transform:uppercase; margin-bottom:.45rem; }
-        .balance-card { position:relative; overflow:hidden; color:#fff; border-radius:18px; padding:1.45rem; background:linear-gradient(125deg,#24104f 0%,#51218e 54%,#7540c5 100%); box-shadow:0 16px 36px -24px rgba(46,16,101,.7); }
+        .balance-card { position:relative; overflow:hidden; color:#fff; border-radius:18px; padding:1.45rem; background:linear-gradient(125deg,#17111F 0%,#281936 56%,#4A2A65 100%); box-shadow:0 16px 36px -24px rgba(46,16,101,.7); }
         .balance-card:before,.balance-card:after { content:""; position:absolute; border:1px solid rgba(255,255,255,.13); border-radius:50%; pointer-events:none; }
         .balance-card:before { width:17rem;height:17rem;right:-5rem;top:-10rem; }
         .balance-card:after { width:12rem;height:12rem;right:2rem;bottom:-9rem; }
@@ -266,14 +266,14 @@ function EarningsWallet() {
         .balance-note { color:rgba(255,255,255,.72);font-size:.82rem;margin-top:.45rem; }
         .wallet-mark { width:2.6rem;height:2.6rem;border:1px solid rgba(255,255,255,.25);background:rgba(255,255,255,.12);border-radius:12px;display:grid;place-items:center;font-size:1.2rem; }
         .balance-actions { display:flex;gap:.65rem;flex-wrap:wrap; }
-        .balance-actions .btn { background:#fff;color:#32105f;border-radius:9px; }
+        .balance-actions .btn { background:#fff;color:var(--fg);border-radius:9px; }
         .balance-actions .btn.ghost { color:#fff;background:rgba(255,255,255,.08);box-shadow:inset 0 0 0 1px rgba(255,255,255,.32); }
         .wallet-metrics { display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.7rem; }
-        .metric { min-width:0;padding:1rem;border:1px solid var(--line);border-radius:12px;background:#fff; }
+        .metric { min-width:0;padding:1rem;border:1px solid var(--line);border-radius:12px;background:var(--surface); }
         .metric-label { display:block;color:var(--muted);font-size:.78rem;margin-bottom:.45rem; }
         .metric-value { display:block;font-weight:800;font-size:clamp(1rem,3.5vw,1.35rem);overflow-wrap:anywhere; }
-        .metric-dot { display:inline-block;width:.48rem;height:.48rem;border-radius:50%;background:#9b7ad7;margin-right:.4rem;vertical-align:middle; }
-        .wallet-card { background:#fff;border:1px solid var(--line);border-radius:14px;padding:1.15rem;display:grid;gap:1rem; }
+        .metric-dot { display:inline-block;width:.48rem;height:.48rem;border-radius:50%;background:var(--brand);margin-right:.4rem;vertical-align:middle; }
+        .wallet-card { background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:1.15rem;display:grid;gap:1rem; }
         .wallet-card.soft { background:var(--surface); }
         .wallet-section-title { display:flex;align-items:center;justify-content:space-between;gap:.8rem;flex-wrap:wrap; }
         .activity-row { display:flex;align-items:center;justify-content:space-between;gap:.8rem;padding:.85rem 0;border-bottom:1px solid var(--line); }
@@ -282,7 +282,7 @@ function EarningsWallet() {
         .activity-copy { min-width:0;display:flex;flex-direction:column;gap:.15rem; }
         .activity-copy b { overflow-wrap:anywhere;font-size:.92rem; }
         .activity-amount { text-align:right;white-space:nowrap;font-weight:800;font-size:.92rem; }
-        .info-banner { border:1px solid #ded0f7;background:linear-gradient(120deg,#f8f4ff,#fff);border-radius:14px;padding:1.1rem; }
+        .info-banner { border:1px solid var(--line);background:linear-gradient(120deg,var(--surface-2),var(--surface));border-radius:14px;padding:1.1rem; }
         .info-banner p { color:var(--muted);line-height:1.65;margin-top:.4rem; }
         .wallet-form-grid { display:grid;gap:.85rem; }
         .terms-list { padding-left:1.2rem;list-style:disc;display:grid;gap:.5rem; }
@@ -294,13 +294,13 @@ function EarningsWallet() {
           border-color:var(--line);
         }
         :global(:root[data-theme="dark"]) .wallet-card.soft {
-          background:#211831;
+          background:var(--surface-2);
           color:var(--fg);
-          border-color:#44345e;
+          border-color:var(--line);
         }
         :global(:root[data-theme="dark"]) .info-banner {
-          background:linear-gradient(120deg,#241936,#191326);
-          border-color:#493663;
+          background:linear-gradient(120deg,var(--surface-2),var(--surface));
+          border-color:var(--line);
           color:var(--fg);
         }
         :global(:root[data-theme="dark"]) .info-banner > .wallet-section-title > b,
@@ -309,19 +309,19 @@ function EarningsWallet() {
           color:var(--fg);
         }
         :global(:root[data-theme="dark"]) .wallet-card .in {
-          background:#100c18;
+          background:var(--bg);
           color:var(--fg);
           border-color:var(--line);
         }
         :global(:root[data-theme="dark"]) .wallet-card .in option {
-          background:#191326;
-          color:#eee8fb;
+          background:var(--surface);
+          color:var(--fg);
         }
         :global(:root[data-theme="dark"]) .activity-row {
           border-color:var(--line);
         }
         :global(:root[data-theme="dark"]) .balance-actions .btn:not(.ghost) {
-          background:#f4edff;
+          background:var(--surface-2);
           color:#32105f;
         }
         @media(min-width:700px) {
@@ -367,7 +367,7 @@ function EarningsWallet() {
 
       <section className="wallet-metrics" aria-label="Earnings summary">
         <div className="metric"><span className="metric-label"><span className="metric-dot" />Pending earnings</span><b className="metric-value">{naira(pending)}</b></div>
-        <div className="metric"><span className="metric-label"><span className="metric-dot" style={{background:'#6d28d9'}} />Available balance</span><b className="metric-value">{naira(available)}</b></div>
+        <div className="metric"><span className="metric-label"><span className="metric-dot" style={{background:'var(--brand)'}} />Available balance</span><b className="metric-value">{naira(available)}</b></div>
         <div className="metric"><span className="metric-label"><span className="metric-dot" style={{background:'#15945a'}} />Paid out</span><b className="metric-value">{naira(paid)}</b></div>
       </section>
 
