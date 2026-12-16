@@ -5458,3 +5458,23 @@ body:has(.auth-experience):not(:has(.login-page)) .auth-page-shell {
 /* Dark mode: no inner box, and a soft lavender icon tile instead of the white one */
 :root[data-theme="dark"] .book-detail-page .tip-author-section .tip-author-wrap { background:transparent; border:0; }
 :root[data-theme="dark"] .book-detail-page .tip-author-section .tip-author-spark { background:rgba(183,156,255,.16); color:#B79CFF; }
+
+
+/* Soft lavender treatment for the Community space cards. */
+.community-space-card {
+  background: #E5D9FA;
+  border-color: #CDBBEF;
+  color: #24163B;
+}
+.community-space-icon {
+  background: #D1BFF1;
+}
+.community-space-card:hover {
+  background: #DCCCF8;
+  border-color: #B79DFA;
+  box-shadow: 0 8px 22px rgba(46,16,101,.09);
+}
+.community-space-card:focus-visible {
+  outline: 2px solid #8B5CF6;
+  outline-offset: 3px;
+}
