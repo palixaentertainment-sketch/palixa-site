@@ -81,7 +81,7 @@ function Dashboard() {
       });
       setSaves(saveMap);
 
-      const chapterIds = loadedBooks.flatMap((book) => (book.chapters || []).map((chapter) => chapter.id));
+      const chapterIds = loadedBooks.filter((book) => book.status === 'published').flatMap((book) => (book.chapters || []).filter((chapter) => chapter.status === 'published').map((chapter) => chapter.id));
       if (chapterIds.length) {
         const commentsResult = await supabase.from('comments').select('id').in('chapter_id', chapterIds);
         if (alive && !commentsResult.error) setCommentCount((commentsResult.data || []).length);
@@ -95,7 +95,7 @@ function Dashboard() {
   const totalReads = allBooks.reduce((sum, book) => sum + Math.max(0, Number(book.reads || 0) + Number(book.read_adjustment || 0)), 0);
   const publishedCount = allBooks.filter((book) => publicationStatus(book) === 'Published').length;
   const totalBookLikes = allBooks.reduce((sum, book) => sum + (Number(book.like_count) || 0), 0);
-  const totalChapterLikes = allBooks.reduce((sum, book) => sum + (book.chapters || []).reduce((chapterSum, chapter) => chapterSum + (Number(chapter.like_count) || 0), 0), 0);
+  const totalChapterLikes = allBooks.filter((book) => book.status === 'published').reduce((sum, book) => sum + (book.chapters || []).filter((chapter) => chapter.status === 'published').reduce((chapterSum, chapter) => chapterSum + (Number(chapter.like_count) || 0), 0), 0);
   const totalSaves = Object.values(saves).reduce((sum, count) => sum + (Number(count) || 0), 0);
 
   const nextMilestone = publishedWords === null ? null : MILESTONES.find((milestone) => milestone > publishedWords) || null;
@@ -131,7 +131,7 @@ function Dashboard() {
       </section>
 
       <nav className="tabs" role="tablist" aria-label="Author studio sections">
-        {[['ov', 'Overview'], ['an', 'Analytics'], ['bk', 'Your books'], ['pr', 'Promote']].map(([id, label]) => (
+        {[['ov', 'Overview'], ['an', 'Analytics'], ['bk', 'Books'], ['pr', 'Promote']].map(([id, label]) => (
           <button key={id} className={'tab' + (activeTab === id ? ' on' : '')} type="button" role="tab" aria-selected={activeTab === id} onClick={() => switchTab(id)}>{label}</button>
         ))}
       </nav>
