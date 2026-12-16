@@ -324,3 +324,45 @@ body:has(.ad) { background:var(--bg); color:var(--fg); }
   color:#FFFFFF;
   box-shadow:0 7px 18px rgba(100,36,189,.16);
 }
+
+
+/* Light mode: match the Community hero's deep plum treatment, not pastel lavender. */
+:root[data-theme="light"] .ad .hero {
+  position:relative;
+  isolation:isolate;
+  overflow:hidden;
+  background:linear-gradient(125deg,#17111F 0%,#281936 56%,#4A2A65 100%);
+  border:1px solid #3B294B;
+  box-shadow:none;
+}
+:root[data-theme="light"] .ad .hero::before,
+:root[data-theme="light"] .ad .hero::after {
+  content:"";
+  position:absolute;
+  z-index:-1;
+  width:310px;
+  height:310px;
+  border:1px solid rgba(205,189,251,.09);
+  border-radius:50%;
+  pointer-events:none;
+}
+:root[data-theme="light"] .ad .hero::before {
+  top:-220px;
+  right:-45px;
+  box-shadow:0 0 0 28px rgba(205,189,251,.025),0 0 0 58px rgba(205,189,251,.02);
+}
+:root[data-theme="light"] .ad .hero::after {
+  right:-135px;
+  bottom:-245px;
+  box-shadow:0 0 0 30px rgba(205,189,251,.025),0 0 0 62px rgba(205,189,251,.02);
+}
+:root[data-theme="light"] .ad .hero .eyebrow { color:#D8C9F4; }
+:root[data-theme="light"] .ad .hero h1,
+:root[data-theme="light"] .ad .hero .sub { color:#F8F5FF; }
+:root[data-theme="light"] .ad .hero .btn.primary {
+  position:relative;
+  z-index:1;
+  background:#FFFFFF;
+  color:#281936;
+  box-shadow:none;
+}
