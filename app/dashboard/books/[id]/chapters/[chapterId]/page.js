@@ -34,6 +34,10 @@ function Editor() {
   const [notesOpen, setNotesOpen] = useState(false);
   const [dirty, setDirty] = useState(false);
   const [saveState, setSaveState] = useState('');
+  const [editorReady, setEditorReady] = useState(false);
+  const [recoveryCandidate, setRecoveryCandidate] = useState(null);
+  const [backupState, setBackupState] = useState('');
+  const recoveryResolved = useRef(false);
   const editorRef = useRef(null);
   const imageInputRef = useRef(null);
   const imageRangeRef = useRef(null);
@@ -46,8 +50,8 @@ function Editor() {
       if (!b || b.author_id !== user.id) { setBook(null); return; }
       setBook(b);
       try { setWordGoal(Number(localStorage.getItem('palixia-word-goal') || 1500)); setNotes(localStorage.getItem('palixia-book-notes-' + b.id) || ''); } catch {}
-      if (isNew) return;
-      const { data: c } = await supabase.from('chapters').select('id,book_id,chapter_number,title,content,status,scheduled_at').eq('id', chapterId).maybeSingle();
+      if (isNew) { setEditorReady(true); return; }
+      const { data: c } = await supabase.from('chapters').select('id,book_id,chapter_number,title,content,status,scheduled_at,updated_at').eq('id', chapterId).maybeSingle();
       if (!c || c.book_id !== b.id) { setBook(null); return; }
       setChapter(c);
       setTitle(c.title);
@@ -59,6 +63,7 @@ function Editor() {
         const { data: pg } = await supabase.from('chapter_pages').select('id,page_number,image_url').eq('chapter_id', c.id).order('page_number');
         setItems((pg || []).map((p) => ({ key: p.id, url: p.image_url })));
       }
+      setEditorReady(true);
     })();
   }, [id, chapterId, isNew, user]);
 
@@ -69,18 +74,63 @@ function Editor() {
     editorRef.current.innerHTML = richTextToEditorHtml(content);
   }, [content, preview]);
 
+  const recoveryStorageKey = book ? 'palixia-editor-recovery-' + book.id + '-' + chapterId : null;
+
+  // Offer a local recovery copy only when it is newer than the last server save.
+  useEffect(() => {
+    if (!editorReady || !recoveryStorageKey) return;
+    recoveryResolved.current = false;
+    try {
+      const raw = localStorage.getItem(recoveryStorageKey);
+      const saved = raw ? JSON.parse(raw) : null;
+      const localTime = Number(saved?.savedAt || 0);
+      const serverTime = chapter?.updated_at ? new Date(chapter.updated_at).getTime() : 0;
+      if (saved && localTime > serverTime) setRecoveryCandidate(saved);
+      else { localStorage.removeItem(recoveryStorageKey); setRecoveryCandidate(null); recoveryResolved.current = true; }
+    } catch { setRecoveryCandidate(null); recoveryResolved.current = true; }
+  }, [editorReady, recoveryStorageKey, chapter]);
+
+  // Keep a small browser recovery copy, including for new chapters that are not on the server yet.
+  useEffect(() => {
+    if (!editorReady || !recoveryStorageKey || !recoveryResolved.current || book?.book_type === 'comic') return undefined;
+    const timer = setTimeout(() => {
+      try {
+        localStorage.setItem(recoveryStorageKey, JSON.stringify({ title, content, savedAt: Date.now() }));
+        setBackupState('Recovery copy saved on this device');
+      } catch { setBackupState('Device recovery storage is unavailable'); }
+    }, 800);
+    return () => clearTimeout(timer);
+  }, [editorReady, recoveryStorageKey, title, content, book]);
+
   // Existing drafts are quietly saved after the author pauses typing. Published chapters are never autosaved.
   useEffect(() => {
     if (!dirty || !chapter || chapter.status !== 'draft' || book?.book_type === 'comic') return undefined;
     setSaveState('Saving…');
     const timer = setTimeout(async () => {
       const version = editVersion.current;
-      const { error } = await supabase.from('chapters').update({ content: cleanRichHtml(content), updated_at: new Date().toISOString() }).eq('id', chapter.id).eq('status', 'draft');
-      if (error) setSaveState('Autosave failed — use Save Draft.');
+      const { error } = await supabase.from('chapters').update({ title: title.trim(), content: cleanRichHtml(content), updated_at: new Date().toISOString() }).eq('id', chapter.id).eq('status', 'draft');
+      if (error) setSaveState('Autosave failed — your device recovery copy is available.');
       else if (version === editVersion.current) { setDirty(false); setSaveState('All changes saved'); }
     }, 1600);
     return () => clearTimeout(timer);
-  }, [content, dirty, chapter, book]);
+  }, [content, title, dirty, chapter, book]);
+
+  function restoreRecovery() {
+    if (!recoveryCandidate) return;
+    setTitle(recoveryCandidate.title || '');
+    setContent(recoveryCandidate.content || '');
+    editVersion.current += 1;
+    setDirty(true);
+    setSaveState('Recovered changes — saving…');
+    setRecoveryCandidate(null);
+    recoveryResolved.current = true;
+  }
+
+  function discardRecovery() {
+    try { if (recoveryStorageKey) localStorage.removeItem(recoveryStorageKey); } catch {}
+    setRecoveryCandidate(null);
+    recoveryResolved.current = true;
+  }
 
   function format(command, value) {
     if (!editorRef.current) return;
@@ -217,6 +267,8 @@ function Editor() {
       setChapter((c) => (c ? { ...c, status: finalStatus, scheduled_at: scheduledIso } : c));
       setDirty(false);
       setSaveState('All changes saved');
+      if (!isComic && recoveryStorageKey) { try { localStorage.removeItem(recoveryStorageKey); } catch {} }
+      setBackupState('');
       setOk(finalStatus === 'published' ? 'Chapter published.' : finalStatus === 'scheduled' ? 'Chapter scheduled for automatic release.' : 'Draft saved.');
       if (isNew) router.replace('/dashboard/books/' + book.id + '/chapters/' + cid);
     } catch (e) {
@@ -243,6 +295,8 @@ function Editor() {
       </div>
 
       <div className="writer-studio">
+        {recoveryCandidate && !isComic && <div className="writer-recovery-notice" role="alert"><div><b>Unsaved writing found</b><p className="fine">A newer copy of this chapter was saved on this device. Would you like to restore it?</p></div><div className="row"><button type="button" className="btn small" onClick={restoreRecovery}>Restore writing</button><button type="button" className="btn ghost small" onClick={discardRecovery}>Discard</button></div></div>}
+
         <div className="field writer-title-field">
           <label htmlFor="c-title">Chapter title</label>
           <input id="c-title" className="in" value={title} onChange={(e) => setTitle(e.target.value)} maxLength={120} />
@@ -324,6 +378,7 @@ function Editor() {
               <div className="row"><button type="button" className="btn ghost small" onClick={() => setFocusMode((v) => !v)}>{focusMode ? 'Exit focus mode' : 'Focus mode'}</button><button type="button" className="btn ghost small" onClick={() => setPreview(true)} disabled={preview}>Preview chapter</button></div>
             </div>
             {saveState && <span className="fine" role="status">{saveState}</span>}
+            {backupState && <span className="fine" role="status">{backupState}</span>}
           </div>
         )}
 
