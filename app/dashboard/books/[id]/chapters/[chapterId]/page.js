@@ -295,11 +295,11 @@ function Editor() {
       </div>
 
       <div className="writer-studio">
-        {recoveryCandidate && !isComic && <div className="writer-recovery-notice" role="alert"><div><b>Unsaved writing found</b><p className="fine">A newer copy of this chapter was saved on this device. Would you like to restore it?</p></div><div className="row"><button type="button" className="btn small" onClick={restoreRecovery}>Restore writing</button><button type="button" className="btn ghost small" onClick={discardRecovery}>Discard</button></div></div>}
+        {recoveryCandidate && !isComic && <section className="writer-notes" role="alert"><div><b>Unsaved writing found</b><p className="fine">A newer copy of this chapter was saved on this device. Would you like to restore it?</p></div><div className="row"><button type="button" className="btn small" onClick={restoreRecovery}>Restore writing</button><button type="button" className="btn ghost small" onClick={discardRecovery}>Discard</button></div></section>}
 
         <div className="field writer-title-field">
           <label htmlFor="c-title">Chapter title</label>
-          <input id="c-title" className="in" value={title} onChange={(e) => setTitle(e.target.value)} maxLength={120} />
+          <input id="c-title" className="in" value={title} onChange={(e) => { setTitle(e.target.value); editVersion.current += 1; setDirty(true); setSaveState('Unsaved changes'); }} maxLength={120} />
         </div>
 
         {isComic ? (
