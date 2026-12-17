@@ -32,6 +32,8 @@ function Editor() {
   const [wordGoal, setWordGoal] = useState(1500);
   const [notes, setNotes] = useState('');
   const [notesOpen, setNotesOpen] = useState(false);
+  const [notesBookId, setNotesBookId] = useState(null);
+  const [notesSaveState, setNotesSaveState] = useState('');
   const [dirty, setDirty] = useState(false);
   const [saveState, setSaveState] = useState('');
   const [editorReady, setEditorReady] = useState(false);
@@ -49,7 +51,17 @@ function Editor() {
       const { data: b } = await supabase.from('books').select('id,title,author_id,book_type,status').eq('id', id).maybeSingle();
       if (!b || b.author_id !== user.id) { setBook(null); return; }
       setBook(b);
-      try { setWordGoal(Number(localStorage.getItem('palixia-word-goal') || 1500)); setNotes(localStorage.getItem('palixia-book-notes-' + b.id) || ''); } catch {}
+      try { setWordGoal(Number(localStorage.getItem('palixia-word-goal') || 1500)); } catch {}
+      const { data: savedNotes, error: notesLoadError } = await supabase.from('private_book_notes').select('content').eq('book_id', b.id).maybeSingle();
+      let initialNotes = '';
+      try { initialNotes = localStorage.getItem('palixia-book-notes-' + b.id) || ''; } catch {}
+      if (!notesLoadError && savedNotes) {
+        setNotes(savedNotes.content || '');
+        try { localStorage.removeItem('palixia-book-notes-' + b.id); } catch {}
+      } else {
+        setNotes(initialNotes);
+      }
+      setNotesBookId(b.id);
       if (isNew) { setEditorReady(true); return; }
       const { data: c } = await supabase.from('chapters').select('id,book_id,chapter_number,title,content,status,scheduled_at,updated_at').eq('id', chapterId).maybeSingle();
       if (!c || c.book_id !== b.id) { setBook(null); return; }
@@ -75,6 +87,28 @@ function Editor() {
   }, [content, preview]);
 
   const recoveryStorageKey = book ? 'palixia-editor-recovery-' + book.id + '-' + chapterId : null;
+
+  // Sync private book notes to the author's account, retaining a local fallback if the network is unavailable.
+  useEffect(() => {
+    if (!book || notesBookId !== book.id || book.book_type === 'comic' || !user?.id) return undefined;
+    setNotesSaveState('Saving notes…');
+    const timer = setTimeout(async () => {
+      const { error } = await supabase.from('private_book_notes').upsert({
+        book_id: book.id,
+        author_id: user.id,
+        content: notes,
+        updated_at: new Date().toISOString()
+      }, { onConflict: 'book_id' });
+      if (error) {
+        try { localStorage.setItem('palixia-book-notes-' + book.id, notes); } catch {}
+        setNotesSaveState('Notes saved on this device — cloud sync unavailable');
+      } else {
+        try { localStorage.removeItem('palixia-book-notes-' + book.id); } catch {}
+        setNotesSaveState('Notes synced');
+      }
+    }, 900);
+    return () => clearTimeout(timer);
+  }, [notes, notesBookId, book, user]);
 
   // Offer a local recovery copy only when it is newer than the last server save.
   useEffect(() => {
@@ -382,7 +416,7 @@ function Editor() {
           </div>
         )}
 
-        {!isComic && <section className="writer-notes"><div className="row between"><div><b>Private book notes</b><p className="fine">Only stored in this browser. Use for plot ideas, character details or reminders.</p></div><button type="button" className="btn ghost small" onClick={() => setNotesOpen((v) => !v)}>{notesOpen ? 'Close notes' : 'Open notes'}</button></div>{notesOpen && <textarea className="in" rows="5" value={notes} onChange={(e) => { setNotes(e.target.value); try { localStorage.setItem('palixia-book-notes-' + book.id,e.target.value); } catch {} }} placeholder="Character names, plot threads, future scenes…" />}</section>}
+        {!isComic && <section className="writer-notes"><div className="row between"><div><b>Private book notes</b><p className="fine">Private to you. Your notes sync across devices.</p>{notesSaveState && <span className="fine" role="status">{notesSaveState}</span>}</div><button type="button" className="btn ghost small" onClick={() => setNotesOpen((v) => !v)}>{notesOpen ? 'Close notes' : 'Open notes'}</button></div>{notesOpen && <textarea className="in" rows="5" value={notes} onChange={(e) => setNotes(e.target.value)} placeholder="Character names, plot threads, future scenes…" />}</section>}
 
         <div className="field writer-schedule"><label htmlFor="c-scheduled-at">Schedule publishing</label><input id="c-scheduled-at" className="in" type="datetime-local" value={scheduledAt} onChange={(e) => setScheduledAt(e.target.value)} /><span className="fine">Uses your device's local time. Leave blank to save a draft or publish immediately.</span></div>
         <p className="msg-err" role="alert">{err}</p>
