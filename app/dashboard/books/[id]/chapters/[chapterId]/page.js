@@ -39,6 +39,11 @@ function Editor() {
   const [editorReady, setEditorReady] = useState(false);
   const [recoveryCandidate, setRecoveryCandidate] = useState(null);
   const [backupState, setBackupState] = useState('');
+  const [revisions, setRevisions] = useState([]);
+  const [revisionsOpen, setRevisionsOpen] = useState(false);
+  const [revisionPreview, setRevisionPreview] = useState(null);
+  const [revisionLoading, setRevisionLoading] = useState(false);
+  const [revisionBusy, setRevisionBusy] = useState(false);
   const recoveryResolved = useRef(false);
   const editorRef = useRef(null);
   const imageInputRef = useRef(null);
@@ -151,18 +156,120 @@ function Editor() {
     return () => clearTimeout(timer);
   }, [editorReady, recoveryStorageKey, title, content, book]);
 
-  // Existing drafts are quietly saved after the author pauses typing. Published chapters are never autosaved.
+  async function refreshRevisions() {
+    if (!chapter?.id) return;
+    const { data, error } = await supabase.from('chapter_revisions')
+      .select('id,title,content,created_at')
+      .eq('chapter_id', chapter.id)
+      .order('created_at', { ascending: false })
+      .limit(30);
+    if (!error) setRevisions(data || []);
+  }
+
+  async function createRevisionSnapshot(source, nextTitle, nextContent) {
+    if (!source?.id) return;
+    const previousTitle = source.title || '';
+    const previousContent = cleanRichHtml(source.content || '');
+    const updatedTitle = (nextTitle || '').trim();
+    const updatedContent = cleanRichHtml(nextContent || '');
+    if (previousTitle === updatedTitle && previousContent === updatedContent) return;
+    const { error } = await supabase.from('chapter_revisions').insert({
+      chapter_id: source.id,
+      author_id: user.id,
+      title: previousTitle,
+      content: previousContent
+    });
+    if (error) throw error;
+    // Keep the 30 most recent versions for each chapter.
+    const { data: older } = await supabase.from('chapter_revisions')
+      .select('id').eq('chapter_id', source.id)
+      .order('created_at', { ascending: false }).range(30, 200);
+    if (older?.length) {
+      await supabase.from('chapter_revisions').delete().in('id', older.map((item) => item.id));
+    }
+  }
+
+  useEffect(() => {
+    if (!revisionsOpen || !chapter?.id || book?.book_type === 'comic') return undefined;
+    let active = true;
+    setRevisionLoading(true);
+    (async () => {
+      const { data, error } = await supabase.from('chapter_revisions')
+        .select('id,title,content,created_at')
+        .eq('chapter_id', chapter.id)
+        .order('created_at', { ascending: false })
+        .limit(30);
+      if (!active) return;
+      if (error) setErr('Could not load version history. Please try again.');
+      else setRevisions(data || []);
+      setRevisionLoading(false);
+    })();
+    return () => { active = false; };
+  }, [revisionsOpen, chapter?.id, book?.book_type]);
+
+  // Existing drafts are quietly saved after the author pauses typing. Save the previous version first.
   useEffect(() => {
     if (!dirty || !chapter || chapter.status !== 'draft' || book?.book_type === 'comic') return undefined;
     setSaveState('Saving…');
     const timer = setTimeout(async () => {
       const version = editVersion.current;
-      const { error } = await supabase.from('chapters').update({ title: title.trim(), content: cleanRichHtml(content), updated_at: new Date().toISOString() }).eq('id', chapter.id).eq('status', 'draft');
-      if (error) setSaveState('Autosave failed — your device recovery copy is available.');
-      else if (version === editVersion.current) { setDirty(false); setSaveState('All changes saved'); }
+      try {
+        await createRevisionSnapshot(chapter, title, content);
+        const updatedAt = new Date().toISOString();
+        const { error } = await supabase.from('chapters')
+          .update({ title: title.trim(), content: cleanRichHtml(content), updated_at: updatedAt })
+          .eq('id', chapter.id).eq('status', 'draft');
+        if (error) throw error;
+        if (version === editVersion.current) {
+          setDirty(false);
+          setSaveState('All changes saved');
+          setChapter((current) => current ? { ...current, title: title.trim(), content: cleanRichHtml(content), updated_at: updatedAt } : current);
+          if (revisionsOpen) await refreshRevisions();
+        }
+      } catch {
+        setSaveState('Autosave failed — your device recovery copy is available.');
+      }
     }, 1600);
     return () => clearTimeout(timer);
   }, [content, title, dirty, chapter, book]);
+
+  async function restoreRevision(revision) {
+    if (!revision || !chapter || revisionBusy) return;
+    if (!window.confirm('Restore this version? Your current editor text will first be saved to version history.')) return;
+    setRevisionBusy(true);
+    setErr('');
+    try {
+      const { error: snapshotError } = await supabase.from('chapter_revisions').insert({
+        chapter_id: chapter.id,
+        author_id: user.id,
+        title: title || '',
+        content: cleanRichHtml(content || '')
+      });
+      if (snapshotError) throw snapshotError;
+      const restoredTitle = revision.title || '';
+      const restoredContent = cleanRichHtml(revision.content || '');
+      const updatedAt = new Date().toISOString();
+      const { error } = await supabase.from('chapters').update({
+        title: restoredTitle,
+        content: restoredContent,
+        updated_at: updatedAt
+      }).eq('id', chapter.id);
+      if (error) throw error;
+      setTitle(restoredTitle);
+      setContent(restoredContent);
+      setChapter((current) => current ? { ...current, title: restoredTitle, content: restoredContent, updated_at: updatedAt } : current);
+      editVersion.current += 1;
+      setDirty(false);
+      setSaveState('Version restored. Your previous writing is saved in history.');
+      setRevisionPreview(null);
+      if (recoveryStorageKey) { try { localStorage.removeItem(recoveryStorageKey); } catch {} }
+      await refreshRevisions();
+    } catch (error) {
+      setErr(friendly(error, 'We could not restore that version. Your current chapter has not been replaced.'));
+    } finally {
+      setRevisionBusy(false);
+    }
+  }
 
   function restoreRecovery() {
     if (!recoveryCandidate) return;
@@ -290,8 +397,10 @@ function Editor() {
         cid = data.id;
         setChapter(data);
       } else {
+        if (!isComic) await createRevisionSnapshot(chapter, title, safeContent);
+        const updatedAt = new Date().toISOString();
         const { error } = await supabase.from('chapters')
-          .update({ title: title.trim(), content: safeContent, status: finalStatus, scheduled_at: scheduledIso, updated_at: new Date().toISOString() })
+          .update({ title: title.trim(), content: safeContent, status: finalStatus, scheduled_at: scheduledIso, updated_at: updatedAt })
           .eq('id', cid);
         if (error) throw error;
       }
@@ -313,7 +422,7 @@ function Editor() {
           return { key: 'p' + n + '-' + cid, url: urls[n] };
         }));
       }
-      setChapter((c) => (c ? { ...c, status: finalStatus, scheduled_at: scheduledIso } : c));
+      setChapter((c) => (c ? { ...c, title: title.trim(), content: safeContent, status: finalStatus, scheduled_at: scheduledIso, updated_at: new Date().toISOString() } : c));
       setDirty(false);
       setSaveState('All changes saved');
       if (!isComic && recoveryStorageKey) { try { localStorage.removeItem(recoveryStorageKey); } catch {} }
@@ -345,6 +454,35 @@ function Editor() {
 
       <div className="writer-studio">
         {recoveryCandidate && !isComic && <section className="writer-notes" role="alert"><div><b>Unsaved writing found</b><p className="fine">A newer copy of this chapter was saved on this device. Would you like to restore it?</p></div><div className="row"><button type="button" className="btn small" onClick={restoreRecovery}>Restore writing</button><button type="button" className="btn ghost small" onClick={discardRecovery}>Discard</button></div></section>}
+
+        {chapter && !isComic && <section className="writer-notes">
+          <div className="row between">
+            <div><b>Version history</b><p className="fine">Earlier saved versions of this chapter.</p></div>
+            <button type="button" className="btn ghost small" onClick={() => setRevisionsOpen((open) => !open)}>{revisionsOpen ? 'Close history' : 'View history'}</button>
+          </div>
+          {revisionsOpen && <div className="stack">
+            {revisionLoading ? <p className="fine">Loading versions…</p> : revisions.length === 0 ? <p className="fine">No earlier versions yet. Palixia will save one when you make and save a change.</p> : (
+              <ol className="mlist">
+                {revisions.map((revision) => <li key={revision.id}>
+                  <div>
+                    <b>{new Date(revision.created_at).toLocaleString()}</b>
+                    <p className="fine">{revision.title || 'Untitled chapter'} · {richTextWordCount(revision.content).toLocaleString()} words</p>
+                    <div className="acts">
+                      <button type="button" className="btn ghost small" onClick={() => setRevisionPreview(revision)}>Preview</button>
+                      <button type="button" className="btn small" disabled={revisionBusy} onClick={() => restoreRevision(revision)}>Restore</button>
+                    </div>
+                  </div>
+                </li>)}
+              </ol>
+            )}
+            {revisionPreview && <div className="writer-preview">
+              <div className="row between"><b>{revisionPreview.title || 'Untitled chapter'}</b><button type="button" className="linkbtn" onClick={() => setRevisionPreview(null)}>Close preview</button></div>
+              <p className="fine">{new Date(revisionPreview.created_at).toLocaleString()}</p>
+              <div className="writer-preview-content" dangerouslySetInnerHTML={{ __html: cleanRichHtml(revisionPreview.content) || '<p>This version is empty.</p>' }} />
+              <button type="button" className="btn small" disabled={revisionBusy} onClick={() => restoreRevision(revisionPreview)}>Restore this version</button>
+            </div>}
+          </div>}
+        </section>}
 
         <div className="field writer-title-field">
           <label htmlFor="c-title">Chapter title</label>
