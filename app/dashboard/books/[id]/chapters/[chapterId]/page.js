@@ -52,14 +52,29 @@ function Editor() {
       if (!b || b.author_id !== user.id) { setBook(null); return; }
       setBook(b);
       try { setWordGoal(Number(localStorage.getItem('palixia-word-goal') || 1500)); } catch {}
-      const { data: savedNotes, error: notesLoadError } = await supabase.from('private_book_notes').select('content').eq('book_id', b.id).maybeSingle();
-      let initialNotes = '';
-      try { initialNotes = localStorage.getItem('palixia-book-notes-' + b.id) || ''; } catch {}
-      if (!notesLoadError && savedNotes) {
+      const { data: savedNotes, error: notesLoadError } = await supabase.from('private_book_notes').select('content,updated_at').eq('book_id', b.id).maybeSingle();
+      let localNotes = '';
+      let localNotesSavedAt = 0;
+      try {
+        const rawLocalNotes = localStorage.getItem('palixia-book-notes-' + b.id);
+        if (rawLocalNotes) {
+          try {
+            const parsedLocalNotes = JSON.parse(rawLocalNotes);
+            if (parsedLocalNotes && typeof parsedLocalNotes === 'object' && typeof parsedLocalNotes.content === 'string') {
+              localNotes = parsedLocalNotes.content;
+              localNotesSavedAt = Number(parsedLocalNotes.savedAt || 0);
+            } else localNotes = rawLocalNotes;
+          } catch { localNotes = rawLocalNotes; }
+        }
+      } catch {}
+      const serverNotesSavedAt = savedNotes?.updated_at ? new Date(savedNotes.updated_at).getTime() : 0;
+      if (!notesLoadError && savedNotes && localNotesSavedAt > serverNotesSavedAt) {
+        setNotes(localNotes);
+      } else if (!notesLoadError && savedNotes) {
         setNotes(savedNotes.content || '');
         try { localStorage.removeItem('palixia-book-notes-' + b.id); } catch {}
       } else {
-        setNotes(initialNotes);
+        setNotes(localNotes);
       }
       setNotesBookId(b.id);
       if (isNew) { setEditorReady(true); return; }
@@ -100,7 +115,7 @@ function Editor() {
         updated_at: new Date().toISOString()
       }, { onConflict: 'book_id' });
       if (error) {
-        try { localStorage.setItem('palixia-book-notes-' + book.id, notes); } catch {}
+        try { localStorage.setItem('palixia-book-notes-' + book.id, JSON.stringify({ content: notes, savedAt: Date.now() })); } catch {}
         setNotesSaveState('Notes saved on this device — cloud sync unavailable');
       } else {
         try { localStorage.removeItem('palixia-book-notes-' + book.id); } catch {}
