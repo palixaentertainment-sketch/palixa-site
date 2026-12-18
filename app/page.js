@@ -10,6 +10,7 @@ import Cover from '@/components/Cover';
 import BookCard from '@/components/BookCard';
 import FeaturedBookHero from '@/components/FeaturedBookHero';
 import PalixiaDaily from '@/components/PalixiaDaily';
+import TopRankedHome from '@/components/TopRankedHome';
 
 // Keep catalogue list queries lean: the view also exposes computed chapter_count/search fields.
 const BOOK_CARD_FIELDS = 'id,author_id,title,description,cover_url,book_type,tags,reads,featured,is_sample,created_at,genre_id,genre_name,genre_slug,author_name,author_username,author_avatar,story_status';
@@ -474,6 +475,8 @@ export default function Home() {
           <div className="shelf home-book-shelf">{data.trending.map((b) => <BookCard key={b.id} b={b} />)}</div>
         </section>
       )}
+
+      <TopRankedHome />
 
       {visibleReaderPicks.length > 0 && (
         <section className="home-shelf-section home-readers-picks">
