@@ -5884,3 +5884,35 @@ body:has(.login-page) .auth-page-shell {
   .signup-form .field { margin-bottom:8px; }
   .signup-toggle { gap:8px; }
 }
+
+
+/* Trending row rank markers: preserve the existing shelf order and card layout. */
+.home-trending .home-book-shelf {
+  padding: 14px 0.65rem 0.65rem 16px;
+}
+.home-discovery .home-trending .reader-book-cover {
+  overflow: visible;
+}
+.home-trending .rank-badge {
+  position: absolute;
+  top: -8px;
+  left: -8px;
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: content-box;
+  width: 30px;
+  height: 30px;
+  border: 3px solid var(--bg, #fff);
+  border-radius: 50%;
+  background: #534AB7;
+  color: #fff;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1;
+  pointer-events: none;
+}
+.home-trending .rank-badge.r1 { background: #D4A017; }
+.home-trending .rank-badge.r2 { background: #8E9AA6; }
+.home-trending .rank-badge.r3 { background: #B87333; }
