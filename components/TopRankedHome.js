@@ -50,6 +50,7 @@ export default function TopRankedHome() {
               <span className="top-ranked-book-title">{formatBookTitle(book.title)}</span>
             </Link>
             <span className="top-ranked-genre">{book.genre_name || 'Fiction'}</span>
+            {book.is_new && <span className="top-ranked-new top-ranked-home-new">New</span>}
           </li>
         ))}
       </ol>
