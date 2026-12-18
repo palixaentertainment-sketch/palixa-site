@@ -23,15 +23,15 @@ as $$
   select coalesce(sum((
     select count(*)::bigint
     from regexp_matches(
-      replace(
-        replace(
-          replace(
-            regexp_replace(coalesce(c.content, ''), '<[^>]*>', ' ', 'g'),
-            '&nbsp;', ' '
+      regexp_replace(
+        regexp_replace(
+          regexp_replace(
+            coalesce(c.content, ''),
+            '<[^>]*>', ' ', 'g'
           ),
-          '&#160;', ' '
+          '&nbsp;|&#160;', ' ', 'gi'
         ),
-        '&amp;', '&'
+        '&amp;', '&', 'gi'
       ),
       $re$[[:alnum:]]+([’'][[:alnum:]]+)*$re$,
       'g'
