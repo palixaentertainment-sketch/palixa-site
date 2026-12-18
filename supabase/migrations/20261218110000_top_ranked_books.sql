@@ -1,4 +1,4 @@
--- Top ranked books: count distinct readers with recorded chapter activity in each window.
+-- Top ranked books: count recorded chapter reads in each window.
 -- New books compete on readers per day during their first 14 days.
 create or replace function public.top_ranked_books(
   p_window text default 'week',
@@ -23,7 +23,7 @@ as $$
   with book_activity as (
     select
       c.book_id,
-      count(distinct cr.user_id)::bigint as reader_count
+      count(*)::bigint as reader_count
     from public.chapter_reads cr
     join public.chapters c on c.id = cr.chapter_id
     where
