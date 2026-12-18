@@ -118,7 +118,8 @@ begin
   end;
 
   if v_tier > v_unlocked then
-    for v_level in (v_unlocked + 1)..v_tier loop
+    v_level := v_unlocked + 1;
+    while v_level <= v_tier loop
       v_threshold := case v_level
         when 1 then 5000
         when 2 then 20000
@@ -135,6 +136,7 @@ begin
         'has reached ' || to_char(v_threshold, 'FM999,999,999') || ' published words.',
         '/dashboard'
       );
+      v_level := v_level + 1;
     end loop;
 
     update public.profiles
