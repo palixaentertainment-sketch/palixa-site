@@ -2,7 +2,7 @@ import Link from 'next/link';
 import Cover from '@/components/Cover';
 import { formatBookTitle } from '@/lib/format';
 
-export default function BookCard({ b, badge }) {
+export default function BookCard({ b, badge, rank }) {
   const storyStatus = ['ongoing', 'completed', 'hiatus'].includes(b.story_status)
     ? b.story_status
     : null;
@@ -16,6 +16,7 @@ export default function BookCard({ b, badge }) {
     <Link href={'/book/' + b.id} className="bcard reader-book-card">
       <div className="reader-book-cover">
         <Cover b={b} />
+        {rank != null && <span className={'rank-badge' + (rank <= 3 ? ' r' + rank : '')} aria-label={'Rank ' + rank}>{rank}</span>}
         {badge && <span className="reader-book-badge">{badge}</span>}
       </div>
       <div className="reader-book-info">
