@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
 import { supabase } from '@/lib/supabase';
 import { useAuth } from '@/lib/auth';
@@ -36,6 +36,187 @@ function publicationStatus(book) {
   if (value === 'published') return 'Published';
   if (value === 'draft') return 'Draft';
   return 'Unpublished';
+}
+
+
+const WORD_JOURNEY_BADGES = [
+  { at: 5000, label: '5K', name: 'First spark', msg: 'First spark. 5,000 words written.', icon: 'M4 20l4-1 10-10-3-3L5 16z', sparks: 8, confetti: 0, rings: 1, palette: ['#7F77DD', '#AFA9EC'] },
+  { at: 20000, label: '20K', name: 'Building', msg: 'Building momentum. 20,000 words in.', icon: 'M6 4h11a1 1 0 011 1v14a1 1 0 01-1 1H6z M9 8h6 M9 12h6', sparks: 14, confetti: 0, rings: 1, palette: ['#534AB7', '#7F77DD', '#AFA9EC'] },
+  { at: 50000, label: '50K', name: 'Novel', msg: 'Novel length. 50,000 words, a full novel.', icon: 'M4 5a2 2 0 012-2h13v16H6a2 2 0 00-2 2z M8 7h7', sparks: 18, confetti: 12, rings: 1, palette: ['#FAC775', '#D4A017', '#7F77DD'] },
+  { at: 100000, label: '100K', name: 'Epic', msg: 'Epic. 100,000 words and counting.', icon: 'M4 18h16M5 8l4 4 3-6 3 6 4-4-2 10H7z', sparks: 24, confetti: 24, rings: 1, palette: ['#FAC775', '#D4A017', '#5DCAA5', '#7F77DD'] },
+  { at: 250000, label: '250K', name: 'Saga', msg: 'Saga. 250,000 words. Few writers get here.', icon: 'M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z', sparks: 32, confetti: 42, rings: 2, palette: ['#FAC775', '#D4A017', '#5DCAA5', '#F0997B', '#7F77DD'] },
+];
+
+function WordJourneyMilestones({ user }) {
+  const cardRef = useRef(null);
+  const runningRef = useRef(false);
+  const [displayTier, setDisplayTier] = useState(0);
+  const [popTier, setPopTier] = useState(0);
+  const [banner, setBanner] = useState(null);
+
+  useEffect(() => {
+    if (!user) return undefined;
+    let active = true;
+
+    const sleep = (ms) => new Promise((resolve) => window.setTimeout(resolve, ms));
+
+    function celebrate(tier) {
+      const card = cardRef.current;
+      if (!card) return;
+      const badge = card.querySelectorAll('.wj-b')[tier - 1];
+      const icon = badge?.querySelector('.wj-ic');
+      if (!icon) return;
+
+      const milestone = WORD_JOURNEY_BADGES[tier - 1];
+      const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      if (reducedMotion) return;
+
+      const rings = icon.querySelectorAll('.wj-ring');
+      rings.forEach((ring) => ring.classList.remove('go'));
+      void icon.offsetWidth;
+      rings[0]?.classList.add('go');
+      if (milestone.rings > 1) rings[1]?.classList.add('go');
+
+      const cardRect = card.getBoundingClientRect();
+      const iconRect = icon.getBoundingClientRect();
+      const centerX = iconRect.left - cardRect.left + iconRect.width / 2;
+      const centerY = iconRect.top - cardRect.top + iconRect.height / 2;
+      const made = [];
+
+      for (let i = 0; i < milestone.sparks; i += 1) {
+        const spark = document.createElement('span');
+        spark.className = 'wj-sp';
+        spark.style.left = centerX + 'px';
+        spark.style.top = centerY + 'px';
+        const angle = (Math.PI * 2 * i) / milestone.sparks;
+        const distance = 44 + Math.random() * (30 + (tier - 1) * 14);
+        spark.style.setProperty('--x', Math.round(Math.cos(angle) * distance) + 'px');
+        spark.style.setProperty('--y', Math.round(Math.sin(angle) * distance) + 'px');
+        spark.style.background = milestone.palette[i % milestone.palette.length];
+        card.appendChild(spark);
+        made.push(spark);
+      }
+
+      for (let i = 0; i < milestone.confetti; i += 1) {
+        const piece = document.createElement('span');
+        piece.className = 'wj-cf';
+        piece.style.left = Math.random() * 100 + '%';
+        piece.style.background = milestone.palette[i % milestone.palette.length];
+        piece.style.setProperty('--r', Math.random() * 720 - 360 + 'deg');
+        piece.style.animationDuration = 2 + Math.random() * 1.6 + 's';
+        piece.style.animationDelay = Math.random() * 0.8 + 's';
+        card.appendChild(piece);
+        made.push(piece);
+      }
+
+      window.setTimeout(() => made.forEach((element) => element.remove()), 4200);
+      if (tier === 5) {
+        const journeyCard = card.closest('.wj-card') || card;
+        journeyCard.classList.remove('wj-card-flash');
+        void journeyCard.offsetWidth;
+        journeyCard.classList.add('wj-card-flash');
+        window.setTimeout(() => journeyCard.classList.remove('wj-card-flash'), 1250);
+      }
+    }
+
+    async function loadMilestones() {
+      if (!active || runningRef.current) return;
+      runningRef.current = true;
+      try {
+        const { data: sessionData } = await supabase.auth.getSession();
+        const token = sessionData?.session?.access_token;
+        if (!token || !active) return;
+
+        const response = await fetch('/api/writer/milestones', {
+          headers: { Authorization: 'Bearer ' + token },
+          cache: 'no-store',
+        });
+        if (!response.ok) return;
+        const data = await response.json();
+        if (!active) return;
+
+        const seen = Math.max(0, Math.min(5, Number(data.seen) || 0));
+        const unlocked = Math.max(seen, Math.min(5, Number(data.unlocked) || 0));
+        setDisplayTier(seen);
+
+        for (let tier = seen + 1; tier <= unlocked; tier += 1) {
+          if (!active) break;
+          const claimResponse = await fetch('/api/writer/milestones/seen', {
+            method: 'POST',
+            headers: {
+              Authorization: 'Bearer ' + token,
+              'Content-Type': 'application/json',
+            },
+            body: JSON.stringify({ tier }),
+            cache: 'no-store',
+          });
+          const claimData = await claimResponse.json().catch(() => ({}));
+          if (!claimResponse.ok) break;
+
+          if (!claimData.claimed) {
+            if (active) setDisplayTier(Math.max(seen, Math.min(5, Number(claimData.seen) || 0)));
+            break;
+          }
+
+          setDisplayTier(tier);
+          setPopTier(tier);
+          setBanner({ tier, message: WORD_JOURNEY_BADGES[tier - 1].msg });
+          window.setTimeout(() => setPopTier((current) => current === tier ? 0 : current), 750);
+          celebrate(tier);
+          await sleep(2600);
+        }
+      } catch {
+        // A temporary network failure should not affect earned milestones.
+      } finally {
+        runningRef.current = false;
+      }
+    }
+
+    loadMilestones();
+    const interval = window.setInterval(loadMilestones, 15000);
+    const onFocus = () => loadMilestones();
+    const onVisibility = () => { if (!document.hidden) loadMilestones(); };
+    window.addEventListener('focus', onFocus);
+    document.addEventListener('visibilitychange', onVisibility);
+
+    return () => {
+      active = false;
+      window.clearInterval(interval);
+      window.removeEventListener('focus', onFocus);
+      document.removeEventListener('visibilitychange', onVisibility);
+    };
+  }, [user]);
+
+  return (
+    <div className="wj-milestones" ref={cardRef}>
+      <div className="wj-badges" id="wjBadges" aria-label="Published word milestones">
+        {WORD_JOURNEY_BADGES.map((milestone, index) => {
+          const tier = index + 1;
+          const earned = displayTier >= tier;
+          return (
+            <div
+              className={'wj-b t' + tier + (earned ? ' on' : '') + (popTier === tier ? ' pop' : '')}
+              key={milestone.at}
+              aria-label={milestone.label + ' words, ' + milestone.name + (earned ? ', unlocked' : ', locked')}
+            >
+              <div className="wj-ic">
+                <span className="wj-ring" />
+                <span className="wj-ring r2" />
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d={milestone.icon} /></svg>
+              </div>
+              <p>{milestone.label}</p>
+              <span className="wj-n">{milestone.name}</span>
+            </div>
+          );
+        })}
+      </div>
+      {banner && (
+        <div className={'wj-banner ' + (banner.tier >= 3 ? 'hi' : 'lo')} role="status" aria-live="polite">
+          Milestone unlocked: {banner.message}
+        </div>
+      )}
+    </div>
+  );
 }
 
 function Dashboard() {
@@ -144,11 +325,12 @@ function Dashboard() {
           <div className="stat"><span>Published words</span><b>{publishedWords === null ? '—' : fmtNum(publishedWords)}</b><small>Your writing so far</small></div>
         </div>
 
-        <div className="card">
+        <div className="card wj-card">
           <div className="stack"><span className="eyebrow">Every word counts</span><h2>Your Word Journey</h2></div>
           <div className="journey-row"><span className="journey-big">{publishedWords === null ? '—' : fmtNum(publishedWords)}</span><span className="journey-next">{nextMilestone ? 'Next milestone ' + fmtNum(nextMilestone) : publishedWords === null ? 'Milestone loading' : '1M+ milestone reached'}</span></div>
           <div className="bar" role="progressbar" aria-label="Published words toward next milestone" aria-valuemin="0" aria-valuemax="100" aria-valuenow={Math.round(journeyProgress)}><i style={{ width: journeyProgress + '%' }} /></div>
           <span className="sub small-sub">{publishedWords === null ? 'Your published word count is loading.' : nextMilestone ? fmtNum(Math.max(0, nextMilestone - publishedWords)) + ' words to go. Only published chapters count toward your milestone.' : 'You have passed the listed milestones. Keep writing.'}</span>
+          <WordJourneyMilestones user={user} />
         </div>
 
         <div className="card earn">

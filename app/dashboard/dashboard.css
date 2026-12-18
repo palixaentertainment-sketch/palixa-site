@@ -195,3 +195,51 @@ body:has(.ad) { padding-bottom:0; background:var(--bg); color:var(--fg); }
   border-color: var(--brand-secondary) !important;
   color: var(--brand-secondary-text) !important;
 }
+
+
+/* Word Journey milestone badges and one-time celebrations. */
+.ad .wj-card { position:relative; overflow:hidden; }
+.ad .wj-milestones { position:relative; z-index:1; }
+.ad .wj-badges { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:4px; margin-top:18px; }
+.ad .wj-b { min-width:0; text-align:center; }
+.ad .wj-ic {
+  position:relative; width:46px; height:46px; margin:0 auto 6px; border-radius:50%;
+  display:flex; align-items:center; justify-content:center;
+  border:1.5px dashed var(--line); color:var(--muted); transition:background .3s,color .3s;
+}
+.ad .wj-ic svg { width:21px; height:21px; fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; stroke-linejoin:round; }
+.ad .wj-b.on .wj-ic { border:none; color:#fff; }
+.ad .wj-b.t1.on .wj-ic { background:#7F77DD; }
+.ad .wj-b.t2.on .wj-ic { background:#534AB7; }
+.ad .wj-b.t3.on .wj-ic,.ad .wj-b.t4.on .wj-ic,.ad .wj-b.t5.on .wj-ic { background:#D4A017; color:#412402; }
+.ad .wj-b.t4.on .wj-ic { box-shadow:0 0 0 3px var(--s1),0 0 0 5px #D4A017; }
+.ad .wj-b.t5.on .wj-ic { box-shadow:0 0 0 3px var(--s1),0 0 0 5px #D4A017,0 0 0 8px var(--s1),0 0 0 9.5px #FAC775; }
+.ad .wj-b p { margin:0; font-size:13px; font-weight:600; color:var(--text); }
+.ad .wj-b .wj-n { display:block; margin-top:2px; font-size:11px; line-height:1.2; color:var(--muted); overflow-wrap:anywhere; }
+.ad .wj-b.pop .wj-ic { animation:wjPop .7s cubic-bezier(.2,1.5,.4,1); }
+@keyframes wjPop { 0% { transform:scale(.4); } 100% { transform:scale(1); } }
+.ad .wj-ring { position:absolute; inset:-3px; border-radius:50%; border:2px solid #D4A017; opacity:0; pointer-events:none; }
+.ad .wj-ring.go { animation:wjRing 1s ease-out forwards; }
+.ad .wj-ring.r2.go { animation-delay:.25s; }
+@keyframes wjRing { 0% { transform:scale(1); opacity:.9; } 100% { transform:scale(2.3); opacity:0; } }
+.ad .wj-banner { margin-top:16px; border-radius:10px; padding:12px 14px; font-size:14px; font-weight:500; line-height:1.4; animation:wjSlide .5s; }
+.ad .wj-banner.lo { background:rgba(127,119,221,.18); color:#CECBF6; }
+.ad .wj-banner.hi { background:#FAEEDA; color:#412402; }
+@keyframes wjSlide { 0% { transform:translateY(8px); opacity:0; } 100% { transform:none; opacity:1; } }
+.ad .wj-sp { position:absolute; width:6px; height:6px; margin:-3px 0 0 -3px; border-radius:50%; opacity:0; z-index:3; animation:wjBurst 1s ease-out forwards; pointer-events:none; }
+@keyframes wjBurst { 0% { transform:translate(0,0) scale(1); opacity:1; } 100% { transform:translate(var(--x),var(--y)) scale(.2); opacity:0; } }
+.ad .wj-cf { position:absolute; top:-14px; width:7px; height:11px; border-radius:1px; opacity:0; z-index:3; animation:wjFall linear forwards; pointer-events:none; }
+@keyframes wjFall { 0% { opacity:1; transform:translateY(0) rotate(0); } 100% { opacity:1; transform:translateY(460px) rotate(var(--r)); } }
+.ad .wj-card-flash { animation:wjFlash 1.2s ease-out; }
+@keyframes wjFlash { 0% { box-shadow:0 0 0 3px #D4A017; } 100% { box-shadow:0 0 0 3px rgba(212,160,23,0); } }
+:root[data-theme="light"] .ad .wj-banner.lo { color:#3C3489; }
+@media(max-width:380px) {
+  .ad .wj-ic { width:40px; height:40px; }
+  .ad .wj-ic svg { width:18px; height:18px; }
+  .ad .wj-b p { font-size:12px; }
+  .ad .wj-b .wj-n { font-size:10px; }
+}
+@media(prefers-reduced-motion:reduce) {
+  .ad .wj-sp,.ad .wj-cf { display:none; }
+  .ad .wj-b.pop .wj-ic,.ad .wj-ring.go,.ad .wj-banner,.ad .wj-card-flash { animation:none; }
+}
