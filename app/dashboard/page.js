@@ -111,10 +111,11 @@ function WordJourneyMilestones({ user }) {
 
       window.setTimeout(() => made.forEach((element) => element.remove()), 4200);
       if (tier === 5) {
-        card.classList.remove('wj-card-flash');
-        void card.offsetWidth;
-        card.classList.add('wj-card-flash');
-        window.setTimeout(() => card.classList.remove('wj-card-flash'), 1250);
+        const journeyCard = card.closest('.wj-card') || card;
+        journeyCard.classList.remove('wj-card-flash');
+        void journeyCard.offsetWidth;
+        journeyCard.classList.add('wj-card-flash');
+        window.setTimeout(() => journeyCard.classList.remove('wj-card-flash'), 1250);
       }
     }
 
