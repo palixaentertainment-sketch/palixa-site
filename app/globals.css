@@ -5965,3 +5965,5 @@ body:has(.login-page) .auth-page-shell {
   .top-ranked-list-item { grid-template-columns:2.2rem 3.7rem minmax(0,1fr) auto; gap:1rem; padding:.85rem .25rem; }
   .top-ranked-list-cover { width:3.7rem; }
 }
+
+.top-ranked-home-new { display:inline-block; margin:.28rem 0 0 .18rem; }
