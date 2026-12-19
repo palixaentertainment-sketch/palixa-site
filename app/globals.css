@@ -5976,17 +5976,17 @@ body:has(.login-page) .auth-page-shell {
   left: 0;
   bottom: 2px;
   z-index: 0;
-  width: 38px;
+  width: 64px;
   overflow: hidden;
-  font-size: 48px;
+  font-size: 150px;
   font-weight: 800;
-  line-height: 1;
-  letter-spacing: -3px;
+  line-height: 0.8;
+  letter-spacing: -10px;
   color: #7c3aed;
 }
 .rank-cover {
   position: absolute;
-  left: 34px;
+  left: 52px;
   bottom: 0;
   z-index: 1;
   width: 104px;
@@ -5995,7 +5995,7 @@ body:has(.login-page) .auth-page-shell {
   border-radius: 8px;
 }
 .rank-info {
-  margin: 8px 0 0 34px;
+  margin: 8px 0 0 52px;
   width: 104px;
 }
 .rank-title {
@@ -6020,8 +6020,8 @@ body:has(.login-page) .auth-page-shell {
 .trending .pill-ongoing { background: #e1f5e9; color: #17633b; font-weight: 600; }
 .trending .pill-completed { background: #e3effb; color: #205c91; font-weight: 600; }
 .rank-item.wide { width: 176px; }
-.rank-item.wide .rank-cover { left: 46px; }
-.rank-item.wide .rank-info { margin-left: 46px; width: 112px; }
+.rank-item.wide .rank-cover { left: 52px; }
+.rank-item.wide .rank-info { margin-left: 52px; width: 112px; }
 :root[data-theme="dark"] .trending {
   background: var(--surface, #0f0b1a);
   color: var(--fg, #fff);
