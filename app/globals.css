@@ -3445,3 +3445,103 @@ html.palixia-standalone .get-app-trigger, html.palixia-standalone .get-app-mobil
 @media (prefers-reduced-motion: reduce) {
   .profile-menu * { transition: none !important; }
 }
+
+
+/* Homepage Trending Now — ranked cover row */
+.trending {
+  background: #0f0b1f;
+  padding: 16px 0 16px 16px;
+  font-family: inherit;
+}
+.trending-kicker {
+  margin: 0 0 2px;
+  font-size: 11px;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  color: #a78bfa;
+}
+.trending-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  padding-right: 16px;
+  margin-bottom: 14px;
+}
+.trending-title {
+  margin: 0;
+  font-size: 22px;
+  font-weight: 700;
+  color: #fff;
+}
+.see-all {
+  font-size: 14px;
+  font-weight: 600;
+  color: #a78bfa;
+  text-decoration: none;
+}
+.rank-list {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+  padding-right: 16px;
+}
+.rank-list::-webkit-scrollbar { display: none; }
+.rank-item {
+  flex: 0 0 auto;
+  width: 158px;
+  scroll-snap-align: start;
+}
+.rank-top {
+  position: relative;
+  height: 150px;
+}
+.rank-num {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  font-size: 150px;
+  font-weight: 800;
+  line-height: 0.8;
+  letter-spacing: -10px;
+  color: #fff;
+}
+.rank-cover {
+  position: absolute;
+  left: 52px;
+  bottom: 0;
+  z-index: 1;
+  width: 104px;
+  height: 150px;
+  object-fit: cover;
+  border-radius: 8px;
+}
+.rank-info {
+  margin: 8px 0 0 52px;
+  width: 104px;
+}
+.rank-title {
+  margin: 0 0 6px;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.25;
+  color: #fff;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.pill {
+  display: inline-block;
+  margin: 0 4px 4px 0;
+  padding: 2px 8px;
+  border-radius: 12px;
+  font-size: 11px;
+}
+.pill-genre { background: #241d3d; color: #c9c3e6; }
+.pill-ongoing { background: #143d26; color: #7ee2a8; font-weight: 600; }
+.pill-completed { background: #12304f; color: #8ec5f5; font-weight: 600; }
+.rank-item.wide { width: 200px; }
+.rank-item.wide .rank-cover { left: 94px; }
+.rank-item.wide .rank-info { margin-left: 94px; }
