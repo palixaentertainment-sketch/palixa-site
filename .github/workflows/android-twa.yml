@@ -1,0 +1,71 @@
+name: Build Palixia Android TWA
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - feat/palixia-android-twa
+    paths:
+      - "android-twa/**"
+      - ".github/workflows/android-twa.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  build-debug-apk:
+    name: Build debug APK
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: android-twa
+
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Download Palixia brand icon
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y imagemagick
+          curl --fail --silent --show-error --location \
+            https://palixia.com/brand/icon-512.png \
+            --output /tmp/palixia-icon.png
+          for spec in "mdpi:48" "hdpi:72" "xhdpi:96" "xxhdpi:144" "xxxhdpi:192"; do
+            density="\${spec%%:*}"
+            pixels="\${spec##*:}"
+            mkdir -p "app/src/main/res/mipmap-\${density}"
+            convert /tmp/palixia-icon.png -resize "\${pixels}x\${pixels}" \
+              "app/src/main/res/mipmap-\${density}/ic_launcher.png"
+          done
+
+      - name: Build APK
+        uses: gradle/gradle-build-action@v3
+        with:
+          build-root-directory: android-twa
+          gradle-version: "8.9"
+          arguments: assembleDebug
+
+      - name: Report debug signing fingerprint
+        working-directory: android-twa
+        shell: bash
+        run: |
+          echo "## Debug signing certificate" >> "$GITHUB_STEP_SUMMARY"
+          echo 'Use this SHA-256 fingerprint only for the debug package com.palixia.app.debug.' >> "$GITHUB_STEP_SUMMARY"
+          keytool -list -v -keystore "$HOME/.android/debug.keystore" \
+            -alias androiddebugkey -storepass android -keypass android \
+            | grep "SHA256:" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload debug APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: palixia-android-debug-apk
+          path: android-twa/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
+          retention-days: 14
