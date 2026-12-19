@@ -115,7 +115,7 @@ export default function ShortStoryCompetitionPage() {
           <h2>Your story stays yours</h2>
           <p>You keep full rights to your story. Entering doesn't transfer ownership to Palixia.</p>
           <h3>How we judge</h3>
-          <p>Eligible entries will be considered for originality, voice and craft. Reader reactions are not a substitute for the quality of the story.</p>
+          <p>Eligible entries will be considered for originality, voice and craft.</p>
           <h3>How the prize is paid</h3>
           <p>Palixia will contact the winning writer directly after the announcement to arrange payment. Payment details and timing will be confirmed with the winner.</p>
         </section>
