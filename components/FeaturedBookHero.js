@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
+import Image from 'next/image';
 import Cover from '@/components/Cover';
 import { supabase } from '@/lib/supabase';
 import { useAuth } from '@/lib/auth';
@@ -100,9 +101,25 @@ export default function FeaturedBookHero({ books = [] }) {
         onTouchStart={() => setPaused(true)}
         onTouchEnd={() => setPaused(false)}
       >
-        {books.map((item) => (
+        {books.map((item, index) => (
           <article className="home-featured-slide" key={item.id}>
-            {item.cover_url && <img className="home-featured-backdrop" src={item.cover_url} alt="" aria-hidden="true" />}
+            {item.cover_url && (
+              /^https:\/\/[^/]+\.supabase\.co\/storage\/v1\//i.test(item.cover_url) ? (
+                <Image
+                  className="home-featured-backdrop"
+                  src={item.cover_url}
+                  alt=""
+                  aria-hidden="true"
+                  fill
+                  sizes="100vw"
+                  quality={45}
+                  priority={index === 0}
+                />
+              ) : (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img className="home-featured-backdrop" src={item.cover_url} alt="" aria-hidden="true" loading="lazy" decoding="async" />
+              )
+            )}
             <div className="home-featured-copy">
               <span className="home-featured-tag">{item.genre_name || 'Featured story'}</span>
               <h2>{formatBookTitle(item.title)}</h2>
