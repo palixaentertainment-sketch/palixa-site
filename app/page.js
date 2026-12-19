@@ -207,7 +207,7 @@ export default function Home() {
       () => supabase.from('book_cards').select(BOOK_CARD_FIELDS).order('reads', { ascending: false }).limit(40),
       (pickData) => {
         setReaderPicks(pickData);
-        setData({ trending: pickData.slice(0, 10) });
+        setData({ trending: pickData.slice(0, 8) });
         setFailed(false);
       });
     loadOptional('Romance books',
@@ -469,31 +469,9 @@ export default function Home() {
       </div>
 
       {data && data.trending.length > 0 && (
-        <section className="trending">
-          <p className="trending-kicker">What readers are into</p>
-          <div className="trending-head">
-            <h2 className="trending-title">Trending now</h2>
-            <Link href="/discover?sort=most_read" className="see-all">See all</Link>
-          </div>
-          <div className="rank-list">
-            {data.trending.slice(0, 10).map((b, index) => {
-              const rank = index + 1;
-              const completed = String(b.story_status || '').toLowerCase() === 'completed';
-              return (
-                <article className={rank === 10 ? 'rank-item wide' : 'rank-item'} key={b.id}>
-                  <div className="rank-top">
-                    <span className="rank-num">{rank}</span>
-                    <img className="rank-cover" src={b.cover_url} alt={b.title} loading="lazy" />
-                  </div>
-                  <div className="rank-info">
-                    <h3 className="rank-title">{b.title}</h3>
-                    <span className="pill pill-genre">{b.genre_name || 'Story'}</span>
-                    <span className={completed ? 'pill pill-completed' : 'pill pill-ongoing'}>{completed ? 'Completed' : 'Ongoing'}</span>
-                  </div>
-                </article>
-              );
-            })}
-          </div>
+        <section className="home-shelf-section home-trending">
+          <div className="sechead"><div><span className="home-section-kicker">WHAT READERS ARE INTO</span><h2 className="h2">🔥 Trending now</h2></div><Link href="/discover?sort=most_read">See all</Link></div>
+          <div className="shelf home-book-shelf">{data.trending.map((b, index) => <BookCard key={b.id} b={b} rank={index < 10 ? index + 1 : null} />)}</div>
         </section>
       )}
 
