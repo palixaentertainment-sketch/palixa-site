@@ -20,7 +20,7 @@
 .ps p{margin:0 0 1rem}
 .ps-lead{font-size:1.15rem;color:var(--ps-muted);max-width:36rem}
 .ps .btn{display:inline-flex;align-items:center;justify-content:center;font:700 1rem var(--ps-sans);padding:.85rem 1.4rem;border-radius:999px;border:2px solid transparent;text-decoration:none;cursor:pointer;min-height:48px}
-.ps .ps .ps-hero{margin-top:.75rem}
+.ps .ps-hero{margin-top:.75rem}
 .ps .ps-banner{display:block;width:100%;height:auto;border-radius:1.25rem;background:#2a1252}
 .ps .ps-info{text-align:center;padding:1.25rem .25rem 0}
 .ps .ps-hook{font:700 1.4rem var(--ps-serif);margin:0 0 .75rem;color:var(--ps-ink)}
