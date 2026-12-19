@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
-import './palixia-contest.css';
+import '../palixia-contest.css';
 
 const OPENS = new Date(2027, 0, 7);
 const CLOSES = new Date(2027, 1, 8);
