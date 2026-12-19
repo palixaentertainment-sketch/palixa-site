@@ -608,9 +608,7 @@ export default function Home() {
                 <article className={rank === 10 ? 'rank-item wide' : 'rank-item'} key={b.id}>
                   <div className="rank-top">
                     <span className="rank-num">{rank}</span>
-                    <Link href={'/book/' + b.id} aria-label={'Open ' + b.title}>
-                      <img className="rank-cover" src={b.cover_url || '/placeholder-book.png'} alt={b.title} loading="lazy" />
-                    </Link>
+                    <img className="rank-cover" src={b.cover_url} alt={b.title} loading="lazy" />
                   </div>
                   <div className="rank-info">
                     <h3 className="rank-title">{b.title}</h3>
