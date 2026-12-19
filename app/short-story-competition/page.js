@@ -61,14 +61,24 @@ export default function ShortStoryCompetitionPage() {
     <main className="ps">
       <div className="ps-wrap">
         <div className="ps-hero">
-          <p className="ps-kicker">January Short Story Competition</p>
-          <h1>Write one story. Win <b>$100.</b></h1>
-          <p className="ps-sub">Open to all writers, all genres. Free to enter.</p>
-          <div className="ps-count" aria-live="polite">
-            <span className="n">{contest.days === null ? '—' : contest.days}</span>
-            <span className="l">{countdownLabel}</span>
+          <img
+            className="ps-banner"
+            src="/images/january-short-stories.webp"
+            alt="January Short Stories, Palixia Short Story Competition, first place $100 USD"
+            width="1200"
+            height="800"
+          />
+          <div className="ps-info">
+            <p className="ps-hook">Have a story worth sharing?</p>
+            <div className="ps-count" aria-live="polite">
+              <span className="n">{contest.days === null ? '—' : contest.days}</span>
+              <span className="l">{countdownLabel}</span>
+            </div>
+            <div className="ps-btns">
+              <a className="btn solid" id="ps-hero-cta" href="#ps-how" onClick={scrollToEntry}>How to enter</a>
+              <Link className="btn outline" href="/signup">Join Palixia free</Link>
+            </div>
           </div>
-          <a className="btn primary" id="ps-hero-cta" href="#ps-how" onClick={scrollToEntry}>How to enter</a>
         </div>
 
         <section className="ps-first">
