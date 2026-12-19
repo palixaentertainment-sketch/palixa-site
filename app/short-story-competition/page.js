@@ -61,8 +61,8 @@ export default function ShortStoryCompetitionPage() {
     <main className="ps">
       <div className="ps-wrap">
         <div className="ps-hero">
-          <h1>Write one story. Win <b>$100.</b></h1>
-          <p>Palixia's January Short Story Competition is open to writers anywhere in the world. Bring one original story, 1,000 to 5,000 words, and let readers find it.</p>
+          <h1>Palixia January Short Story Competition</h1>
+          <p>Have a story worth sharing?</p>
           <div className="ps-count" aria-live="polite">
             <span className="n">{contest.days === null ? '—' : contest.days}</span>
             <span className="l">{countdownLabel}</span>
