@@ -20,18 +20,18 @@
 .ps p{margin:0 0 1rem}
 .ps-lead{font-size:1.15rem;color:var(--ps-muted);max-width:36rem}
 .ps .btn{display:inline-block;font:700 1rem var(--ps-sans);padding:.85rem 1.4rem;border-radius:999px;border:2px solid transparent;text-decoration:none;cursor:pointer;min-height:44px}
-/* Hero */
-.ps-hero{background:radial-gradient(circle at 20% 0%,#4a2299 0%,#2a1252 60%,#1b0b38 100%);color:var(--ps-cover-ink);border-radius:1.5rem;padding:1.5rem 1.25rem;margin-top:.75rem;box-shadow:0 14px 30px -16px rgba(42,18,82,.6)}
-.ps .ps-kicker{color:#d8cbf0;font-size:.95rem;margin:0 0 .5rem}
-.ps-hero h1{font-size:clamp(2.2rem,9vw,3.4rem);font-weight:700;line-height:1.05}
-.ps-hero h1 b{color:var(--ps-gold);font-weight:900}
-.ps .ps-sub{color:#cfc3ea;margin:.6rem 0 0}
-.ps-count{display:flex;align-items:baseline;gap:.6rem;margin:1.1rem 0 1.25rem}
-.ps-count .n{font:700 2.5rem/1 var(--ps-serif)}
-.ps-count .l{color:#cfc3ea}
-.ps .btn.primary{background:var(--ps-gold);color:#2a1252}
-.ps .btn.ghost{border-color:rgba(255,255,255,.4);color:var(--ps-cover-ink)}
+/* Hero banner and live actions */
+.ps-hero{margin-top:.75rem}
+.ps-banner{display:block;width:100%;height:auto;border-radius:1.25rem;background:#2a1252}
+.ps-info{text-align:center;padding:1.25rem .25rem 0;color:var(--ps-ink)}
+.ps .ps-hook{font:700 1.4rem var(--ps-serif);margin:0 0 .75rem;color:var(--ps-ink)}
+.ps-count{display:flex;justify-content:center;align-items:baseline;gap:.6rem;margin:0 0 1.1rem}
+.ps-count .n{font:700 2.6rem/1 var(--ps-serif);color:var(--ps-brand)}
+.ps-count .l{color:var(--ps-muted);max-width:13rem;text-align:left}
+.ps-btns{display:flex;flex-wrap:wrap;gap:.75rem;justify-content:center}
 .ps .btn.solid{background:var(--ps-brand);color:var(--ps-brand-ink)}
+.ps .btn.outline{border-color:var(--ps-line);color:var(--ps-ink);background:transparent}
+@media (min-width:700px){.ps-banner{border-radius:1.5rem}}
 .ps-first{border-top:0;padding-top:2rem}
 .ps dl.facts{display:grid;grid-template-columns:1fr 1fr;margin:0}
 .ps .facts div{padding:1rem 0;border-bottom:1px solid var(--ps-line)}
