@@ -12,7 +12,15 @@ const emptyBook = () => ({
   complete_book_url: '',
 });
 
+const steps = [
+  { title: 'Publishing house', description: 'Tell us about your publishing company.' },
+  { title: 'Representative', description: 'Who should we contact about the application?' },
+  { title: 'Book selections', description: 'Choose up to three titles for the proposed pilot.' },
+  { title: 'Rights and confirmation', description: 'Review the declarations before submitting.' },
+];
+
 export default function PublisherApplicationForm() {
+  const [step, setStep] = useState(0);
   const [publisher, setPublisher] = useState({
     publisher_name: '',
     country: '',
@@ -47,11 +55,29 @@ export default function PublisherApplicationForm() {
     if (books.length > 1) setBooks((current) => current.filter((_, i) => i !== index));
   }
 
+  function goNext(event) {
+    event.preventDefault();
+    const section = document.getElementById(`publisher-form-step-${step}`);
+    const fields = section?.querySelectorAll('input, textarea, select') || [];
+    for (const field of fields) {
+      if (!field.checkValidity()) {
+        field.reportValidity();
+        return;
+      }
+    }
+    setError('');
+    setStep((current) => Math.min(current + 1, steps.length - 1));
+  }
+
+  function goBack() {
+    setError('');
+    setStep((current) => Math.max(current - 1, 0));
+  }
+
   async function submit(event) {
     event.preventDefault();
     setError('');
 
-    // Quietly discard bot submissions caught by the hidden honeypot field.
     if (faxNumber.trim()) {
       setSubmitted(true);
       return;
@@ -67,6 +93,7 @@ export default function PublisherApplicationForm() {
     }
     if (books.some((book) => !book.title.trim() || !book.author_name.trim() || !book.synopsis.trim())) {
       setError('Please complete the title, author and synopsis for each book you are submitting.');
+      setStep(2);
       return;
     }
 
@@ -123,8 +150,18 @@ export default function PublisherApplicationForm() {
 
   return (
     <form className="publisher-form stack" onSubmit={submit}>
-      <div className="publisher-form-section">
-        <div className="publisher-form-section-head"><span>01</span><div><h3>Publishing house</h3><p>Tell us which publishing house is applying.</p></div></div>
+      <div className="publisher-form-progress" aria-label={`Step ${step + 1} of ${steps.length}`}>
+        <div className="publisher-progress-meta"><span>APPLICATION</span><strong>STEP {String(step + 1).padStart(2, '0')} OF 04</strong></div>
+        <div className="publisher-progress-track"><span style={{ width: `${((step + 1) / steps.length) * 100}%` }} /></div>
+        <div className="publisher-progress-labels">
+          {steps.map((item, index) => (
+            <span className={index === step ? 'is-current' : index < step ? 'is-complete' : ''} key={item.title}>{item.title}</span>
+          ))}
+        </div>
+      </div>
+
+      <div className="publisher-form-section" id="publisher-form-step-0" hidden={step !== 0}>
+        <div className="publisher-form-section-head"><span>01</span><div><h3>{steps[0].title}</h3><p>{steps[0].description}</p></div></div>
         <div className="publisher-form-grid">
           <label className="publisher-field"><span>Official publishing-house name *</span><input className="in" required minLength={2} maxLength={160} value={publisher.publisher_name} onChange={(e) => updatePublisher('publisher_name', e.target.value)} autoComplete="organization" /></label>
           <label className="publisher-field"><span>Country *</span><input className="in" required minLength={2} maxLength={100} value={publisher.country} onChange={(e) => updatePublisher('country', e.target.value)} autoComplete="country-name" placeholder="e.g. Nigeria" /></label>
@@ -133,8 +170,8 @@ export default function PublisherApplicationForm() {
         </div>
       </div>
 
-      <div className="publisher-form-section">
-        <div className="publisher-form-section-head"><span>02</span><div><h3>Authorised representative</h3><p>Who should Palixia contact about this application?</p></div></div>
+      <div className="publisher-form-section" id="publisher-form-step-1" hidden={step !== 1}>
+        <div className="publisher-form-section-head"><span>02</span><div><h3>{steps[1].title}</h3><p>{steps[1].description}</p></div></div>
         <div className="publisher-form-grid">
           <label className="publisher-field"><span>Full name *</span><input className="in" required minLength={2} maxLength={120} value={publisher.contact_name} onChange={(e) => updatePublisher('contact_name', e.target.value)} autoComplete="name" /></label>
           <label className="publisher-field"><span>Position or job title</span><input className="in" maxLength={120} value={publisher.contact_role} onChange={(e) => updatePublisher('contact_role', e.target.value)} autoComplete="organization-title" /></label>
@@ -143,8 +180,8 @@ export default function PublisherApplicationForm() {
         </div>
       </div>
 
-      <div className="publisher-form-section">
-        <div className="publisher-form-section-head"><span>03</span><div><h3>Books you would like to feature</h3><p>Your publishing house chooses the titles. Add one to three books for the proposed pilot.</p></div></div>
+      <div className="publisher-form-section" id="publisher-form-step-2" hidden={step !== 2}>
+        <div className="publisher-form-section-head"><span>03</span><div><h3>{steps[2].title}</h3><p>{steps[2].description}</p></div></div>
         <div className="publisher-book-submissions">
           {books.map((book, index) => (
             <fieldset className="publisher-book-card" key={index}>
@@ -165,8 +202,8 @@ export default function PublisherApplicationForm() {
         {books.length < 3 && <button className="btn ghost publisher-add-book" type="button" onClick={addBook}>+ Add another title</button>}
       </div>
 
-      <div className="publisher-form-section">
-        <div className="publisher-form-section-head"><span>04</span><div><h3>Rights and confirmation</h3><p>These confirmations allow us to review your application. They do not replace the written partnership agreement.</p></div></div>
+      <div className="publisher-form-section" id="publisher-form-step-3" hidden={step !== 3}>
+        <div className="publisher-form-section-head"><span>04</span><div><h3>{steps[3].title}</h3><p>{steps[3].description}</p></div></div>
         <label className="publisher-check"><input type="checkbox" checked={rightsConfirmed} onChange={(e) => setRightsConfirmed(e.target.checked)} required /><span>I am authorised to submit this application on behalf of the publishing house. The publishing house will confirm its authority to grant the necessary digital permissions before any submitted material is published.</span></label>
         <label className="publisher-check"><input type="checkbox" checked={contactConsent} onChange={(e) => setContactConsent(e.target.checked)} required /><span>I agree that Palixia may use the contact details provided to review this application and communicate with the authorised representative about the proposed partnership.</span></label>
         <p className="fine">Do not upload or email full manuscripts at this stage. If the application progresses, Palixia will agree a suitable way to receive the approved chapters and cover files.</p>
@@ -177,10 +214,15 @@ export default function PublisherApplicationForm() {
       </div>
 
       {error && <p className="msg-err" role="alert">{error}</p>}
-      <div className="publisher-submit-row">
-        <button className="btn publisher-submit" type="submit" disabled={busy}>{busy ? 'Submitting application…' : 'Submit publisher application'}</button>
-        <p className="fine">Submitting an application does not automatically approve a partnership.</p>
+      <div className="publisher-form-navigation">
+        <button className="btn ghost publisher-back" type="button" onClick={goBack} disabled={step === 0}>Back</button>
+        {step < steps.length - 1 ? (
+          <button className="btn publisher-next" type="button" onClick={goNext}>Continue <span aria-hidden="true">→</span></button>
+        ) : (
+          <button className="btn publisher-submit" type="submit" disabled={busy}>{busy ? 'Submitting application…' : 'Submit publisher application'}</button>
+        )}
       </div>
+      <p className="fine publisher-form-footnote">Your progress is kept while you move between steps. Submitting an application does not automatically approve a partnership.</p>
     </form>
   );
 }
