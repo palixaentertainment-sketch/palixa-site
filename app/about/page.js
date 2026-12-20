@@ -3,7 +3,7 @@ import PublishLink from '@/components/PublishLink';
 
 export const metadata = {
   title: 'About Palixia',
-  description: 'Meet Palixia, a free reading and publishing platform for independent stories and the people who love them.',
+  description: 'Palixia is a home for independent writers around the world, championing original intellectual property and creative opportunities.',
 };
 
 export default function About() {
@@ -14,8 +14,9 @@ export default function About() {
       <section className="stack">
         <h2>Stories deserve to find their readers</h2>
         <p>Palixia is an independent reading and publishing platform built around a simple idea: a good story should have the chance to find its audience, wherever it comes from.</p>
+        <p>Palixia is a home for independent writers around the world, with a growing presence across Africa. We champion original intellectual property, support creative initiatives, and build opportunities for writers to create, publish, and reach readers globally.</p>
         <p>Palixia was started by Paul Osula, a writer from Benin City, Nigeria. Like many independent writers, he understood that writing a story is only part of the journey. Finding readers, sharing your work and building an audience can be just as challenging.</p>
-        <p>Palixia grew from that experience into a place where writers can share their work and readers can discover stories beyond the familiar. Palixia is operated as a registered private limited company in Nigeria.</p>
+        <p>Palixia grew from that experience into a place where writers can share their work and readers can discover stories beyond the familiar.</p>
       </section>
 
       <section className="stack">
@@ -30,6 +31,7 @@ export default function About() {
           <li><strong>Access:</strong> Reading on Palixia is free.</li>
           <li><strong>Opportunity:</strong> Publishing a story on Palixia is free.</li>
           <li><strong>Creator rights:</strong> Authors retain ownership of their original work.</li>
+          <li><strong>Originality:</strong> We champion original stories and the intellectual property behind them.</li>
           <li><strong>Discovery:</strong> We want readers to encounter fresh voices and stories from different places.</li>
           <li><strong>Community:</strong> Reading is better when people can share recommendations and thoughtful conversations.</li>
         </ul>
