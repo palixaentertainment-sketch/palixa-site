@@ -47,3 +47,61 @@
 :root:not([data-theme="dark"]) .pp-hero,:root:not([data-theme="dark"]) .pp-cta{background:#321747}
 :root[data-theme="light"] .pp-card{background:#fff}
 @media(min-width:700px){.pp-pitch{margin:1.5rem auto 2rem;border-radius:18px;overflow:hidden;box-shadow:0 10px 40px rgba(0,0,0,.08)}}
+
+
+/* Publisher Partnerships: keep body copy readable against the light page surface. */
+:root:not([data-theme="dark"]) .pp-page,
+:root[data-theme="light"] .pp-page {
+  color:#21172F;
+  background:#F8F5FC;
+}
+:root:not([data-theme="dark"]) .pp-pitch,
+:root[data-theme="light"] .pp-pitch {
+  color:#21172F;
+  background:#F8F5FC;
+}
+:root:not([data-theme="dark"]) .pp-section h2,
+:root[data-theme="light"] .pp-section h2,
+:root:not([data-theme="dark"]) .pp-check,
+:root[data-theme="light"] .pp-check,
+:root:not([data-theme="dark"]) .pp-note b,
+:root[data-theme="light"] .pp-note b,
+:root:not([data-theme="dark"]) .pp-note span,
+:root[data-theme="light"] .pp-note span {
+  color:#21172F;
+}
+:root:not([data-theme="dark"]) .pp-grid b,
+:root[data-theme="light"] .pp-grid b,
+:root:not([data-theme="dark"]) .pp-questions summary,
+:root[data-theme="light"] .pp-questions summary {
+  color:#21172F;
+}
+:root:not([data-theme="dark"]) .pp-stat-label,
+:root[data-theme="light"] .pp-stat-label,
+:root:not([data-theme="dark"]) .pp-grid span,
+:root[data-theme="light"] .pp-grid span,
+:root:not([data-theme="dark"]) .pp-step span,
+:root[data-theme="light"] .pp-step span,
+:root:not([data-theme="dark"]) .pp-questions details p,
+:root[data-theme="light"] .pp-questions details p {
+  color:#625875;
+}
+:root[data-theme="dark"] .pp-page,
+:root[data-theme="dark"] .pp-pitch {
+  color:#F6F3FF;
+  background:#0F0B1A;
+}
+:root[data-theme="dark"] .pp-section h2,
+:root[data-theme="dark"] .pp-check,
+:root[data-theme="dark"] .pp-grid b,
+:root[data-theme="dark"] .pp-note b,
+:root[data-theme="dark"] .pp-note span,
+:root[data-theme="dark"] .pp-questions summary {
+  color:#F6F3FF;
+}
+:root[data-theme="dark"] .pp-stat-label,
+:root[data-theme="dark"] .pp-grid span,
+:root[data-theme="dark"] .pp-step span,
+:root[data-theme="dark"] .pp-questions details p {
+  color:#B9AFCB;
+}
