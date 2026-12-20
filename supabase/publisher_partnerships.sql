@@ -15,6 +15,7 @@ create table if not exists public.publisher_applications (
   book_submissions jsonb not null check (
     jsonb_typeof(book_submissions) = 'array'
     and jsonb_array_length(book_submissions) between 1 and 3
+    and pg_column_size(book_submissions) <= 20000
   ),
   rights_confirmed boolean not null default false check (rights_confirmed = true),
   contact_consent boolean not null default false check (contact_consent = true),
