@@ -1,0 +1,17 @@
+.ppa-formpage{max-width:430px;min-height:100vh;margin:0 auto;display:flex;flex-direction:column;background:var(--bg);color:var(--fg)}
+.ppa-formbody{flex:1;padding:24px 20px}
+.ppa-progress{display:flex;gap:6px;margin-bottom:10px}
+.ppa-progress span{flex:1;height:4px;border-radius:2px;background:var(--line)}
+.ppa-progress .on{background:var(--accent)}
+.ppa-step-label{margin:0 0 14px;font-size:13px;color:var(--muted)}
+.ppa-formbody>h1{margin:0 0 20px;font-family:'Fraunces',Georgia,serif;font-weight:600;font-size:26px;line-height:1.15;color:var(--fg)}
+.ppa-formpage .publisher-form{display:flex;flex-direction:column;gap:18px}
+.ppa-formpage .publisher-form-section{padding:0;border:0;background:transparent;box-shadow:none}
+.ppa-formpage .publisher-form-section-head{margin-bottom:14px}
+.ppa-formpage .publisher-field{margin-bottom:14px}
+.ppa-formpage .publisher-field .in{width:100%;min-height:52px;border:1.5px solid var(--line);border-radius:12px;background:var(--surface);padding:12px 14px;color:var(--fg);font:400 16px var(--body)}
+.ppa-formpage .publisher-field textarea.in{min-height:96px}
+.ppa-formpage .publisher-field .in:focus{outline:3px solid var(--soft);border-color:var(--accent)}
+.ppa-formpage .publisher-submit-row{position:sticky;bottom:0;padding:14px 0 20px;border-top:1px solid var(--line);background:var(--bg)}
+.ppa-formpage .publisher-submit{display:flex;align-items:center;justify-content:center;width:100%;height:52px;border:0;border-radius:14px;background:var(--brand);color:#fff;font:600 16px var(--body)}
+.ppa-formpage .publisher-submit-row .fine{margin:10px 0 0;text-align:center;font-size:12px;color:var(--muted)}

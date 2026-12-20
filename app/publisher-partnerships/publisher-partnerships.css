@@ -1,0 +1,49 @@
+/* Publisher Partnerships — exact supplied layout, using Palixia theme colours only. */
+.pp-page{width:100%;padding:0 0 2rem;color:var(--fg);background:var(--bg)}
+.pp-pitch{max-width:430px;margin:0 auto;background:var(--bg);padding-bottom:1px}
+.pp-hero{background:#1E1238;padding:32px 20px 52px;color:#fff}
+.pp-tag{margin:0 0 10px;font-size:12px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:#C4B5FD}
+.pp-hero h1{margin:0 0 14px;font-family:'Fraunces',Georgia,serif;font-weight:600;font-size:36px;line-height:1.1;color:#fff}
+.pp-hero>p:not(.pp-tag){margin:0 0 24px;font-size:16px;line-height:1.5;color:#DDD3F7}
+.pp-btn{display:flex;align-items:center;justify-content:center;gap:8px;min-height:52px;border:0;border-radius:14px;background:var(--pp-button);color:var(--pp-button-text);font-weight:600;font-size:16px;text-decoration:none;padding:0 16px}
+.pp-hero-btn{background:var(--gold);color:#1E1238}
+.pp-stats{margin:-28px 20px 0;display:grid;grid-template-columns:repeat(3,1fr);gap:8px;position:relative}
+.pp-card{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:16px}
+.pp-stats .pp-card{padding:14px 6px;text-align:center;box-shadow:0 6px 16px rgba(30,18,56,.10)}
+.pp-stat-number{font-family:'Fraunces',Georgia,serif;font-weight:600;font-size:21px;color:var(--accent)}
+.pp-stat-label{font-size:12px;color:var(--muted);margin-top:2px}
+.pp-section{padding:36px 20px 0}
+.pp-eyebrow{font-size:12px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--accent);margin:0 0 8px}
+.pp-section h2,.pp-cta h2{font-family:'Fraunces',Georgia,serif;font-weight:600;font-size:26px;line-height:1.15;margin:0 0 20px;color:var(--fg)}
+.pp-list{display:flex;flex-direction:column;gap:16px}
+.pp-check{display:flex;gap:12px;align-items:flex-start;font-size:15px;line-height:1.45;color:var(--fg)}
+.pp-check-icon{flex:none;width:24px;height:24px;border-radius:50%;background:var(--soft);color:var(--accent);display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:700}
+.pp-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.pp-icon{width:40px;height:40px;border-radius:12px;background:var(--soft);color:var(--accent);display:flex;align-items:center;justify-content:center;font-size:20px}
+.pp-grid b{display:block;font-size:15px;margin:14px 0 4px;color:var(--fg)}
+.pp-grid span{font-size:13px;line-height:1.45;color:var(--muted)}
+.pp-steps{position:relative}
+.pp-steps:before{content:"";position:absolute;left:13px;top:14px;bottom:36px;width:2px;background:var(--line)}
+.pp-step{position:relative;padding-left:44px;padding-bottom:22px;display:flex}
+.pp-step i{position:absolute;left:0;top:0;width:28px;height:28px;border-radius:50%;background:var(--brand);color:#fff;font-style:normal;font-size:13px;font-weight:600;display:flex;align-items:center;justify-content:center}
+.pp-step b{display:block;font-size:16px;margin-bottom:2px;color:var(--fg)}
+.pp-step span{font-size:14px;line-height:1.45;color:var(--muted)}
+.pp-note{margin:36px 20px 0;padding:22px;border-radius:16px;background:var(--soft)}
+.pp-note b{display:block;font-family:'Fraunces',Georgia,serif;font-size:20px;margin-bottom:8px;color:var(--fg)}
+.pp-note span{font-size:14px;line-height:1.5;color:var(--fg)}
+.pp-questions{padding-top:36px}
+.pp-questions h2{margin-bottom:8px}
+.pp-questions details{border-bottom:1px solid var(--line)}
+.pp-questions summary{list-style:none;display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:56px;font-size:15px;font-weight:600;cursor:pointer;color:var(--fg)}
+.pp-questions summary::-webkit-details-marker{display:none}
+.pp-questions summary svg{flex:none;color:var(--muted)}
+.pp-questions details p{margin:0 0 16px;font-size:14px;line-height:1.5;color:var(--muted)}
+.pp-cta{margin:36px 20px 40px;padding:28px 24px;border-radius:20px;background:#1E1238}
+.pp-cta h2{color:#fff;margin-bottom:10px}
+.pp-cta p{margin:0 0 20px;font-size:15px;line-height:1.5;color:#DDD3F7}
+.pp-cta .pp-btn{background:var(--gold);color:#1E1238}
+:root[data-theme="light"] .pp-page{--pp-button:#6D28D9;--pp-button-text:#fff}
+:root[data-theme="dark"] .pp-page{--pp-button:#B79DFA;--pp-button-text:#1A1033}
+:root:not([data-theme="dark"]) .pp-page{--pp-button:#6D28D9;--pp-button-text:#fff}
+:root[data-theme="light"] .pp-card{background:#fff}
+@media(min-width:700px){.pp-pitch{margin:1.5rem auto 2rem;border-radius:18px;overflow:hidden;box-shadow:0 10px 40px rgba(0,0,0,.08)}}
