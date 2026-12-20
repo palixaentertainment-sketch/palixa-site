@@ -5,7 +5,7 @@ import Link from 'next/link';
 import Guard from '@/components/Guard';
 import { supabase } from '@/lib/supabase';
 
-function PublisherApplicationsPanel() {
+function safeHttpUrl(value) {\n  try { const url = new URL(value); return ['http:', 'https:'].includes(url.protocol) ? url.toString() : ''; } catch { return ''; }\n}\n\nfunction PublisherApplicationsPanel() {
   const [applications, setApplications] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
@@ -73,7 +73,7 @@ function PublisherApplicationsPanel() {
                 <p><strong>Representative:</strong> {application.contact_name}{application.contact_role ? ' · ' + application.contact_role : ''}</p>
                 <p><strong>Email:</strong> <a href={'mailto:' + application.contact_email}>{application.contact_email}</a></p>
                 {application.contact_phone && <p><strong>Phone:</strong> {application.contact_phone}</p>}
-                {application.website && <p><strong>Website:</strong> <a href={application.website} target="_blank" rel="noreferrer">{application.website}</a></p>}
+                {application.website && <p><strong>Website:</strong> {safeHttpUrl(application.website) ? <a href={safeHttpUrl(application.website)} target="_blank" rel="noreferrer">{application.website}</a> : application.website}</p>}
               </div>
               <p>{application.description}</p>
               <div className="stack">
@@ -83,7 +83,7 @@ function PublisherApplicationsPanel() {
                     <strong>{book.title}</strong>
                     <span className="fine">by {book.author_name}{book.genre ? ' · ' + book.genre : ''}{book.publication_year ? ' · ' + book.publication_year : ''}</span>
                     <p>{book.synopsis}</p>
-                    {book.complete_book_url && <a href={book.complete_book_url} target="_blank" rel="noreferrer">Official full-book link</a>}
+                    {book.complete_book_url && (safeHttpUrl(book.complete_book_url) ? <a href={safeHttpUrl(book.complete_book_url)} target="_blank" rel="noreferrer">Official full-book link</a> : <span className="fine">Submitted full-book link: {book.complete_book_url}</span>)}
                     <span className="fine">Proposed free preview: {book.proposed_free_chapters || 5} chapters</span>
                   </div>
                 ))}
