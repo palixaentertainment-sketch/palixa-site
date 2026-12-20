@@ -126,17 +126,17 @@ export default function PublisherApplicationForm() {
       <div className="publisher-form-section">
         <div className="publisher-form-section-head"><span>01</span><div><h3>Publishing house</h3><p>Tell us which publishing house is applying.</p></div></div>
         <div className="publisher-form-grid">
-          <label className="publisher-field"><span>Official publishing-house name *</span><input className="in" required maxLength={160} value={publisher.publisher_name} onChange={(e) => updatePublisher('publisher_name', e.target.value)} autoComplete="organization" /></label>
-          <label className="publisher-field"><span>Country *</span><input className="in" required maxLength={100} value={publisher.country} onChange={(e) => updatePublisher('country', e.target.value)} autoComplete="country-name" placeholder="e.g. Nigeria" /></label>
+          <label className="publisher-field"><span>Official publishing-house name *</span><input className="in" required minLength={2} maxLength={160} value={publisher.publisher_name} onChange={(e) => updatePublisher('publisher_name', e.target.value)} autoComplete="organization" /></label>
+          <label className="publisher-field"><span>Country *</span><input className="in" required minLength={2} maxLength={100} value={publisher.country} onChange={(e) => updatePublisher('country', e.target.value)} autoComplete="country-name" placeholder="e.g. Nigeria" /></label>
           <label className="publisher-field publisher-field-full"><span>Official website (optional)</span><input className="in" type="url" maxLength={300} value={publisher.website} onChange={(e) => updatePublisher('website', e.target.value)} placeholder="https://" /></label>
-          <label className="publisher-field publisher-field-full"><span>About your publishing house *</span><textarea className="in" required rows={4} maxLength={1500} value={publisher.description} onChange={(e) => updatePublisher('description', e.target.value)} placeholder="A short introduction to your publishing house, the books you publish and the authors you work with." /></label>
+          <label className="publisher-field publisher-field-full"><span>About your publishing house *</span><textarea className="in" required minLength={20} rows={4} maxLength={1500} value={publisher.description} onChange={(e) => updatePublisher('description', e.target.value)} placeholder="A short introduction to your publishing house, the books you publish and the authors you work with." /></label>
         </div>
       </div>
 
       <div className="publisher-form-section">
         <div className="publisher-form-section-head"><span>02</span><div><h3>Authorised representative</h3><p>Who should Palixia contact about this application?</p></div></div>
         <div className="publisher-form-grid">
-          <label className="publisher-field"><span>Full name *</span><input className="in" required maxLength={120} value={publisher.contact_name} onChange={(e) => updatePublisher('contact_name', e.target.value)} autoComplete="name" /></label>
+          <label className="publisher-field"><span>Full name *</span><input className="in" required minLength={2} maxLength={120} value={publisher.contact_name} onChange={(e) => updatePublisher('contact_name', e.target.value)} autoComplete="name" /></label>
           <label className="publisher-field"><span>Position or job title</span><input className="in" maxLength={120} value={publisher.contact_role} onChange={(e) => updatePublisher('contact_role', e.target.value)} autoComplete="organization-title" /></label>
           <label className="publisher-field"><span>Work email *</span><input className="in" type="email" required maxLength={254} value={publisher.contact_email} onChange={(e) => updatePublisher('contact_email', e.target.value)} autoComplete="email" /></label>
           <label className="publisher-field"><span>Phone number (optional)</span><input className="in" type="tel" maxLength={40} value={publisher.contact_phone} onChange={(e) => updatePublisher('contact_phone', e.target.value)} autoComplete="tel" /></label>
@@ -167,7 +167,7 @@ export default function PublisherApplicationForm() {
 
       <div className="publisher-form-section">
         <div className="publisher-form-section-head"><span>04</span><div><h3>Rights and confirmation</h3><p>These confirmations allow us to review your application. They do not replace the written partnership agreement.</p></div></div>
-        <label className="publisher-check"><input type="checkbox" checked={rightsConfirmed} onChange={(e) => setRightsConfirmed(e.target.checked)} required /><span>I confirm that the publishing house has, or will confirm before launch, the necessary authority to grant Palixia permission to display the book information and agreed preview chapters submitted for review.</span></label>
+        <label className="publisher-check"><input type="checkbox" checked={rightsConfirmed} onChange={(e) => setRightsConfirmed(e.target.checked)} required /><span>I am authorised to submit this application on behalf of the publishing house. The publishing house will confirm its authority to grant the necessary digital permissions before any submitted material is published.</span></label>
         <label className="publisher-check"><input type="checkbox" checked={contactConsent} onChange={(e) => setContactConsent(e.target.checked)} required /><span>I agree that Palixia may use the contact details provided to review this application and communicate with the authorised representative about the proposed partnership.</span></label>
         <p className="fine">Do not upload or email full manuscripts at this stage. If the application progresses, Palixia will agree a suitable way to receive the approved chapters and cover files.</p>
       </div>
