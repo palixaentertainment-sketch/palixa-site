@@ -6054,3 +6054,79 @@ body:has(.login-page) .auth-page-shell {
 @media(prefers-reduced-motion:reduce) {
   .publisher-page * { scroll-behavior:auto !important; transition:none !important; }
 }
+
+
+/* Publisher application: one focused section per step. */
+.publisher-form-progress {
+  display:grid;
+  gap:.7rem;
+  padding:1.15rem 1.2rem;
+  border:1px solid var(--line);
+  border-radius:14px;
+  background:var(--surface);
+}
+.publisher-progress-meta {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:1rem;
+  color:var(--muted);
+  font:600 .7rem var(--mono);
+  letter-spacing:.1em;
+}
+.publisher-progress-meta strong { color:var(--accent); font-weight:700; }
+.publisher-progress-track {
+  height:5px;
+  overflow:hidden;
+  border-radius:99px;
+  background:var(--soft);
+}
+.publisher-progress-track span {
+  display:block;
+  height:100%;
+  border-radius:inherit;
+  background:var(--accent);
+  transition:width .2s ease;
+}
+.publisher-progress-labels {
+  display:grid;
+  grid-template-columns:repeat(4,minmax(0,1fr));
+  gap:.45rem;
+}
+.publisher-progress-labels span {
+  min-width:0;
+  color:var(--muted);
+  font-size:.7rem;
+  line-height:1.35;
+}
+.publisher-progress-labels span.is-current { color:var(--fg); font-weight:750; }
+.publisher-progress-labels span.is-complete { color:var(--accent); }
+.publisher-form-section[hidden] { display:none !important; }
+.publisher-form-navigation {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:.75rem;
+}
+.publisher-form-navigation .btn {
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  gap:.6rem;
+  min-height:48px;
+  padding:.75rem 1.15rem;
+}
+.publisher-form-navigation .publisher-next,
+.publisher-form-navigation .publisher-submit {
+  margin-left:auto;
+}
+.publisher-form-navigation .publisher-back:disabled { visibility:hidden; }
+.publisher-form-footnote { margin:0; }
+@media(max-width:520px) {
+  .publisher-form-progress { padding:1rem; }
+  .publisher-progress-labels { gap:.25rem; }
+  .publisher-progress-labels span { font-size:.62rem; overflow-wrap:anywhere; }
+}
+@media(prefers-reduced-motion:reduce) {
+  .publisher-progress-track span { transition:none; }
+}
