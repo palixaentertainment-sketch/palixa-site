@@ -115,6 +115,7 @@ export default function AccountMenu({ profile, signOut, showInstall, onInstall }
             {admin && <Link className="pm-item" href="/admin/messages"><Icon name="send" />Send Palixia Messages</Link>}
             {admin && <Link className="pm-item" href="/admin/fridays"><Icon name="calendar" />Manage Palixia Fridays</Link>}
             {admin && <Link className="pm-item" href="/admin/newsletter"><Icon name="mail" />Palixia Newsletter</Link>}
+            {admin && <Link className="pm-item" href="/admin/publisher-applications"><Icon name="mail" />Publisher applications</Link>}
           </div>
         </details>
 
