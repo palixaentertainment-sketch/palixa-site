@@ -6054,3 +6054,152 @@ body:has(.login-page) .auth-page-shell {
 @media(prefers-reduced-motion:reduce) {
   .publisher-page * { scroll-behavior:auto !important; transition:none !important; }
 }
+
+
+
+
+/* Publisher Partnerships — use Palixia's live theme tokens in both themes. */
+.publisher-design {
+  --publisher-bg:var(--bg);
+  --publisher-surface:var(--surface);
+  --publisher-surface-raised:var(--surface-2);
+  --publisher-line:var(--line);
+  --publisher-text:var(--fg);
+  --publisher-muted:var(--muted);
+  --publisher-accent:var(--accent);
+  --publisher-accent-soft:var(--soft);
+  --publisher-hero:#241638;
+  --publisher-hero-text:#F6F3FF;
+  --publisher-hero-muted:#D8CBEA;
+  --publisher-hero-eyebrow:#C4B5FD;
+  --publisher-gold:var(--gold);
+  --publisher-gold-text:#21142F;
+  --publisher-shadow:0 6px 16px rgba(20,10,40,.10);
+  background:var(--publisher-bg);
+  color:var(--publisher-text);
+}
+:root[data-theme="dark"] .publisher-design {
+  --publisher-hero:#171025;
+  --publisher-hero-text:#F6F3FF;
+  --publisher-hero-muted:#C8BEDB;
+  --publisher-hero-eyebrow:#C4B5FD;
+  --publisher-gold:#F5C26B;
+  --publisher-gold-text:#1A1033;
+  --publisher-shadow:0 8px 20px rgba(0,0,0,.22);
+}
+:root[data-theme="light"] .publisher-design {
+  --publisher-hero:#2A1A45;
+  --publisher-hero-text:#FFFFFF;
+  --publisher-hero-muted:#E4DCF3;
+  --publisher-hero-eyebrow:#D7C7FF;
+  --publisher-gold:#F5C26B;
+  --publisher-gold-text:#1A1033;
+  --publisher-shadow:0 6px 16px rgba(35,15,65,.10);
+}
+.publisher-design-page { background:var(--publisher-bg); color:var(--publisher-text); }
+.publisher-design-hero { background:var(--publisher-hero); color:var(--publisher-hero-text); }
+.publisher-design-hero h1 { color:var(--publisher-hero-text); }
+.publisher-design-hero .publisher-design-tag { color:var(--publisher-hero-eyebrow); }
+.publisher-design-hero > p:not(.publisher-design-tag) { color:var(--publisher-hero-muted); }
+.publisher-design-button-gold {
+  background:var(--publisher-gold);
+  color:var(--publisher-gold-text);
+}
+.publisher-design-button-gold:hover {
+  background:color-mix(in srgb,var(--publisher-gold) 88%,#000);
+  color:var(--publisher-gold-text);
+}
+.publisher-design-card {
+  border-color:var(--publisher-line);
+  background:var(--publisher-surface);
+  color:var(--publisher-text);
+}
+.publisher-design-stats .publisher-design-card { box-shadow:var(--publisher-shadow); }
+.publisher-design-number { color:var(--publisher-accent); }
+.publisher-design-label,
+.publisher-design-grid span,
+.publisher-design-step span,
+.publisher-design-faq details p { color:var(--publisher-muted); }
+.publisher-design-section h2,
+.publisher-design-form-intro h2 { color:var(--publisher-text); }
+.publisher-design-eyebrow { color:var(--publisher-accent); }
+.publisher-check-icon,
+.publisher-feature-icon {
+  background:var(--publisher-accent-soft);
+  color:var(--publisher-accent);
+}
+.publisher-design-steps:before { background:color-mix(in srgb,var(--publisher-accent) 38%,var(--publisher-line)); }
+.publisher-design-step > i { background:var(--brand); color:#fff; }
+.publisher-design-note {
+  border:1px solid var(--publisher-line);
+  background:var(--publisher-accent-soft);
+}
+.publisher-design-note b { color:var(--publisher-text); }
+.publisher-design-note span { color:var(--publisher-muted); }
+.publisher-design-faq details { border-color:var(--publisher-line); }
+.publisher-design-faq summary { color:var(--publisher-text); }
+.publisher-design-faq summary svg { color:var(--publisher-accent); }
+.publisher-design-cta { background:var(--publisher-hero); }
+.publisher-design-cta h2 { color:#fff; }
+.publisher-design-cta p { color:var(--publisher-hero-muted); }
+.publisher-design-form { background:var(--publisher-bg); }
+.publisher-design-form .publisher-form { background:var(--publisher-bg); }
+.publisher-design-form .publisher-design-eyebrow { color:var(--publisher-accent); }
+.publisher-design-form .publisher-design-step-label { color:var(--publisher-muted); }
+.publisher-design-form .publisher-progress-track { background:var(--publisher-line); }
+.publisher-design-form .publisher-progress-track.is-on { background:var(--publisher-accent); }
+.publisher-design-form .publisher-form-section { background:transparent; }
+.publisher-design-form .publisher-form-section-head h3 { color:var(--publisher-text); }
+.publisher-design-form .publisher-field > span,
+.publisher-design-form .publisher-book-card legend,
+.publisher-design-form .publisher-check { color:var(--publisher-text); }
+.publisher-design-form .publisher-field .in {
+  border-color:var(--publisher-line);
+  background:var(--publisher-surface);
+  color:var(--publisher-text);
+}
+.publisher-design-form .publisher-field .in::placeholder { color:var(--publisher-muted); }
+.publisher-design-form .publisher-field .in:focus {
+  border-color:var(--publisher-accent);
+  outline:3px solid color-mix(in srgb,var(--publisher-accent) 25%,transparent);
+}
+.publisher-design-form .publisher-book-card {
+  border-color:var(--publisher-line);
+  background:var(--publisher-surface);
+}
+.publisher-design-form .publisher-book-note { color:var(--publisher-muted); }
+.publisher-design-form .publisher-add-book,
+.publisher-design-form .publisher-remove-book { color:var(--publisher-accent); }
+.publisher-design-form .publisher-check input { accent-color:var(--brand); }
+.publisher-design-form .publisher-form-navigation {
+  border-color:var(--publisher-line);
+  background:var(--publisher-surface);
+}
+.publisher-design-form .publisher-form-navigation .btn {
+  background:var(--brand);
+  color:#fff;
+}
+.publisher-design-form .publisher-form-navigation .publisher-back {
+  border:1px solid var(--publisher-line);
+  background:var(--publisher-accent-soft);
+  color:var(--publisher-accent);
+}
+.publisher-design-form .publisher-form-footnote {
+  background:var(--publisher-bg);
+  color:var(--publisher-muted);
+}
+.publisher-design-form .publisher-success {
+  border-color:var(--publisher-line);
+  background:var(--publisher-surface);
+  color:var(--publisher-text);
+}
+.publisher-design-form .publisher-success p { color:var(--publisher-muted); }
+.publisher-design-form .publisher-success h3 { color:var(--publisher-text); }
+:root[data-theme="dark"] .publisher-design-form .publisher-success-mark {
+  background:#183a2a;
+  color:#a7e4ba;
+}
+:root[data-theme="light"] .publisher-design-form .publisher-success-mark {
+  background:#e8f5ed;
+  color:#166534;
+}
