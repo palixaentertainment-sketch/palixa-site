@@ -52,6 +52,7 @@ export default function Providers({ children }) {
                 <Link href="/roadmap">Development Roadmap</Link>
                 <Link href="/authors">Explore Authors</Link>
                 <Link href="/help">Help Centre</Link>
+                <Link href="/publisher-partnerships">Publisher Partnerships</Link>
                 <Link href="/contact">Contact Us</Link>
                 <Link href="/community-guidelines">Community Guidelines</Link>
               </div>

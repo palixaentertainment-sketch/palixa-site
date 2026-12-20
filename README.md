@@ -100,3 +100,9 @@ The login and signup pages have a "Continue with Google" button. It stays inacti
 5. In Supabase **Authentication** > **URL Configuration**, set Site URL to your site address and add it (and `https://palixa.com/**`) to **Redirect URLs**.
 6. Test with a Google account that is not already on Palixia, then with one that is.
 
+
+## Publisher Partnerships
+
+The public application page is available at `/publisher-partnerships`. Before accepting applications on the live site, run `supabase/publisher_partnerships.sql` in the Supabase SQL Editor. This creates a private application table: public visitors can submit applications, while only admins can read and review them. The admin review page is available at `/admin/publisher-applications`.
+
+The form collects publisher and representative details plus information about up to three proposed titles. It does not accept manuscript or cover uploads; if an application progresses, arrange a suitable file-transfer method directly with the publisher. The initial pilot terms displayed on the page are proposed starting terms and must be confirmed in a separate written agreement. Review and update the Privacy Policy before deployment alongside this feature.
