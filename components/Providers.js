@@ -47,6 +47,7 @@ export default function Providers({ children }) {
                 <Link href="/authors">Writers</Link>
                 <Link href="/help">Help</Link>
                 <Link href="/contact">Contact</Link>
+                <Link href="/publisher-partnerships">Publisher Partnerships</Link>
               </div>
               <div className="foot-policy-row">
                 <Link href="/terms">Terms of Service</Link>
