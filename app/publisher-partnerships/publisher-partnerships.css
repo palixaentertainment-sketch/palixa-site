@@ -1,12 +1,12 @@
 /* Publisher Partnerships — exact supplied layout, using Palixia theme colours only. */
 .pp-page{width:100%;padding:0 0 2rem;color:var(--fg);background:var(--bg)}
 .pp-pitch{max-width:430px;margin:0 auto;background:var(--bg);padding-bottom:1px}
-.pp-hero{background:#1E1238;padding:32px 20px 52px;color:#fff}
+.pp-hero{background:var(--brand);padding:32px 20px 52px;color:#fff}
 .pp-tag{margin:0 0 10px;font-size:12px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:#C4B5FD}
 .pp-hero h1{margin:0 0 14px;font-family:'Fraunces',Georgia,serif;font-weight:600;font-size:36px;line-height:1.1;color:#fff}
 .pp-hero>p:not(.pp-tag){margin:0 0 24px;font-size:16px;line-height:1.5;color:#DDD3F7}
-.pp-btn{display:flex;align-items:center;justify-content:center;gap:8px;min-height:52px;border:0;border-radius:14px;background:var(--pp-button);color:var(--pp-button-text);font-weight:600;font-size:16px;text-decoration:none;padding:0 16px}
-.pp-hero-btn{background:var(--gold);color:#1E1238}
+.pp-btn{display:flex;align-items:center;justify-content:center;gap:8px;min-height:52px;border:0;border-radius:14px;background:var(--brand);color:#fff;font-weight:600;font-size:16px;text-decoration:none;padding:0 16px}
+.pp-hero-btn{background:var(--brand);color:#fff}
 .pp-stats{margin:-28px 20px 0;display:grid;grid-template-columns:repeat(3,1fr);gap:8px;position:relative}
 .pp-card{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:16px}
 .pp-stats .pp-card{padding:14px 6px;text-align:center;box-shadow:0 6px 16px rgba(30,18,56,.10)}
@@ -38,12 +38,12 @@
 .pp-questions summary::-webkit-details-marker{display:none}
 .pp-questions summary svg{flex:none;color:var(--muted)}
 .pp-questions details p{margin:0 0 16px;font-size:14px;line-height:1.5;color:var(--muted)}
-.pp-cta{margin:36px 20px 40px;padding:28px 24px;border-radius:20px;background:#1E1238}
+.pp-cta{margin:36px 20px 40px;padding:28px 24px;border-radius:20px;background:var(--brand)}
 .pp-cta h2{color:#fff;margin-bottom:10px}
 .pp-cta p{margin:0 0 20px;font-size:15px;line-height:1.5;color:#DDD3F7}
-.pp-cta .pp-btn{background:var(--gold);color:#1E1238}
-:root[data-theme="light"] .pp-page{--pp-button:#6D28D9;--pp-button-text:#fff}
-:root[data-theme="dark"] .pp-page{--pp-button:#B79DFA;--pp-button-text:#1A1033}
-:root:not([data-theme="dark"]) .pp-page{--pp-button:#6D28D9;--pp-button-text:#fff}
+.pp-cta .pp-btn{background:var(--brand);color:#fff}
+:root[data-theme="light"] .pp-hero,:root[data-theme="light"] .pp-cta{background:#7040C4}
+:root[data-theme="dark"] .pp-hero,:root[data-theme="dark"] .pp-cta{background:#1F1A36}
+:root:not([data-theme="dark"]) .pp-hero,:root:not([data-theme="dark"]) .pp-cta{background:#7040C4}
 :root[data-theme="light"] .pp-card{background:#fff}
 @media(min-width:700px){.pp-pitch{margin:1.5rem auto 2rem;border-radius:18px;overflow:hidden;box-shadow:0 10px 40px rgba(0,0,0,.08)}}
