@@ -2,15 +2,21 @@
 
 import { useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
-import Guard from '@/components/Guard';
+import { usePathname, useRouter } from 'next/navigation';
+import { useAuth } from '@/lib/auth';
 import { supabase } from '@/lib/supabase';
 
-function safeHttpUrl(value) {\n  try { const url = new URL(value); return ['http:', 'https:'].includes(url.protocol) ? url.toString() : ''; } catch { return ''; }\n}\n\nfunction PublisherApplicationsPanel() {
+function safeHttpUrl(value) {\n  try { const url = new URL(value); return ['http:', 'https:'].includes(url.protocol) ? url.toString() : ''; } catch { return ''; }\n}\n\nfunction safeHttpUrl(value) {
+  try { const url = new URL(value); return ['http:', 'https:'].includes(url.protocol) ? url.toString() : ''; } catch { return ''; }
+}
+
+function PublisherApplicationsPanel() {
   const [applications, setApplications] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [message, setMessage] = useState('');
   const [busyId, setBusyId] = useState('');
+  const [notes, setNotes] = useState({});
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -24,6 +30,7 @@ function safeHttpUrl(value) {\n  try { const url = new URL(value); return ['http
       setApplications([]);
     } else {
       setApplications(data || []);
+      setNotes(Object.fromEntries((data || []).map((item) => [item.id, item.admin_note || ''])));
     }
     setLoading(false);
   }, []);
@@ -88,10 +95,10 @@ function safeHttpUrl(value) {\n  try { const url = new URL(value); return ['http
                   </div>
                 ))}
               </div>
-              <label className="publisher-field"><span>Private admin note</span><textarea className="in" rows={2} maxLength={2000} defaultValue={application.admin_note || ''} id={'publisher-note-' + application.id} /></label>
+              <label className="publisher-field"><span>Private admin note</span><textarea className="in" rows={2} maxLength={2000} value={notes[application.id] || ''} onChange={(e) => setNotes((current) => ({ ...current, [application.id]: e.target.value }))} /></label>
               <div className="publisher-admin-actions">
-                <label className="publisher-field publisher-status-field"><span>Application status</span><select className="in" value={application.status} disabled={busyId === application.id} onChange={(e) => updateApplication(application, { status: e.target.value, admin_note: document.getElementById('publisher-note-' + application.id)?.value || '' })}><option value="pending">Pending</option><option value="reviewing">Reviewing</option><option value="approved">Approved</option><option value="declined">Declined</option></select></label>
-                <button className="btn small" type="button" disabled={busyId === application.id} onClick={() => updateApplication(application, { admin_note: document.getElementById('publisher-note-' + application.id)?.value || '' })}>{busyId === application.id ? 'Saving…' : 'Save note'}</button>
+                <label className="publisher-field publisher-status-field"><span>Application status</span><select className="in" value={application.status} disabled={busyId === application.id} onChange={(e) => updateApplication(application, { status: e.target.value, admin_note: notes[application.id] || '' })}><option value="pending">Pending</option><option value="reviewing">Reviewing</option><option value="approved">Approved</option><option value="declined">Declined</option></select></label>
+                <button className="btn small" type="button" disabled={busyId === application.id} onClick={() => updateApplication(application, { admin_note: notes[application.id] || '' })}>{busyId === application.id ? 'Saving…' : 'Save note'}</button>
               </div>
             </article>
           ))}
@@ -102,5 +109,18 @@ function safeHttpUrl(value) {\n  try { const url = new URL(value); return ['http
 }
 
 export default function PublisherApplicationsAdminPage() {
-  return <Guard roles={['admin']}><PublisherApplicationsPanel /></Guard>;
+  const { user, profile, loading } = useAuth();
+  const router = useRouter();
+  const pathname = usePathname();
+
+  useEffect(() => {
+    if (!loading && !user) router.replace('/login?next=' + encodeURIComponent(pathname || '/admin/publisher-applications'));
+  }, [loading, user, router, pathname]);
+
+  if (loading || !user) return <p className="muted">Loading…</p>;
+  if (!profile) return <p className="notice">We could not load your account. Refresh the page and try again.</p>;
+  if (profile.status === 'suspended') return <p className="notice">This account has been suspended. Contact Palixia support if you think this is a mistake.</p>;
+  if (profile.role !== 'admin') return <div className="empty"><div><b>Admin access only.</b><p>This page is available to Palixia administrators.</p></div><Link className="btn" href="/">Return to Palixia</Link></div>;
+
+  return <PublisherApplicationsPanel />;
 }
