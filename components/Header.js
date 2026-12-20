@@ -178,6 +178,7 @@ export default function Header() {
                       {isAdmin && <Link className="pm-item" href="/admin/messages">Send Palixia Messages</Link>}
                       {isAdmin && <Link className="pm-item" href="/admin/fridays">Manage Palixia Fridays</Link>}
                       {isAdmin && <Link className="pm-item" href="/admin/newsletter">Palixia Newsletter</Link>}
+                      {isAdmin && <Link className="pm-item" href="/admin/publisher-applications">Publisher applications</Link>}
                     </div>
                   </details>
 
