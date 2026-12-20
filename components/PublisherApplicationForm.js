@@ -151,17 +151,14 @@ export default function PublisherApplicationForm() {
   return (
     <form className="publisher-form stack" onSubmit={submit}>
       <div className="publisher-form-progress" aria-label={`Step ${step + 1} of ${steps.length}`}>
-        <div className="publisher-progress-meta"><span>APPLICATION</span><strong>STEP {String(step + 1).padStart(2, '0')} OF 04</strong></div>
-        <div className="publisher-progress-track"><span style={{ width: `${((step + 1) / steps.length) * 100}%` }} /></div>
-        <div className="publisher-progress-labels">
-          {steps.map((item, index) => (
-            <span className={index === step ? 'is-current' : index < step ? 'is-complete' : ''} key={item.title}>{item.title}</span>
-          ))}
-        </div>
+        {steps.map((item, index) => (
+          <div className={`publisher-progress-track ${index <= step ? 'is-on' : ''}`} key={item.title} />
+        ))}
       </div>
+      <p className="publisher-design-step-label">Step {step + 1} of 4 · {steps[step].title}</p>
 
       <div className="publisher-form-section" id="publisher-form-step-0" hidden={step !== 0}>
-        <div className="publisher-form-section-head"><span>01</span><div><h3>{steps[0].title}</h3><p>{steps[0].description}</p></div></div>
+        <div className="publisher-form-section-head"><span>01</span><div><h3>Tell us about your publishing house.</h3><p>{steps[0].description}</p></div></div>
         <div className="publisher-form-grid">
           <label className="publisher-field"><span>Official publishing-house name *</span><input className="in" required minLength={2} maxLength={160} value={publisher.publisher_name} onChange={(e) => updatePublisher('publisher_name', e.target.value)} autoComplete="organization" /></label>
           <label className="publisher-field"><span>Country *</span><input className="in" required minLength={2} maxLength={100} value={publisher.country} onChange={(e) => updatePublisher('country', e.target.value)} autoComplete="country-name" placeholder="e.g. Nigeria" /></label>
@@ -171,7 +168,7 @@ export default function PublisherApplicationForm() {
       </div>
 
       <div className="publisher-form-section" id="publisher-form-step-1" hidden={step !== 1}>
-        <div className="publisher-form-section-head"><span>02</span><div><h3>{steps[1].title}</h3><p>{steps[1].description}</p></div></div>
+        <div className="publisher-form-section-head"><span>02</span><div><h3>Who should we contact?</h3><p>{steps[1].description}</p></div></div>
         <div className="publisher-form-grid">
           <label className="publisher-field"><span>Full name *</span><input className="in" required minLength={2} maxLength={120} value={publisher.contact_name} onChange={(e) => updatePublisher('contact_name', e.target.value)} autoComplete="name" /></label>
           <label className="publisher-field"><span>Position or job title</span><input className="in" maxLength={120} value={publisher.contact_role} onChange={(e) => updatePublisher('contact_role', e.target.value)} autoComplete="organization-title" /></label>
@@ -181,7 +178,7 @@ export default function PublisherApplicationForm() {
       </div>
 
       <div className="publisher-form-section" id="publisher-form-step-2" hidden={step !== 2}>
-        <div className="publisher-form-section-head"><span>03</span><div><h3>{steps[2].title}</h3><p>{steps[2].description}</p></div></div>
+        <div className="publisher-form-section-head"><span>03</span><div><h3>Choose your books.</h3><p>{steps[2].description}</p></div></div>
         <div className="publisher-book-submissions">
           {books.map((book, index) => (
             <fieldset className="publisher-book-card" key={index}>
@@ -203,7 +200,7 @@ export default function PublisherApplicationForm() {
       </div>
 
       <div className="publisher-form-section" id="publisher-form-step-3" hidden={step !== 3}>
-        <div className="publisher-form-section-head"><span>04</span><div><h3>{steps[3].title}</h3><p>{steps[3].description}</p></div></div>
+        <div className="publisher-form-section-head"><span>04</span><div><h3>Confirm your permissions.</h3><p>{steps[3].description}</p></div></div>
         <label className="publisher-check"><input type="checkbox" checked={rightsConfirmed} onChange={(e) => setRightsConfirmed(e.target.checked)} required /><span>I am authorised to submit this application on behalf of the publishing house. The publishing house will confirm its authority to grant the necessary digital permissions before any submitted material is published.</span></label>
         <label className="publisher-check"><input type="checkbox" checked={contactConsent} onChange={(e) => setContactConsent(e.target.checked)} required /><span>I agree that Palixia may use the contact details provided to review this application and communicate with the authorised representative about the proposed partnership.</span></label>
         <p className="fine">Do not upload or email full manuscripts at this stage. If the application progresses, Palixia will agree a suitable way to receive the approved chapters and cover files.</p>
