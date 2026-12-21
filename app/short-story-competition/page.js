@@ -92,7 +92,7 @@ export default function ShortStoryCompetitionPage() {
           <p className="ps-lead">You enter by publishing your story on Palixia. There is no form and no fee.</p>
           <ol className="steps">
             <li><div><b>Make a free Palixia account,</b> or sign in to the one you have.</div></li>
-            <li><div><b>Write or finish one original story</b> of 1,000 to 5,000 words, in English. It must not have been published anywhere before.</div></li>
+            <li><div><b>Write one complete, standalone original story</b> of 1,000 to 5,000 words, in English. It must be newly written for the competition and must never have been published or publicly shared anywhere before submissions open.</div></li>
             <li><div><b>Publish it on Palixia</b> between 7 January and 7 February, and add this exact tag:
               <div className="tag"><code>Short Story Competition</code><button type="button" onClick={copyTag}>{copied ? 'Copied' : 'Copy tag'}</button></div>
               <small className="note">Use the tag exactly as shown.</small></div></li>
@@ -103,11 +103,13 @@ export default function ShortStoryCompetitionPage() {
           <h2>The rules</h2>
           <p>Entries that break a rule may not be considered.</p>
           <ul className="rules">
-            <li><b>One entry per writer</b><span>If you tag more than one story, only your first counts.</span></li>
-            <li><b>Original work only</b><span>The story must be yours and unpublished, including on other sites and social media.</span></li>
-            <li><b>No AI tools</b><span>Don't use AI to write, edit or polish any part of your story. Entries found to break this rule are disqualified. If you're unsure whether a tool is permitted, contact info@palixia.com before submitting.</span></li>
-            <li><b>English, 1,000 to 5,000 words</b><span>Titles and author notes don't count toward the total.</span></li>
-            <li><b>Open to writers anywhere in the world</b><span>Any writer, anywhere in the world, with a free Palixia account.</span></li>
+            <li><b>One entry per writer</b><span>Each writer may enter one story. If you tag more than one, only your first eligible entry will be considered.</span></li>
+            <li><b>Original and previously unpublished</b><span>Your entry must be your own newly written work. It must never have been published, posted, uploaded or publicly shared anywhere before submissions open. This includes Palixia, personal blogs, social media, writing platforms, websites and print. Stories published on Palixia before 7 January 2027 are not eligible. A private submission to another competition or publisher does not count as publication if the story was never publicly released.</span></li>
+            <li><b>Complete, standalone story</b><span>Submit a complete short story, not an excerpt, sample chapter or unfinished serial instalment.</span></li>
+            <li><b>No AI assistance</b><span>Generative AI and AI-assisted writing tools must not be used at any stage. This includes generating ideas or text, writing, rewriting, editing, paraphrasing, translating, expanding or polishing any part of the entry. Entries found to break this rule will be disqualified. If you are unsure whether a tool is AI-assisted, contact info@palixia.com before submitting.</span></li>
+            <li><b>Your work and permissions</b><span>You must own the story and have the right to submit it. Do not include material copied from another creator or material you do not have permission to use.</span></li>
+            <li><b>English, 1,000 to 5,000 words</b><span>The story itself must be in English. Titles and author notes don't count toward the total.</span></li>
+            <li><b>Open to writers everywhere</b><span>Anyone with a free Palixia account may enter, regardless of country.</span></li>
           </ul>
         </section>
 
@@ -115,17 +117,23 @@ export default function ShortStoryCompetitionPage() {
           <h2>Your story stays yours</h2>
           <p>You keep full rights to your story. Entering doesn't transfer ownership to Palixia.</p>
           <h3>How we judge</h3>
-          <p>Eligible entries will be considered for originality, voice and craft.</p>
+          <p>Eligible stories will be judged by the Palixia judging team on originality, storytelling, character and development, writing quality, and how effectively the story concludes. Reads, likes, comments and follower counts will not determine the winner.</p>
+          <h3>The prize</h3>
+          <p>There will be one winning story, and its writer will receive the $100 prize.</p>
           <h3>How the prize is paid</h3>
-          <p>Palixia will contact the winning writer directly after the announcement to arrange payment. Payment details and timing will be confirmed with the winner.</p>
+          <p>Palixia will contact the winning writer through their registered account or associated email after the announcement to arrange payment. Payment method and timing will be confirmed directly with the winner.</p>
         </section>
 
         <section>
           <h2>Questions</h2>
           <details><summary>Can I enter from outside my country?</summary><p>Yes. The competition is open to writers anywhere in the world.</p></details>
-          <details><summary>Can I enter a story I've posted elsewhere?</summary><p>No. The story must be unpublished before you post it on Palixia for this competition.</p></details>
+          <details><summary>Can I enter a story I've posted elsewhere?</summary><p>No. The story must never have been publicly published or shared anywhere before submissions open. This includes stories previously published on Palixia.</p></details>
+          <details><summary>Can I enter a story I submitted privately to another competition?</summary><p>Yes, provided it was never publicly released, published or shared and it meets all the other rules.</p></details>
+          <details><summary>Can I enter a story I've already published on Palixia?</summary><p>No. Stories published on Palixia before 7 January 2027 are not eligible. Your entry must be a new, previously unpublished story published on Palixia during the competition submission window.</p></details>
+          <details><summary>Can I submit an excerpt or an unfinished series?</summary><p>No. Entries must be complete, standalone short stories.</p></details>
           <details><summary>Can I submit more than one story?</summary><p>No. Each writer may enter one story.</p></details>
-          <details><summary>Can I use AI to write or edit my story?</summary><p>No. AI tools can't be used at any stage of writing your entry.</p></details>
+          <details><summary>Can I use AI to write or edit my story?</summary><p>No. Generative AI and AI-assisted writing tools are prohibited at every stage, including generating ideas, drafting, rewriting, editing, translating and polishing.</p></details>
+          <details><summary>Are reads and likes part of judging?</summary><p>No. The judging team will assess the story itself. Reads, likes, comments and follower counts do not determine the winner.</p></details>
           <details><summary>What language should I write in?</summary><p>English.</p></details>
           <details><summary>When do submissions close?</summary><p>On 7 February 2027.</p></details>
         </section>
