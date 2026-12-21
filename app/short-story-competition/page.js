@@ -92,7 +92,7 @@ export default function ShortStoryCompetitionPage() {
           <p className="ps-lead">You enter by publishing your story on Palixia. There is no form and no fee.</p>
           <ol className="steps">
             <li><div><b>Make a free Palixia account,</b> or sign in to the one you have.</div></li>
-            <li><div><b>Write one complete, standalone original story</b> of 1,000 to 5,000 words, in English. It must be newly written for the competition and must never have been published or publicly shared anywhere before submissions open.</div></li>
+            <li><div><b>Write one complete, standalone original story</b> of 1,000 to 5,000 words, in English. It must be written by you and must never have been published or publicly shared anywhere before submissions open.</div></li>
             <li><div><b>Publish it on Palixia</b> between 7 January and 7 February, and add this exact tag:
               <div className="tag"><code>Short Story Competition</code><button type="button" onClick={copyTag}>{copied ? 'Copied' : 'Copy tag'}</button></div>
               <small className="note">Use the tag exactly as shown.</small></div></li>
@@ -104,7 +104,7 @@ export default function ShortStoryCompetitionPage() {
           <p>Entries that break a rule may not be considered.</p>
           <ul className="rules">
             <li><b>One entry per writer</b><span>Each writer may enter one story. If you tag more than one, only your first eligible entry will be considered.</span></li>
-            <li><b>Original and previously unpublished</b><span>Your entry must be your own newly written work. It must never have been published, posted, uploaded or publicly shared anywhere before submissions open. This includes Palixia, personal blogs, social media, writing platforms, websites and print. Stories published on Palixia before 7 January 2027 are not eligible. A private submission to another competition or publisher does not count as publication if the story was never publicly released.</span></li>
+            <li><b>Original and previously unpublished</b><span>Your entry must be an original work written by you. It must never have been published, posted, uploaded or publicly shared anywhere before submissions open. This includes Palixia, personal blogs, social media, writing platforms, websites and print. Stories published on Palixia before 7 January 2027 are not eligible. A private submission to another competition or publisher does not count as publication if the story was never publicly released.</span></li>
             <li><b>Complete, standalone story</b><span>Submit a complete short story, not an excerpt, sample chapter or unfinished serial instalment.</span></li>
             <li><b>No AI assistance</b><span>Generative AI and AI-assisted writing tools must not be used at any stage. This includes generating ideas or text, writing, rewriting, editing, paraphrasing, translating, expanding or polishing any part of the entry. Entries found to break this rule will be disqualified. If you are unsure whether a tool is AI-assisted, contact info@palixia.com before submitting.</span></li>
             <li><b>Your work and permissions</b><span>You must own the story and have the right to submit it. Do not include material copied from another creator or material you do not have permission to use.</span></li>
