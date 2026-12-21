@@ -35,7 +35,7 @@ const sections = [
       ['Reading groups', 'A dedicated group experience is being developed so members can create a group identity, invite people and discuss books together.'],
       ['Seasonal specials', 'Themed reading and story activities, including the Christmas specials initiative, will give the community fresh experiences throughout the year.'],
       ['Palixia Wrapped', 'A personal reading recap that lets members look back on their reading activity and share their reading highlights.'],
-      ['Short Story Competition 2027', 'A planned January competition with a $30 first prize. Stories will be identified using the exact tag “Short Story Competition”; full rules and dates will be published separately.'],
+      ['Short Story Competition 2027', 'Palixia’s January short story competition offers one $100 prize for one winning story. Writers enter by publishing an eligible, previously unpublished story on Palixia with the exact tag “Short Story Competition” during the submission window.'],
     ],
   },
   {
