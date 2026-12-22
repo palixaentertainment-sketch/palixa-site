@@ -50,3 +50,24 @@
 @media (prefers-reduced-motion: reduce) {
   .snow { display: none; }
 }
+
+.featuredWrap {
+  position: relative;
+  min-width: 0;
+}
+.featuredSnow {
+  position: absolute;
+  z-index: 4;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+.featuredSnow i {
+  position: absolute;
+  top: -20px;
+  color: #fff;
+  opacity: .85;
+  font-size: 14px;
+  font-style: normal;
+  animation: snowFall 7s linear infinite;
+}
