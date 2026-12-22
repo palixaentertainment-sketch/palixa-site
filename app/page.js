@@ -456,7 +456,7 @@ export default function Home() {
       )}
 
       {homepageFeaturedBooks.length > 0 && (
-        <div className="xmas-featured-wrap">
+        <div className="xmas-featured-wrap" style={{ position: 'relative' }}>
           <FeaturedBookHero books={homepageFeaturedBooks} />
           <ChristmasFeaturedSnow />
         </div>
