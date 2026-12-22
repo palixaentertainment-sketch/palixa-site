@@ -2,34 +2,36 @@
 
 import styles from './ChristmasHomepageBanner.module.css';
 
-const snowflakes = Array.from({ length: 12 }, (_, index) => index);
+const flakes = [0, 1, 2, 3, 4, 5];
 
-function Ornament({ side }) {
+function Garland() {
   return (
-    <svg className={styles.ornament} viewBox="0 0 74 112" aria-hidden="true">
-      <path d="M37 0v17" />
-      <path d="M29 17h16" />
-      <path d="M37 17c-19 0-28 13-28 31 0 23 13 39 28 48 15-9 28-25 28-48 0-18-9-31-28-31Z" />
-      <path d="M18 43c11 8 27 8 38 0M20 66c10 7 24 7 34 0" />
-      <circle cx="37" cy="48" r="5" />
-      <path d="M37 96v12" />
+    <svg className={styles.garland} viewBox="0 0 520 42" preserveAspectRatio="none" aria-hidden="true">
+      <path d="M-8 4 C65 48 115 -2 185 20 S305 43 370 16 S470 -2 528 20" fill="none" stroke="#27784b" strokeWidth="5" strokeLinecap="round" />
+      <path d="M-8 4 C65 48 115 -2 185 20 S305 43 370 16 S470 -2 528 20" fill="none" stroke="#65a879" strokeWidth="1.5" strokeLinecap="round" />
+      <g stroke="#e9d9a5" strokeWidth="1.4"><path d="M48 18v6M124 12v6M205 22v6M288 28v6M374 15v6M456 8v6" /></g>
+      <g>
+        <circle cx="48" cy="27" r="4.5" fill="#f29bb3" /><circle cx="124" cy="21" r="4.5" fill="#f2d36d" />
+        <circle cx="205" cy="31" r="4.5" fill="#a9e2c5" /><circle cx="288" cy="37" r="4.5" fill="#f29bb3" />
+        <circle cx="374" cy="24" r="4.5" fill="#f2d36d" /><circle cx="456" cy="17" r="4.5" fill="#a9e2c5" />
+      </g>
     </svg>
   );
 }
 
 export default function ChristmasHomepageBanner() {
   return (
-    <section className={styles.banner} aria-label="Christmas greeting from Palixia">
-      <div className={styles.snow} aria-hidden="true">
-        {snowflakes.map((flake) => <span key={flake} />)}
-      </div>
-      <Ornament side="left" />
-      <div className={styles.copy}>
-        <span className={styles.eyebrow}>SEASON’S GREETINGS</span>
+    <section className={styles.xmas} aria-label="Christmas at Palixia">
+      <Garland />
+      <div className={styles.message}>
+        <span className={styles.kicker}>SEASON’S GREETINGS</span>
         <h2>Merry Christmas</h2>
-        <p>From all of us at Palixia</p>
+        <p>🎄 Unwrap a new story on Palixia 🎁</p>
       </div>
-      <Ornament side="right" />
     </section>
   );
+}
+
+export function ChristmasFeaturedSnow() {
+  return <div className={styles.featuredSnow} aria-hidden="true">{flakes.map((flake) => <span key={flake} />)}</div>;
 }
