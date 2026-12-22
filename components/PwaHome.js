@@ -6,7 +6,6 @@ import { genreStyle } from '@/lib/genres';
 import PalixiaDaily from '@/components/PalixiaDaily';
 import HomepagePromotionalBanners from '@/components/HomepagePromotionalBanners';
 import PalixiaFridaysBanner from '@/components/PalixiaFridaysBanner';
-import styles from '@/app/xmas.module.css';
 
 export default function PwaHome({
   user, creatorBook, continueReading = [], followedUpdates = [], picks = [],
@@ -14,20 +13,6 @@ export default function PwaHome({
 }) {
   return (
     <div className="page pwa-home">
-      <div className={styles.xmas} aria-label="Merry Christmas">
-        <svg className={styles.lights} aria-hidden="true" viewBox="0 0 390 20">
-          <path d="M0 2Q33 16 65 2T130 2T195 2T260 2T325 2T390 2" fill="none" stroke="#3f7a55" strokeWidth="1.5" />
-          <g fill="#ff5a6e"><ellipse cx="33" cy="13" rx="4" ry="5.5" /><ellipse cx="228" cy="13" rx="4" ry="5.5" /></g>
-          <g fill="#ffd166"><ellipse cx="98" cy="13" rx="4" ry="5.5" /><ellipse cx="293" cy="13" rx="4" ry="5.5" /></g>
-          <g fill="#4ade9a"><ellipse cx="163" cy="13" rx="4" ry="5.5" /><ellipse cx="358" cy="13" rx="4" ry="5.5" /></g>
-        </svg>
-        <div className={styles.banner}><div className={styles.title}>Merry Christmas</div><div className={styles.sub}>🎄 Unwrap a new story on Palixia 🎁</div></div>
-        <div className={styles.snow} aria-hidden="true">
-          <i style={{ left: '5%' }}>❄</i><i style={{ left: '21%', animationDelay: '-4s' }}>❄</i>
-          <i style={{ left: '37%', animationDelay: '-2s' }}>❄</i><i style={{ left: '55%', animationDelay: '-6s' }}>❄</i>
-          <i style={{ left: '73%', animationDelay: '-1s' }}>❄</i><i style={{ left: '91%', animationDelay: '-5s' }}>❄</i>
-        </div>
-      </div>
       <section className="pwa-welcome">
         <span className="home-eyebrow">PALIXIA · YOUR READING SPACE</span>
         <h1 className="h1">{user ? 'Welcome back.' : 'Welcome to Palixia.'}</h1>
@@ -123,7 +108,7 @@ export default function PwaHome({
       )}
 
       {featured.length > 0 && (
-        <section><div className="sechead"><div><h2 className="h2">Featured Stories</h2><p className="fine">Stories worth discovering.</p></div><Link href="/discover">Explore</Link></div><div className="featured">{featured.map((b) => <article className="fcard" key={b.id}><Link href={'/book/' + b.id} aria-label={'Open ' + b.title}><Cover b={b} /></Link><div><p className="mono">{b.genre_name || 'Story'}</p><h3>{b.title}</h3><p className="fine">by {b.author_name}</p><p>{b.description}</p><Link className="btn small" href={'/book/' + b.id}>Read story</Link></div></article>)}</div></section>
+        <section><div className="sechead"><div><h2 className="h2">Featured Stories</h2><p className="fine">Stories worth discovering.</p></div><Link href="/discover">Explore</Link></div><div className={styles.featuredWrap}><div className={styles.featuredSnow} aria-hidden="true"><i style={{ left: "8%" }}>❄</i><i style={{ left: "24%", animationDelay: "-3s" }}>❄</i><i style={{ left: "43%", animationDelay: "-5s" }}>❄</i><i style={{ left: "61%", animationDelay: "-1s" }}>❄</i><i style={{ left: "79%", animationDelay: "-4s" }}>❄</i><i style={{ left: "94%", animationDelay: "-2s" }}>❄</i></div><div className="featured">{featured.map((b) => <article className="fcard" key={b.id}><Link href={'/book/' + b.id} aria-label={'Open ' + b.title}><Cover b={b} /></Link><div><p className="mono">{b.genre_name || 'Story'}</p><h3>{b.title}</h3><p className="fine">by {b.author_name}</p><p>{b.description}</p><Link className="btn small" href={'/book/' + b.id}>Read story</Link></div></article>)}</div></div></section>
       )}
 
       {genres.length > 0 && (
