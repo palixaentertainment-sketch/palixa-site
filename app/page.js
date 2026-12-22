@@ -597,13 +597,23 @@ export default function Home() {
       {featured.length > 0 && (
         <section>
           <div className="sechead"><div><h2 className="h2">Featured stories</h2><p className="fine">A few stories we think you should know.</p></div><Link href="/discover">Explore</Link></div>
-          <div className="featured">
+          <div className={styles.featuredWrap}>
+            <div className={styles.featuredSnow} aria-hidden="true">
+              <i style={{ left: '8%' }}>❄</i>
+              <i style={{ left: '24%', animationDelay: '-3s' }}>❄</i>
+              <i style={{ left: '43%', animationDelay: '-5s' }}>❄</i>
+              <i style={{ left: '61%', animationDelay: '-1s' }}>❄</i>
+              <i style={{ left: '79%', animationDelay: '-4s' }}>❄</i>
+              <i style={{ left: '94%', animationDelay: '-2s' }}>❄</i>
+            </div>
+            <div className="featured">
             {featured.map((b) => (
               <article className="fcard" key={b.id}>
                 <Link href={'/book/' + b.id} aria-label={'Open ' + b.title}><Cover b={b} /></Link>
                 <div><p className="mono">{b.genre_name || 'Story'}</p><h3>{b.title}</h3><p className="fine">by {b.author_name}</p><p>{b.description}</p><Link className="btn small" href={'/book/' + b.id}>Read story</Link></div>
               </article>
             ))}
+            </div>
           </div>
         </section>
       )}
