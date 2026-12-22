@@ -1,0 +1,15 @@
+.homeLogoWrap {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+}
+.hat {
+  position: absolute;
+  left: -4px;
+  top: -10px;
+  width: 26px;
+  height: 22px;
+  transform: rotate(-14deg);
+  pointer-events: none;
+  z-index: 1;
+}
