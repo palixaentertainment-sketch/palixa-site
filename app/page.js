@@ -453,7 +453,16 @@ export default function Home() {
         </div>
       )}
 
-      {homepageFeaturedBooks.length > 0 && <FeaturedBookHero books={homepageFeaturedBooks} />}
+      {homepageFeaturedBooks.length > 0 && (
+        <div className={styles.featuredWrap}>
+          <div className={styles.featuredSnow} aria-hidden="true">
+            <i style={{ left: '8%' }}>❄</i><i style={{ left: '24%', animationDelay: '-3s' }}>❄</i>
+            <i style={{ left: '43%', animationDelay: '-5s' }}>❄</i><i style={{ left: '61%', animationDelay: '-1s' }}>❄</i>
+            <i style={{ left: '79%', animationDelay: '-4s' }}>❄</i><i style={{ left: '94%', animationDelay: '-2s' }}>❄</i>
+          </div>
+          <FeaturedBookHero books={homepageFeaturedBooks} />
+        </div>
+      )}
 
       <div className="home-feature-tiles" aria-label="Palixia events and features">
         <Link className="home-feature-tile" href="/short-story-competition">
