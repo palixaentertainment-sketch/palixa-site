@@ -1,0 +1,32 @@
+.xmas {
+  position: relative;
+  z-index: 5;
+  width: 100%;
+}
+.lights { display: block; width: 100%; height: auto; }
+.banner {
+  margin: 2px 14px 12px;
+  padding: 12px;
+  border: 1px solid #e6b84c;
+  border-radius: 16px;
+  background: radial-gradient(circle at 50% 0, #a3173a, #5c0b1f);
+  box-shadow: 0 0 18px rgba(230, 184, 76, .25);
+  color: #fff;
+  text-align: center;
+}
+.title { color: #ffe9b8; font: italic 700 24px Georgia, serif; }
+.sub { margin-top: 3px; font-size: 13px; }
+.snow {
+  position: absolute; top: 20px; right: 0; left: 0; height: 440px;
+  overflow: hidden; pointer-events: none;
+}
+.snow i, .featuredSnow i {
+  position: absolute; top: -20px; color: #fff; opacity: .85;
+  font-size: 14px; font-style: normal; animation: snowFall 7s linear infinite;
+}
+@keyframes snowFall { to { transform: translateY(470px); } }
+@media (prefers-reduced-motion: reduce) { .snow, .featuredSnow { display: none; } }
+.featuredWrap { position: relative; min-width: 0; }
+.featuredSnow {
+  position: absolute; z-index: 4; inset: 0; overflow: hidden; pointer-events: none;
+}
