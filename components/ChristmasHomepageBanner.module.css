@@ -1,24 +1,59 @@
-.xmas {
-  position: relative; z-index: 5; isolation: isolate; overflow: hidden;
-  min-height: 116px; margin: 0 0 1rem; padding: 2.2rem 1rem 1rem;
-  border: 1px solid #c9a45c; border-radius: 14px; color: #fff8ee;
+.pxXmas {
+  position: relative;
+  overflow: hidden;
+  margin: 10px 14px 0;
+  height: 78px;
+  border-radius: 16px;
   text-align: center;
-  background: radial-gradient(ellipse at 50% 0%, #7a293f 0%, #571b32 48%, #351323 100%);
-  box-shadow: 0 7px 20px rgba(35, 9, 22, .16);
+  color: #fff;
+  background: radial-gradient(ellipse at 50% 0, #7c3aed, #3b1089 70%, #24095c);
+  box-shadow: 0 8px 18px rgba(0,0,0,.55),
+    inset 0 1px 0 rgba(255,255,255,.3), inset 0 -8px 16px rgba(0,0,0,.3);
 }
-.garland { position: absolute; top: -2px; left: 0; width: 100%; height: 37px; overflow: visible; pointer-events: none; }
-.message { position: relative; z-index: 1; }
-.kicker { display: block; margin-bottom: .2rem; color: #e8cf91; font-size: .62rem; font-weight: 750; letter-spacing: .18em; }
-.message h2 { margin: 0; color: #fff8ee; font-family: var(--read, 'Noto Serif', Georgia, serif); font-size: clamp(1.55rem, 5vw, 2.25rem); font-weight: 700; line-height: 1.12; }
-.message p { margin: .35rem 0 0; color: #f7e8df; font-size: .88rem; font-weight: 500; }
-.featuredSnow { position: absolute; z-index: 4; inset: 0; overflow: hidden; pointer-events: none; border-radius: inherit; }
-.featuredSnow span { position: absolute; top: -9px; width: 5px; height: 5px; border-radius: 50%; background: rgba(255,255,255,.9); box-shadow: 0 0 5px rgba(255,255,255,.55); animation: xmasSnowfall 7s linear infinite; }
-.featuredSnow span:nth-child(1) { left: 9%; animation-delay: -1s; }
-.featuredSnow span:nth-child(2) { left: 25%; width: 4px; height: 4px; animation-delay: -4s; animation-duration: 9s; }
-.featuredSnow span:nth-child(3) { left: 43%; animation-delay: -2s; animation-duration: 8s; }
-.featuredSnow span:nth-child(4) { left: 61%; width: 4px; height: 4px; animation-delay: -6s; animation-duration: 10s; }
-.featuredSnow span:nth-child(5) { left: 78%; animation-delay: -3s; animation-duration: 8.5s; }
-.featuredSnow span:nth-child(6) { left: 93%; width: 4px; height: 4px; animation-delay: -5s; animation-duration: 9.5s; }
-@keyframes xmasSnowfall { from { transform: translate3d(0,-5px,0); } to { transform: translate3d(12px,155px,0); } }
-@media (max-width: 480px) { .xmas { min-height: 108px; padding: 2rem .75rem .85rem; } .message p { font-size: .8rem; } }
-@media (prefers-reduced-motion: reduce) { .featuredSnow span { animation: none; top: 18%; } .featuredSnow span:nth-child(even) { top: 68%; } }
+.pxXmas svg {
+  position: absolute;
+  top: 0;
+  width: 70px;
+  height: 78px;
+}
+.pxLeft { left: 0; }
+.pxRight { right: 0; }
+.pxTitle {
+  position: relative;
+  padding-top: 15px;
+  font: italic 700 24px Georgia, serif;
+  text-shadow: 0 2px 3px rgba(0,0,0,.5), 0 0 14px rgba(196,181,253,.8);
+}
+.pxSub {
+  position: relative;
+  margin-top: 2px;
+  color: #ddd0ff;
+  font-size: 12px;
+}
+.flake {
+  position: absolute;
+  top: -12px;
+  font-size: 10px;
+  font-style: normal;
+  pointer-events: none;
+  animation: pxFall 6s linear infinite;
+}
+@keyframes pxFall {
+  0% { opacity: .7; }
+  60% { opacity: .5; }
+  100% { transform: translateY(58px); opacity: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .flake { display: none; }
+}
+:root[data-theme="light"] .pxXmas {
+  color: #3b1089;
+  background: radial-gradient(ellipse at 50% 0, #fff, #ede7ff 70%, #ddd0ff);
+  box-shadow: 0 6px 14px rgba(76,19,184,.18), inset 0 0 0 1px #c4b5fd;
+}
+:root[data-theme="light"] .pxTitle {
+  text-shadow: 0 1px 2px rgba(76,19,184,.2);
+}
+:root[data-theme="light"] .pxSub { color: #5b21b6; }
+:root[data-theme="light"] .pxXmas path { stroke: #7c3aed; }
+:root[data-theme="light"] .flake { color: #8b5cf6; }
