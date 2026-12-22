@@ -14,6 +14,7 @@ import HomepagePromotionalBanners from '@/components/HomepagePromotionalBanners'
 import ComingSoonPreview from '@/components/ComingSoonPreview';
 import PalixiaDaily from '@/components/PalixiaDaily';
 import PwaHome from '@/components/PwaHome';
+import styles from './xmas.module.css';
 
 // Keep catalogue list queries lean: the view also exposes computed chapter_count/search fields.
 const BOOK_CARD_FIELDS = 'id,author_id,title,description,cover_url,book_type,tags,reads,featured,is_sample,created_at,genre_id,genre_name,genre_slug,author_name,author_username,author_avatar,story_status';
@@ -411,6 +412,27 @@ export default function Home() {
 
   return (
     <>
+      <div className={styles.xmas} aria-label="Merry Christmas">
+        <svg className={styles.lights} aria-hidden="true" viewBox="0 0 390 20">
+          <path d="M0 2Q33 16 65 2T130 2T195 2T260 2T325 2T390 2" fill="none" stroke="#3f7a55" strokeWidth="1.5" />
+          <g fill="#ff5a6e"><ellipse cx="33" cy="13" rx="4" ry="5.5" /><ellipse cx="228" cy="13" rx="4" ry="5.5" /></g>
+          <g fill="#ffd166"><ellipse cx="98" cy="13" rx="4" ry="5.5" /><ellipse cx="293" cy="13" rx="4" ry="5.5" /></g>
+          <g fill="#4ade9a"><ellipse cx="163" cy="13" rx="4" ry="5.5" /><ellipse cx="358" cy="13" rx="4" ry="5.5" /></g>
+        </svg>
+        <div className={styles.banner}>
+          <div className={styles.title}>Merry Christmas</div>
+          <div className={styles.sub}>🎄 Unwrap a new story on Palixia 🎁</div>
+        </div>
+        <div className={styles.snow} aria-hidden="true">
+          <i style={{ left: '5%' }}>❄</i>
+          <i style={{ left: '21%', animationDelay: '-4s' }}>❄</i>
+          <i style={{ left: '37%', animationDelay: '-2s' }}>❄</i>
+          <i style={{ left: '55%', animationDelay: '-6s' }}>❄</i>
+          <i style={{ left: '73%', animationDelay: '-1s' }}>❄</i>
+          <i style={{ left: '91%', animationDelay: '-5s' }}>❄</i>
+        </div>
+      </div>
+
       <section className="homehero">
         <div className="homehero-copy">
           <span className="home-eyebrow">A HOME FOR INDEPENDENT STORIES</span>
