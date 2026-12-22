@@ -2,36 +2,59 @@
 
 import styles from './ChristmasHomepageBanner.module.css';
 
-const flakes = [0, 1, 2, 3, 4, 5];
-
-function Garland() {
-  return (
-    <svg className={styles.garland} viewBox="0 0 520 42" preserveAspectRatio="none" aria-hidden="true">
-      <path d="M-8 4 C65 48 115 -2 185 20 S305 43 370 16 S470 -2 528 20" fill="none" stroke="#27784b" strokeWidth="5" strokeLinecap="round" />
-      <path d="M-8 4 C65 48 115 -2 185 20 S305 43 370 16 S470 -2 528 20" fill="none" stroke="#65a879" strokeWidth="1.5" strokeLinecap="round" />
-      <g stroke="#e9d9a5" strokeWidth="1.4"><path d="M48 18v6M124 12v6M205 22v6M288 28v6M374 15v6M456 8v6" /></g>
-      <g>
-        <circle cx="48" cy="27" r="4.5" fill="#f29bb3" /><circle cx="124" cy="21" r="4.5" fill="#f2d36d" />
-        <circle cx="205" cy="31" r="4.5" fill="#a9e2c5" /><circle cx="288" cy="37" r="4.5" fill="#f29bb3" />
-        <circle cx="374" cy="24" r="4.5" fill="#f2d36d" /><circle cx="456" cy="17" r="4.5" fill="#a9e2c5" />
-      </g>
-    </svg>
-  );
-}
-
 export default function ChristmasHomepageBanner() {
   return (
-    <section className={styles.xmas} aria-label="Christmas at Palixia">
-      <Garland />
-      <div className={styles.message}>
-        <span className={styles.kicker}>SEASON’S GREETINGS</span>
-        <h2>Merry Christmas</h2>
-        <p>🎄 Unwrap a new story on Palixia 🎁</p>
-      </div>
+    <section className={styles.pxXmas} aria-label="Christmas at Palixia">
+      <svg className={styles.pxLeft} viewBox="0 0 70 78" aria-hidden="true">
+        <defs>
+          <radialGradient id="pxT" cx=".35" cy=".3" r=".8">
+            <stop offset="0" stopColor="#c9fbff" />
+            <stop offset=".45" stopColor="#14b8c4" />
+            <stop offset="1" stopColor="#055a66" />
+          </radialGradient>
+          <radialGradient id="pxL" cx=".35" cy=".3" r=".8">
+            <stop offset="0" stopColor="#f4efff" />
+            <stop offset=".45" stopColor="#a78bfa" />
+            <stop offset="1" stopColor="#4c1d95" />
+          </radialGradient>
+        </defs>
+        <path d="M24 0V20M52 0V8" stroke="#d9ccff" />
+        <g fill="#000" opacity=".22">
+          <circle cx="27" cy="37" r="13" /><circle cx="55" cy="21" r="9" />
+        </g>
+        <g fill="#e9e4ff">
+          <rect x="21" y="17" width="6" height="5" />
+          <rect x="49" y="5" width="6" height="5" />
+        </g>
+        <circle cx="24" cy="33" r="13" fill="url(#pxT)" />
+        <circle cx="52" cy="17" r="9" fill="url(#pxL)" />
+        <g fill="#fff" opacity=".85">
+          <circle cx="19" cy="28" r="2.5" /><circle cx="49" cy="14" r="1.8" />
+        </g>
+      </svg>
+
+      <svg className={styles.pxRight} viewBox="292 0 70 78" aria-hidden="true">
+        <path d="M338 0V22M310 0V9" stroke="#d9ccff" />
+        <g fill="#000" opacity=".22">
+          <circle cx="341" cy="39" r="13" /><circle cx="313" cy="22" r="9" />
+        </g>
+        <g fill="#e9e4ff">
+          <rect x="335" y="19" width="6" height="5" />
+          <rect x="307" y="6" width="6" height="5" />
+        </g>
+        <circle cx="338" cy="35" r="13" fill="url(#pxL)" />
+        <circle cx="310" cy="18" r="9" fill="url(#pxT)" />
+        <g fill="#fff" opacity=".85">
+          <circle cx="333" cy="30" r="2.5" /><circle cx="307" cy="15" r="1.8" />
+        </g>
+      </svg>
+
+      <div className={styles.pxTitle}>Merry Christmas</div>
+      <div className={styles.pxSub}>from all of us at Palixia</div>
+      <i className={styles.flake} style={{ left: '6%' }}>❄</i>
+      <i className={styles.flake} style={{ left: '22%', animationDelay: '-3s' }}>❄</i>
+      <i className={styles.flake} style={{ left: '78%', animationDelay: '-1s' }}>❄</i>
+      <i className={styles.flake} style={{ left: '93%', animationDelay: '-4s' }}>❄</i>
     </section>
   );
-}
-
-export function ChristmasFeaturedSnow() {
-  return <div className={styles.featuredSnow} aria-hidden="true">{flakes.map((flake) => <span key={flake} />)}</div>;
 }
