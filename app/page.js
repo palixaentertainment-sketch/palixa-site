@@ -10,7 +10,7 @@ import Cover from '@/components/Cover';
 import BookCard from '@/components/BookCard';
 import FeaturedBookHero from '@/components/FeaturedBookHero';
 import PalixiaDaily from '@/components/PalixiaDaily';
-import ChristmasHomepageBanner, { ChristmasFeaturedSnow } from '@/components/ChristmasHomepageBanner';
+import ChristmasHomepageBanner from '@/components/ChristmasHomepageBanner';
 
 // Keep catalogue list queries lean: the view also exposes computed chapter_count/search fields.
 const BOOK_CARD_FIELDS = 'id,author_id,title,description,cover_url,book_type,tags,reads,featured,is_sample,created_at,genre_id,genre_name,genre_slug,author_name,author_username,author_avatar,story_status';
@@ -456,10 +456,7 @@ export default function Home() {
       )}
 
       {homepageFeaturedBooks.length > 0 && (
-        <div className="xmas-featured-wrap" style={{ position: 'relative' }}>
-          <FeaturedBookHero books={homepageFeaturedBooks} />
-          <ChristmasFeaturedSnow />
-        </div>
+        <FeaturedBookHero books={homepageFeaturedBooks} />
       )}
 
       <div className="home-feature-tiles" aria-label="Palixia events and features">
