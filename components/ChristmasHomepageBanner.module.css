@@ -57,3 +57,19 @@
 :root[data-theme="light"] .pxSub { color: #5b21b6; }
 :root[data-theme="light"] .pxXmas path { stroke: #7c3aed; }
 :root[data-theme="light"] .flake { color: #8b5cf6; }
+
+/* Requested Christmas banner sizing adjustments */
+.pxXmas {
+  margin-left: 0;
+  margin-right: 0;
+}
+.pxXmas svg {
+  width: 54px;
+  height: 60px;
+}
+.pxTitle {
+  font-size: 22px;
+}
+:root[data-theme="light"] .pxXmas .flake {
+  color: #6d28d9;
+}
