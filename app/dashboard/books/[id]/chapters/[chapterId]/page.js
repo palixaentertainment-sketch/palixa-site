@@ -38,13 +38,13 @@ function Editor() {
   const [saveState, setSaveState] = useState('');
   const [editorReady, setEditorReady] = useState(false);
   const [recoveryCandidate, setRecoveryCandidate] = useState(null);
+  const [recoveryReady, setRecoveryReady] = useState(false);
   const [backupState, setBackupState] = useState('');
   const [revisions, setRevisions] = useState([]);
   const [revisionsOpen, setRevisionsOpen] = useState(false);
   const [revisionPreview, setRevisionPreview] = useState(null);
   const [revisionLoading, setRevisionLoading] = useState(false);
   const [revisionBusy, setRevisionBusy] = useState(false);
-  const recoveryResolved = useRef(false);
   const editorRef = useRef(null);
   const imageInputRef = useRef(null);
   const imageRangeRef = useRef(null);
@@ -130,31 +130,48 @@ function Editor() {
     return () => clearTimeout(timer);
   }, [notes, notesBookId, book, user]);
 
-  // Offer a local recovery copy only when it is newer than the last server save.
+  // Check for a newer local copy before allowing the editor to create another recovery copy.
   useEffect(() => {
     if (!editorReady || !recoveryStorageKey) return;
-    recoveryResolved.current = false;
+    setRecoveryReady(false);
     try {
       const raw = localStorage.getItem(recoveryStorageKey);
       const saved = raw ? JSON.parse(raw) : null;
       const localTime = Number(saved?.savedAt || 0);
       const serverTime = chapter?.updated_at ? new Date(chapter.updated_at).getTime() : 0;
-      if (saved && localTime > serverTime) setRecoveryCandidate(saved);
-      else { localStorage.removeItem(recoveryStorageKey); setRecoveryCandidate(null); recoveryResolved.current = true; }
-    } catch { setRecoveryCandidate(null); recoveryResolved.current = true; }
+      const savedTitle = typeof saved?.title === 'string' ? saved.title : '';
+      const savedContent = typeof saved?.content === 'string' ? saved.content : '';
+      const serverTitle = chapter?.title || '';
+      const serverContent = chapter?.content || '';
+      const hasDifferentWriting = savedTitle !== serverTitle || cleanRichHtml(savedContent) !== cleanRichHtml(serverContent);
+      if (saved && localTime > serverTime && hasDifferentWriting) setRecoveryCandidate(saved);
+      else { localStorage.removeItem(recoveryStorageKey); setRecoveryCandidate(null); }
+    } catch { setRecoveryCandidate(null); }
+    setRecoveryReady(true);
   }, [editorReady, recoveryStorageKey, chapter]);
 
-  // Keep a small browser recovery copy, including for new chapters that are not on the server yet.
+  // Keep a local recovery copy after edits, and flush it when the tab is hidden or closed.
   useEffect(() => {
-    if (!editorReady || !recoveryStorageKey || !recoveryResolved.current || book?.book_type === 'comic') return undefined;
-    const timer = setTimeout(() => {
+    if (!editorReady || !recoveryStorageKey || !recoveryReady || recoveryCandidate || !dirty || book?.book_type === 'comic') return undefined;
+    const persistRecovery = () => {
       try {
         localStorage.setItem(recoveryStorageKey, JSON.stringify({ title, content, savedAt: Date.now() }));
         setBackupState('Recovery copy saved on this device');
       } catch { setBackupState('Device recovery storage is unavailable'); }
-    }, 800);
-    return () => clearTimeout(timer);
-  }, [editorReady, recoveryStorageKey, title, content, book]);
+    };
+    const flushRecovery = () => {
+      try { localStorage.setItem(recoveryStorageKey, JSON.stringify({ title, content, savedAt: Date.now() })); } catch {}
+    };
+    const handleVisibilityChange = () => { if (document.visibilityState === 'hidden') flushRecovery(); };
+    const timer = setTimeout(persistRecovery, 400);
+    document.addEventListener('visibilitychange', handleVisibilityChange);
+    window.addEventListener('pagehide', flushRecovery);
+    return () => {
+      clearTimeout(timer);
+      document.removeEventListener('visibilitychange', handleVisibilityChange);
+      window.removeEventListener('pagehide', flushRecovery);
+    };
+  }, [editorReady, recoveryStorageKey, recoveryReady, recoveryCandidate, dirty, title, content, book]);
 
   async function refreshRevisions() {
     if (!chapter?.id) return;
@@ -207,9 +224,9 @@ function Editor() {
     return () => { active = false; };
   }, [revisionsOpen, chapter?.id, book?.book_type]);
 
-  // Existing drafts are quietly saved after the author pauses typing. Save the previous version first.
+  // Existing chapters are quietly saved after the author pauses typing, including published chapters.
   useEffect(() => {
-    if (!dirty || !chapter || chapter.status !== 'draft' || book?.book_type === 'comic') return undefined;
+    if (!dirty || !chapter || book?.book_type === 'comic') return undefined;
     setSaveState('Saving…');
     const timer = setTimeout(async () => {
       const version = editVersion.current;
@@ -218,11 +235,13 @@ function Editor() {
         const updatedAt = new Date().toISOString();
         const { error } = await supabase.from('chapters')
           .update({ title: title.trim(), content: cleanRichHtml(content), updated_at: updatedAt })
-          .eq('id', chapter.id).eq('status', 'draft');
+          .eq('id', chapter.id);
         if (error) throw error;
         if (version === editVersion.current) {
           setDirty(false);
           setSaveState('All changes saved');
+          if (recoveryStorageKey) { try { localStorage.removeItem(recoveryStorageKey); } catch {} }
+          setBackupState('');
           setChapter((current) => current ? { ...current, title: title.trim(), content: cleanRichHtml(content), updated_at: updatedAt } : current);
           if (revisionsOpen) await refreshRevisions();
         }
@@ -279,13 +298,11 @@ function Editor() {
     setDirty(true);
     setSaveState('Recovered changes — saving…');
     setRecoveryCandidate(null);
-    recoveryResolved.current = true;
   }
 
   function discardRecovery() {
     try { if (recoveryStorageKey) localStorage.removeItem(recoveryStorageKey); } catch {}
     setRecoveryCandidate(null);
-    recoveryResolved.current = true;
   }
 
   function format(command, value) {
