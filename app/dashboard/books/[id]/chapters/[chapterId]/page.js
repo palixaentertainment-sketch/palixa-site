@@ -45,7 +45,6 @@ function Editor() {
   const [revisionPreview, setRevisionPreview] = useState(null);
   const [revisionLoading, setRevisionLoading] = useState(false);
   const [revisionBusy, setRevisionBusy] = useState(false);
-  const recoveryResolved = useRef(false);
   const editorRef = useRef(null);
   const imageInputRef = useRef(null);
   const imageRangeRef = useRef(null);
@@ -299,13 +298,11 @@ function Editor() {
     setDirty(true);
     setSaveState('Recovered changes — saving…');
     setRecoveryCandidate(null);
-    recoveryResolved.current = true;
   }
 
   function discardRecovery() {
     try { if (recoveryStorageKey) localStorage.removeItem(recoveryStorageKey); } catch {}
     setRecoveryCandidate(null);
-    recoveryResolved.current = true;
   }
 
   function format(command, value) {
