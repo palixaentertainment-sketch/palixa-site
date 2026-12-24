@@ -12,10 +12,21 @@ function ago(value) {
   return date.toLocaleDateString(undefined, { day: 'numeric', month: 'short' });
 }
 
+function makePassageKey(quote, prefix, suffix) {
+  const source = [prefix.slice(-80), quote, suffix.slice(0, 80)].join('|').toLowerCase().replace(/\s+/g, ' ').trim();
+  let hash = 2166136261;
+  for (let i = 0; i < source.length; i += 1) {
+    hash ^= source.charCodeAt(i);
+    hash = Math.imul(hash, 16777619);
+  }
+  return 'p-' + (hash >>> 0).toString(16).padStart(8, '0');
+}
+
 export default function PassageComments({ chapterId, authorId, children }) {
   const { user } = useAuth();
   const [selection, setSelection] = useState(null);
   const [rows, setRows] = useState([]);
+  const [profiles, setProfiles] = useState({});
   const [open, setOpen] = useState(false);
   const [body, setBody] = useState('');
   const [replyTo, setReplyTo] = useState(null);
@@ -24,9 +35,16 @@ export default function PassageComments({ chapterId, authorId, children }) {
 
   const load = useCallback(async () => {
     const { data, error: loadError } = await supabase.from('passage_comments')
-      .select('id,user_id,parent_id,quote,prefix,suffix,body,created_at,profiles(name,username)')
+      .select('id,chapter_id,passage_key,quote,prefix,suffix,body,user_id,parent_id,created_at')
       .eq('chapter_id', chapterId).order('created_at', { ascending: true }).limit(200);
-    if (!loadError) setRows(data || []);
+    if (loadError) { setError('Could not load passage comments.'); return; }
+    const comments = data || [];
+    setRows(comments);
+    const ids = [...new Set(comments.map((item) => item.user_id))];
+    if (ids.length) {
+      const { data: people } = await supabase.from('profiles').select('id,name,username').in('id', ids);
+      setProfiles(Object.fromEntries((people || []).map((person) => [person.id, person])));
+    } else setProfiles({});
   }, [chapterId]);
 
   useEffect(() => { load(); }, [load]);
@@ -35,14 +53,15 @@ export default function PassageComments({ chapterId, authorId, children }) {
     function readSelection() {
       const selected = window.getSelection();
       const quote = selected?.toString().trim();
-      if (!quote || quote.length < 3 || quote.length > 1000) return;
+      if (!quote || quote.length < 3 || quote.length > 500) return;
       const root = document.querySelector('[data-passage-reader="' + chapterId + '"]');
       if (!root || !selected.anchorNode || !root.contains(selected.anchorNode)) return;
       const fullText = root.textContent || '';
       const start = fullText.indexOf(quote);
       const prefix = start > -1 ? fullText.slice(Math.max(0, start - 80), start) : '';
       const suffix = start > -1 ? fullText.slice(start + quote.length, start + quote.length + 80) : '';
-      setSelection({ quote, prefix, suffix });
+      setSelection({ quote, prefix, suffix, passageKey: makePassageKey(quote, prefix, suffix) });
+      setReplyTo(null);
       setError('');
     }
     document.addEventListener('mouseup', readSelection);
@@ -57,18 +76,24 @@ export default function PassageComments({ chapterId, authorId, children }) {
     event.preventDefault();
     if (!user) { setError('Log in to comment on a passage.'); return; }
     if (!body.trim()) { setError('Write a comment first.'); return; }
+    const target = replyTo || selection;
+    if (!target) { setError('Select a passage before commenting.'); return; }
     setBusy(true); setError('');
     const payload = {
-      chapter_id: chapterId, user_id: user.id, parent_id: replyTo?.id || null,
-      quote: replyTo?.quote || selection?.quote,
-      prefix: replyTo?.prefix || selection?.prefix || '',
-      suffix: replyTo?.suffix || selection?.suffix || '',
+      chapter_id: chapterId,
+      user_id: user.id,
+      parent_id: replyTo?.id || null,
+      passage_key: target.passage_key || target.passageKey,
+      quote: target.quote || '',
+      prefix: target.prefix || '',
+      suffix: target.suffix || '',
       body: body.trim(),
     };
     const { error: saveError } = await supabase.from('passage_comments').insert(payload);
     setBusy(false);
     if (saveError) { setError('Your comment could not be saved. Please try again.'); return; }
-    setBody(''); setReplyTo(null); setSelection(null); setOpen(true); window.getSelection()?.removeAllRanges();
+    setBody(''); setReplyTo(null); setSelection(null); setOpen(true);
+    window.getSelection()?.removeAllRanges();
     await load();
   }
 
@@ -102,10 +127,10 @@ export default function PassageComments({ chapterId, authorId, children }) {
         <div className="passage-comment-list">
           {roots.map((item) => <article key={item.id} className="passage-comment">
             <blockquote>{item.quote}</blockquote>
-            <p className="passage-comment-meta"><b>{item.profiles?.name || 'Reader'}</b>{item.user_id === authorId && <span>Author</span>} · {ago(item.created_at)}</p>
+            <p className="passage-comment-meta"><b>{profiles[item.user_id]?.name || profiles[item.user_id]?.username || 'Reader'}</b>{item.user_id === authorId && <span>Author</span>} · {ago(item.created_at)}</p>
             <p>{item.body}</p>
             {user && <button type="button" onClick={() => { setReplyTo(item); setSelection(null); setBody(''); }}>Reply</button>}
-            {replies(item.id).map((reply) => <div className="passage-reply" key={reply.id}><b>{reply.profiles?.name || 'Reader'}</b><p>{reply.body}</p></div>)}
+            {replies(item.id).map((reply) => <div className="passage-reply" key={reply.id}><b>{profiles[reply.user_id]?.name || profiles[reply.user_id]?.username || 'Reader'}</b><p>{reply.body}</p></div>)}
           </article>)}
           {roots.length === 0 && <p className="passage-empty">No passage comments yet. Select a line or paragraph to start a discussion.</p>}
         </div>
