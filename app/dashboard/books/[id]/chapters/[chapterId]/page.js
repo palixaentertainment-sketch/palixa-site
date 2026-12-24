@@ -51,6 +51,9 @@ function Editor() {
   const [grammarIssues, setGrammarIssues] = useState([]);
   const [grammarChecking, setGrammarChecking] = useState(false);
   const [grammarChecked, setGrammarChecked] = useState(false);
+  const [grammarApplied, setGrammarApplied] = useState(0);
+  const [grammarIgnored, setGrammarIgnored] = useState(0);
+  const [grammarPanelOpen, setGrammarPanelOpen] = useState(true);
   const recoveryResolved = useRef(false);
   const editorRef = useRef(null);
   const imageInputRef = useRef(null);
@@ -486,9 +489,8 @@ function Editor() {
     setSaveState('Unsaved changes');
   }
 
-  function runGrammarCheck() {
-    if (!editorRef.current) return;
-    setGrammarChecking(true);
+  function collectGrammarIssues() {
+    if (!editorRef.current) return [];
     const found = [];
     const walker = document.createTreeWalker(editorRef.current, NodeFilter.SHOW_TEXT);
     let node;
@@ -500,7 +502,16 @@ function Editor() {
       }
       nodeIndex += 1;
     }
-    setGrammarIssues(found);
+    return found;
+  }
+
+  function runGrammarCheck() {
+    if (!editorRef.current) return;
+    setGrammarChecking(true);
+    setGrammarApplied(0);
+    setGrammarIgnored(0);
+    setGrammarPanelOpen(true);
+    setGrammarIssues(collectGrammarIssues());
     setGrammarChecked(true);
     setGrammarChecking(false);
   }
@@ -509,8 +520,8 @@ function Editor() {
     if (!issue?.node?.parentNode) return;
     const current = issue.node.nodeValue || '';
     if (current.slice(issue.start, issue.end) !== issue.original) {
-      setGrammarIssues([]);
-      setGrammarChecked(false);
+      setGrammarIssues(collectGrammarIssues());
+      setGrammarChecked(true);
       return;
     }
     const range = document.createRange();
@@ -519,12 +530,15 @@ function Editor() {
     range.deleteContents();
     range.insertNode(document.createTextNode(issue.suggestion));
     handleEditorInput();
-    setGrammarIssues([]);
-    setGrammarChecked(false);
+    setGrammarApplied((count) => count + 1);
+    // Re-scan immediately so remaining suggestions use fresh text-node offsets.
+    setGrammarIssues(collectGrammarIssues());
+    setGrammarChecked(true);
   }
 
   function ignoreGrammarSuggestion(issue) {
     setGrammarIssues((current) => current.filter((item) => item !== issue));
+    setGrammarIgnored((count) => count + 1);
   }
 
   function addFiles(e) {
@@ -731,11 +745,23 @@ function Editor() {
               <button type="button" className="btn ghost small" onMouseDown={(e) => e.preventDefault()} onClick={() => format('redo')}>Redo</button>
             </div>
             {grammarChecked && <section className="writer-notes grammar-panel" aria-live="polite">
-              <div className="row between">
-                <div><b>Writing check</b><p className="fine">{grammarIssues.length ? grammarIssues.length + ' suggestion' + (grammarIssues.length === 1 ? '' : 's') + ' found. Review each one before changing your text.' : 'No basic spelling, grammar or punctuation issues found.'}</p></div>
-                <button type="button" className="linkbtn" onClick={() => { setGrammarIssues([]); setGrammarChecked(false); }}>Close</button>
+              <div className="grammar-panel-head">
+                <div className="grammar-panel-summary">
+                  <b>Writing Assistant</b>
+                  <p className="fine">{grammarIssues.length
+                    ? grammarIssues.length + ' remaining'
+                    : grammarApplied || grammarIgnored
+                      ? 'Check complete — no suggestions remaining'
+                      : 'No basic spelling, grammar or punctuation issues found.'}
+                    {(grammarApplied > 0 || grammarIgnored > 0) && <span> · {grammarApplied} fixed · {grammarIgnored} ignored</span>}
+                  </p>
+                </div>
+                <div className="row grammar-panel-controls">
+                  <button type="button" className="btn ghost small" onClick={() => setGrammarPanelOpen((open) => !open)} aria-expanded={grammarPanelOpen}>{grammarPanelOpen ? 'Collapse' : 'Show'}</button>
+                  <button type="button" className="linkbtn" onClick={() => { setGrammarIssues([]); setGrammarChecked(false); }}>Close</button>
+                </div>
               </div>
-              {grammarIssues.length > 0 && <ol className="grammar-issues">
+              {grammarPanelOpen && grammarIssues.length > 0 && <ol className="grammar-issues">
                 {grammarIssues.map((issue, index) => <li key={issue.rule + '-' + issue.nodeIndex + '-' + issue.start + '-' + index}>
                   <div className="grammar-issue-copy">
                     <span className="badge">{issue.category}</span>
@@ -748,6 +774,7 @@ function Editor() {
                   </div>
                 </li>)}
               </ol>}
+              {grammarPanelOpen && grammarIssues.length > 0 && <p className="fine grammar-panel-foot">Suggestions are checked again after each correction.</p>}
             </section>}
             {preview ? (
               <div className="writer-preview" aria-label="Chapter preview">
