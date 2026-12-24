@@ -277,10 +277,11 @@
 /* Passage-level discussion controls, scoped to the immersive reader. */
 .reader .passage-reader-content { position:relative; }
 .reader .passage-selection-action {
-  position:sticky; bottom:88px; z-index:18; display:flex; align-items:center; justify-content:center;
-  gap:10px; width:max-content; max-width:calc(100% - 24px); margin:12px auto; padding:7px 9px 7px 14px;
+  position:fixed; left:50%; bottom:calc(92px + env(safe-area-inset-bottom)); transform:translateX(-50%);
+  z-index:75; display:flex; align-items:center; justify-content:center; gap:10px;
+  width:max-content; max-width:calc(100% - 24px); margin:0; padding:7px 9px 7px 14px;
   border:1px solid var(--line); border-radius:999px; background:var(--card); color:var(--text);
-  box-shadow:0 6px 24px #0002; font:13px Inter,system-ui,sans-serif;
+  box-shadow:0 6px 24px #0003; font:13px Inter,system-ui,sans-serif;
 }
 .reader .passage-selection-action button {
   min-height:36px; padding:0 13px; border:0; border-radius:999px; background:var(--acc); color:#fff; font-weight:600;
