@@ -7,7 +7,7 @@ export default function Terms() {
   return (
     <div className="stack narrow legal">
       <h1 className="h1">Terms of Service</h1>
-      <p className="fine">Last updated 3 November 2026</p>
+      <p className="fine">Last updated 24 December 2026</p>
       <p>These Terms of Service apply to your access to and use of Palixia, an online platform for discovering, reading and publishing independent stories and for participating in reader and writer community features. Palixia is operated as a registered private limited company in Nigeria. References in these terms to “Palixia”, “we” or “us” mean the platform and the people operating it. By using Palixia or creating an account, you agree to these terms. If you do not agree, do not use the service.</p>
 
       <h2 className="h2">1. Eligibility and accounts</h2>
@@ -20,10 +20,12 @@ export default function Terms() {
 
       <h2 className="h2">2. Your content and ownership</h2>
       <p>Authors retain ownership of the original stories, books, text, artwork, covers, profile material and other content they create and publish on Palixia. Publishing content on Palixia does not transfer ownership to Palixia.</p>
-      <p>You are responsible for the content you submit. You must own it or have all rights, permissions and consents needed to publish it and to grant the permission described below. Keep your own backup of your work.</p>
+      <p>You are responsible for the content you submit. You must own it or have all rights, permissions and consents needed to publish it and to grant the permissions described below. This includes permission from a cover designer, illustrator, photographer or other rights holder where applicable. Keep your own backup of your work.</p>
 
-      <h2 className="h2">3. Permission to operate the platform</h2>
+      <h2 className="h2">3. Permission to operate and promote Palixia</h2>
       <p>When you submit or publish content, you grant Palixia a non-exclusive, worldwide, royalty-free permission to host, store, reproduce as technically necessary, display and distribute that content through the service, and to use reasonable excerpts, links or previews to operate and promote Palixia. This permission is limited to those purposes and continues while the content is available on the platform, subject to temporary copies in backups, caches and technical systems. It does not transfer ownership to Palixia or allow us to claim your work as our own.</p>
+      <p>For promotional purposes, this permission specifically includes using a book's cover image, title, author or pen name, and a link to the book to feature or recommend the book and help readers discover it. We may do this on Palixia and on Palixia's official marketing channels, including social media, and in promotional graphics, advertisements, book lists, author spotlights and similar platform marketing. We may resize or crop a cover as reasonably needed for a format, but will not intentionally alter it in a way that misrepresents the book or author. We will not use or publish full stories, full chapters or substantial portions of a work as advertising material under this promotional permission; separate permission is required for that.</p>
+      <p>You may ask us to stop using a particular book's cover and identifying details in new promotional material by contacting info@palixia.com and identifying the book and account. We will take reasonable steps to stop future uses within a reasonable period after verifying the request. This does not require us to retrieve or remove promotional material already printed, distributed, reposted by others, or otherwise outside our reasonable control. Removing or unpublishing a book from Palixia also ends permission for new promotional uses of that book, subject to the same practical limits for material already distributed and temporary technical copies.</p>
       <p>You can use available account features to unpublish or remove content. If a removal control is unavailable or does not work, contact us as described in the Removal and requests section.</p>
 
       <h2 className="h2">4. Content and conduct rules</h2>
