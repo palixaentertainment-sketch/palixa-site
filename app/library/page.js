@@ -271,10 +271,12 @@ function Shelf() {
     if (result.error) {
       setMsg('We could not update that shelf. Please try again.');
     } else {
+      const bookDetails = (saved || []).find((row) => row.book_id === bookId)?.books
+        || (reading || []).find((row) => row.book_id === bookId)?.books;
       setSaved((previous) => {
         const rows = previous || [];
         const withoutBook = rows.filter((row) => row.book_id !== bookId);
-        return [result.data, ...withoutBook];
+        return [{ ...result.data, books: bookDetails }, ...withoutBook];
       });
       setMsg('Moved to ' + (nextShelf === 'want' ? 'Want to Read' : nextShelf === 'reading' ? 'Reading Now' : 'Finished') + '.');
     }
