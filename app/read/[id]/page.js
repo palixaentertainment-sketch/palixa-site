@@ -8,6 +8,7 @@ import { getVisitorSessionId } from '@/lib/visitorSession';
 import { friendly } from '@/lib/errors';
 import LikeButton from '@/components/LikeButton';
 import Comments from '@/components/Comments';
+import PassageComments from '@/components/PassageComments';
 import TipAuthor from '@/components/TipAuthor';
 import { cleanRichHtml, richTextToDisplayHtml } from '@/lib/richText';
 import { formatBookTitle } from '@/lib/format';
@@ -430,10 +431,12 @@ export default function Reader() {
             ))}
           </div>
         ) : (
-          <>
-            {!chapterHtml && paragraphs.length === 0 && <p>This chapter has no text yet.</p>}
-            {chapterHtml ? <div className="reader-formatted" dangerouslySetInnerHTML={{ __html: cleanRichHtml(chapterHtml) }} /> : paragraphs.map((p, n) => <p key={n}>{p}</p>)}
-          </>
+          <PassageComments chapterId={ch.id} authorId={book.author_id}>
+            <div className="passage-reader-content">
+              {!chapterHtml && paragraphs.length === 0 && <p>This chapter has no text yet.</p>}
+              {chapterHtml ? <div className="reader-formatted" dangerouslySetInnerHTML={{ __html: cleanRichHtml(chapterHtml) }} /> : paragraphs.map((p, n) => <p key={n}>{p}</p>)}
+            </div>
+          </PassageComments>
         )}
       </article>
 
