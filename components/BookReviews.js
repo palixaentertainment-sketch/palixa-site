@@ -69,7 +69,7 @@ export default function BookReviews({ bookId, authorId, isOwner }) {
     if (body.trim().length < 20) { setMessage('Please write at least 20 characters.'); return; }
     if (body.trim().length > 2000) { setMessage('Reviews can be up to 2,000 characters.'); return; }
     setSaving(true); setMessage('');
-    const payload = { rating, body: body.trim(), updated_at: new Date().toISOString() };
+    const payload = { rating, body: body.trim(), status: 'visible', updated_at: new Date().toISOString() };
     const result = myReview
       ? await supabase.from('book_reviews').update(payload).eq('id', myReview.id).eq('user_id', user.id)
       : await supabase.from('book_reviews').insert({ ...payload, book_id: bookId, user_id: user.id, status: 'visible' });
