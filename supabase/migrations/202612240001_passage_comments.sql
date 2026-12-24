@@ -15,6 +15,21 @@ create index if not exists passage_comments_chapter_idx on public.passage_commen
 create index if not exists passage_comments_parent_idx on public.passage_comments(parent_id);
 
 alter table public.passage_comments enable row level security;
+
+-- Validate reply targets without recursively invoking passage_comments RLS.
+create or replace function public.palixia_passage_parent_is_valid(
+  p_parent_id uuid, p_chapter_id uuid, p_quote text
+)
+returns boolean language sql stable security definer set search_path = public as $
+  select exists (
+    select 1 from public.passage_comments parent
+    where parent.id = p_parent_id and parent.chapter_id = p_chapter_id
+      and parent.parent_id is null and parent.quote = p_quote
+  );
+$;
+revoke all on function public.palixia_passage_parent_is_valid(uuid, uuid, text) from public, anon;
+grant execute on function public.palixia_passage_parent_is_valid(uuid, uuid, text) to authenticated;
+
 drop policy if exists "read passage comments on published chapters" on public.passage_comments;
 create policy "read passage comments on published chapters"
 on public.passage_comments for select to anon, authenticated
@@ -35,11 +50,7 @@ with check (
     where c.id = chapter_id and c.status = 'published' and b.status = 'published'
   )
   and (
-    parent_id is null or exists (
-      select 1 from public.passage_comments parent
-      where parent.id = parent_id and parent.chapter_id = chapter_id and parent.parent_id is null
-        and parent.quote = quote
-    )
+    parent_id is null or public.palixia_passage_parent_is_valid(parent_id, chapter_id, quote)
   )
 );
 drop policy if exists "edit own passage comments" on public.passage_comments;
