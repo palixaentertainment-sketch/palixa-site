@@ -6216,3 +6216,22 @@ body:has(.login-page) .auth-page-shell {
   .grammar-issues li { flex-direction:column; }
   .grammar-issue-actions { width:100%; }
 }
+
+
+/* Compact, persistent Grammar Assistant suggestions. */
+.grammar-panel { padding:.85rem 1rem; }
+.grammar-panel-head { display:flex; align-items:center; justify-content:space-between; gap:.8rem; }
+.grammar-panel-summary { min-width:0; }
+.grammar-panel-summary .fine { margin:.2rem 0 0; }
+.grammar-panel-controls { flex:none; align-items:center; }
+.grammar-issues { max-height:18rem; overflow-y:auto; overscroll-behavior:contain; padding-right:.35rem; margin-top:.55rem; }
+.grammar-issues li { padding:.65rem 0; gap:.75rem; }
+.grammar-issue-copy { gap:.25rem; }
+.grammar-issue-actions .btn { min-height:40px; }
+.grammar-panel-foot { margin:.55rem 0 0; padding-top:.5rem; border-top:1px solid var(--line); }
+@media(max-width:38rem) {
+  .grammar-panel { padding:.75rem; }
+  .grammar-panel-head { align-items:flex-start; }
+  .grammar-panel-controls { gap:.4rem; }
+  .grammar-issues { max-height:15rem; }
+}
