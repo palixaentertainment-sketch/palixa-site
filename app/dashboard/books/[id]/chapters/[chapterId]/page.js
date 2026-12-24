@@ -191,19 +191,36 @@ function Editor() {
     return () => clearTimeout(timer);
   }, [notes, notesBookId, book, user]);
 
-  // Offer a local recovery copy only when it is newer than the last server save.
+  // Offer a local recovery copy only when it contains changes not present on the server.
   useEffect(() => {
-    if (!editorReady || !recoveryStorageKey) return;
+    if (!editorReady || !recoveryStorageKey || !offlineStorageKey) return;
+    let active = true;
     recoveryResolved.current = false;
-    try {
-      const raw = localStorage.getItem(recoveryStorageKey);
-      const saved = raw ? JSON.parse(raw) : null;
-      const localTime = Number(saved?.savedAt || 0);
+    (async () => {
+      const indexedCopy = await readOfflineDraft(offlineStorageKey);
+      let browserCopy = null;
+      try {
+        const raw = localStorage.getItem(recoveryStorageKey);
+        browserCopy = raw ? JSON.parse(raw) : null;
+      } catch {}
+      const saved = [indexedCopy, browserCopy]
+        .filter(Boolean)
+        .sort((left, right) => Number(right.savedAt || 0) - Number(left.savedAt || 0))[0];
       const serverTime = chapter?.updated_at ? new Date(chapter.updated_at).getTime() : 0;
-      if (saved && localTime > serverTime) setRecoveryCandidate(saved);
-      else { localStorage.removeItem(recoveryStorageKey); setRecoveryCandidate(null); recoveryResolved.current = true; }
-    } catch { setRecoveryCandidate(null); recoveryResolved.current = true; }
-  }, [editorReady, recoveryStorageKey, chapter]);
+      const differsFromServer = saved && (
+        (saved.title || '') !== (chapter?.title || '') ||
+        cleanRichHtml(saved.content || '') !== cleanRichHtml(chapter?.content || '')
+      );
+      if (!active) return;
+      if (saved && differsFromServer && Number(saved.savedAt || 0) > serverTime) {
+        setRecoveryCandidate({ title: saved.title || '', content: saved.content || '', savedAt: saved.savedAt });
+      } else {
+        setRecoveryCandidate(null);
+        recoveryResolved.current = true;
+      }
+    })();
+    return () => { active = false; };
+  }, [editorReady, recoveryStorageKey, offlineStorageKey, chapter]);
 
   // Keep the draft in IndexedDB so longer chapters are not limited by localStorage quotas.
   useEffect(() => {
@@ -280,7 +297,7 @@ function Editor() {
 
   // Existing drafts are quietly saved after the author pauses typing. Save the previous version first.
   useEffect(() => {
-    if (!dirty || !chapter || chapter.status !== 'draft' || book?.book_type === 'comic') return undefined;
+    if (!dirty || (chapter && chapter.status !== 'draft') || book?.book_type === 'comic') return undefined;
     if (!isOnline) {
       setSaveState('Offline — changes saved on this device');
       return undefined;
@@ -290,6 +307,25 @@ function Editor() {
     const timer = setTimeout(async () => {
       const version = editVersion.current;
       try {
+        if (!chapter && isNew) {
+          const { data: last, error: lastError } = await supabase.from('chapters')
+            .select('chapter_number').eq('book_id', book.id)
+            .order('chapter_number', { ascending: false }).limit(1);
+          if (lastError) throw lastError;
+          const number = last?.[0] ? last[0].chapter_number + 1 : 1;
+          const { data, error } = await supabase.from('chapters')
+            .insert({ book_id: book.id, chapter_number: number, title: title.trim() || 'Untitled chapter', content: cleanRichHtml(content), status: 'draft' })
+            .select('id,book_id,chapter_number,title,content,status,scheduled_at,updated_at').single();
+          if (error) throw error;
+          if (version === editVersion.current) {
+            setChapter(data);
+            setDirty(false);
+            setSaveState('All changes saved');
+            router.replace('/dashboard/books/' + book.id + '/chapters/' + data.id);
+          }
+          return;
+        }
+        if (!chapter) return;
         const { data: remote, error: remoteError } = await supabase.from('chapters')
           .select('updated_at,status').eq('id', chapter.id).maybeSingle();
         if (remoteError) throw remoteError;
@@ -322,7 +358,7 @@ function Editor() {
       }
     }, 1200);
     return () => clearTimeout(timer);
-  }, [content, title, dirty, chapter, book, isOnline, offlineConflict]);
+  }, [content, title, dirty, chapter, book, isOnline, offlineConflict, isNew, router]);
 
   async function restoreRevision(revision) {
     if (!revision || !chapter || revisionBusy) return;
