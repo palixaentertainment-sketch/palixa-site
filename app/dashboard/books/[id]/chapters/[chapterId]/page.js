@@ -47,6 +47,9 @@ function Editor() {
   const [revisionPreview, setRevisionPreview] = useState(null);
   const [revisionLoading, setRevisionLoading] = useState(false);
   const [revisionBusy, setRevisionBusy] = useState(false);
+  const [grammarIssues, setGrammarIssues] = useState([]);
+  const [grammarChecking, setGrammarChecking] = useState(false);
+  const [grammarChecked, setGrammarChecked] = useState(false);
   const recoveryResolved = useRef(false);
   const editorRef = useRef(null);
   const imageInputRef = useRef(null);
@@ -482,6 +485,48 @@ function Editor() {
     setSaveState('Unsaved changes');
   }
 
+  function runGrammarCheck() {
+    if (!editorRef.current) return;
+    setGrammarChecking(true);
+    const found = [];
+    const walker = document.createTreeWalker(editorRef.current, NodeFilter.SHOW_TEXT);
+    let node;
+    let nodeIndex = 0;
+    while ((node = walker.nextNode())) {
+      const value = node.nodeValue || '';
+      if (value.trim()) {
+        const { checkGrammarText } = require('@/lib/grammarAssistant');
+        checkGrammarText(value).forEach((issue) => found.push({ ...issue, node, nodeIndex }));
+      }
+      nodeIndex += 1;
+    }
+    setGrammarIssues(found);
+    setGrammarChecked(true);
+    setGrammarChecking(false);
+  }
+
+  function applyGrammarSuggestion(issue) {
+    if (!issue?.node?.parentNode) return;
+    const current = issue.node.nodeValue || '';
+    if (current.slice(issue.start, issue.end) !== issue.original) {
+      setGrammarIssues([]);
+      setGrammarChecked(false);
+      return;
+    }
+    const range = document.createRange();
+    range.setStart(issue.node, issue.start);
+    range.setEnd(issue.node, issue.end);
+    range.deleteContents();
+    range.insertNode(document.createTextNode(issue.suggestion));
+    handleEditorInput();
+    setGrammarIssues([]);
+    setGrammarChecked(false);
+  }
+
+  function ignoreGrammarSuggestion(issue) {
+    setGrammarIssues((current) => current.filter((item) => item !== issue));
+  }
+
   function addFiles(e) {
     setErr('');
     const files = Array.from(e.target.files || []);
@@ -671,6 +716,7 @@ function Editor() {
               <button type="button" className="btn ghost small writer-tool" title="Bold" aria-label="Bold" onMouseDown={(e) => e.preventDefault()} onClick={() => format('bold')}><b>B</b></button>
               <button type="button" className="btn ghost small writer-tool" title="Italic" aria-label="Italic" onMouseDown={(e) => e.preventDefault()} onClick={() => format('italic')}><i>I</i></button>
               <button type="button" className="btn ghost small writer-tool" title="Underline" aria-label="Underline" onMouseDown={(e) => e.preventDefault()} onClick={() => format('underline')}><u>U</u></button>
+              <button type="button" className="btn ghost small" onClick={runGrammarCheck} disabled={grammarChecking || !content.trim()}>{grammarChecking ? 'Checking…' : 'Check writing'}</button>
               <button type="button" className="btn ghost small" onMouseDown={(e) => { const sel=window.getSelection(); if (sel && sel.rangeCount && editorRef.current?.contains(sel.anchorNode)) imageRangeRef.current=sel.getRangeAt(0).cloneRange(); e.preventDefault(); }} onClick={chooseInlineImage} disabled={imageUploading}>{imageUploading ? 'Uploading image…' : '＋ Image'}</button>
               <input ref={imageInputRef} type="file" accept="image/jpeg,image/png,image/webp" onChange={addInlineImage} hidden />
               <span className="writer-divider" aria-hidden="true" />
@@ -684,6 +730,25 @@ function Editor() {
               <button type="button" className="btn ghost small" onMouseDown={(e) => e.preventDefault()} onClick={() => format('undo')}>Undo</button>
               <button type="button" className="btn ghost small" onMouseDown={(e) => e.preventDefault()} onClick={() => format('redo')}>Redo</button>
             </div>
+            {grammarChecked && <section className="writer-notes grammar-panel" aria-live="polite">
+              <div className="row between">
+                <div><b>Writing check</b><p className="fine">{grammarIssues.length ? grammarIssues.length + ' suggestion' + (grammarIssues.length === 1 ? '' : 's') + ' found. Review each one before changing your text.' : 'No basic spelling, grammar or punctuation issues found.'}</p></div>
+                <button type="button" className="linkbtn" onClick={() => { setGrammarIssues([]); setGrammarChecked(false); }}>Close</button>
+              </div>
+              {grammarIssues.length > 0 && <ol className="grammar-issues">
+                {grammarIssues.map((issue, index) => <li key={issue.rule + '-' + issue.nodeIndex + '-' + issue.start + '-' + index}>
+                  <div className="grammar-issue-copy">
+                    <span className="badge">{issue.category}</span>
+                    <p><span className="grammar-original">{issue.original}</span> <span aria-hidden="true">→</span> <b>{issue.suggestion}</b></p>
+                    <p className="fine">{issue.explanation}</p>
+                  </div>
+                  <div className="row grammar-issue-actions">
+                    <button type="button" className="btn small" onClick={() => applyGrammarSuggestion(issue)}>Apply</button>
+                    <button type="button" className="btn ghost small" onClick={() => ignoreGrammarSuggestion(issue)}>Ignore</button>
+                  </div>
+                </li>)}
+              </ol>}
+            </section>}
             {preview ? (
               <div className="writer-preview" aria-label="Chapter preview">
                 <div className="row between"><b>Preview</b><button type="button" className="linkbtn" onClick={() => setPreview(false)}>Back to editing</button></div>
