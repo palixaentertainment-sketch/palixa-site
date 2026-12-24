@@ -530,6 +530,8 @@ function Editor() {
     range.deleteContents();
     range.insertNode(document.createTextNode(issue.suggestion));
     handleEditorInput();
+    // Keep the contentEditable DOM nodes stable so the refreshed suggestions remain actionable.
+    editorRef.current?.focus();
     setGrammarApplied((count) => count + 1);
     // Re-scan immediately so remaining suggestions use fresh text-node offsets.
     setGrammarIssues(collectGrammarIssues());
