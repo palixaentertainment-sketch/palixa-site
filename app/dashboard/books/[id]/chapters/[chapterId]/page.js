@@ -10,6 +10,7 @@ import { checkImage, uploadImage } from '@/lib/upload';
 import Guard from '@/components/Guard';
 import Empty from '@/components/Empty';
 import { deleteOfflineDraft, readOfflineDraft, writeOfflineDraft } from '@/lib/offlineDrafts';
+import { checkGrammarText } from '@/lib/grammarAssistant';
 
 const MAX_PAGES = 60;
 
@@ -495,7 +496,6 @@ function Editor() {
     while ((node = walker.nextNode())) {
       const value = node.nodeValue || '';
       if (value.trim()) {
-        const { checkGrammarText } = require('@/lib/grammarAssistant');
         checkGrammarText(value).forEach((issue) => found.push({ ...issue, node, nodeIndex }));
       }
       nodeIndex += 1;
