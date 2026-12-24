@@ -6203,3 +6203,16 @@ body:has(.login-page) .auth-page-shell {
   background:#e8f5ed;
   color:#166534;
 }
+
+/* Palixia Grammar Assistant */
+.grammar-panel { border-color: var(--line); }
+.grammar-issues { display:grid; gap:.75rem; margin-top:.75rem; }
+.grammar-issues li { display:flex; align-items:flex-start; justify-content:space-between; gap:1rem; padding:.8rem 0; border-top:1px solid var(--line); }
+.grammar-issue-copy { min-width:0; display:grid; gap:.35rem; }
+.grammar-issue-copy p { overflow-wrap:anywhere; }
+.grammar-original { color:var(--danger); text-decoration:line-through; }
+.grammar-issue-actions { flex:none; }
+@media(max-width:38rem) {
+  .grammar-issues li { flex-direction:column; }
+  .grammar-issue-actions { width:100%; }
+}
