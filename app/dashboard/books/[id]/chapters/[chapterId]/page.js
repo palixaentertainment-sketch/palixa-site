@@ -148,9 +148,10 @@ function Editor() {
         setSaveState(cached.pending ? 'Unsynced local changes found' : 'Recovered local copy');
         setRecoveryCandidate({ title: cached.title || c.title, content: cached.content ?? c.content ?? '', savedAt: cached.savedAt });
         recoveryResolved.current = false;
+      } else {
+        setDirty(false);
+        setSaveState('');
       }
-      setDirty(false);
-      setSaveState('');
       setScheduledAt(c.scheduled_at ? new Date(new Date(c.scheduled_at).getTime() - new Date(c.scheduled_at).getTimezoneOffset() * 60000).toISOString().slice(0, 16) : '');
       if (b.book_type === 'comic') {
         const { data: pg } = await supabase.from('chapter_pages').select('id,page_number,image_url').eq('chapter_id', c.id).order('page_number');
