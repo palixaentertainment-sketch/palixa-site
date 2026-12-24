@@ -8,7 +8,7 @@ import Cover from '@/components/Cover';
 import Empty from '@/components/Empty';
 import { formatBookTitle } from '@/lib/format';
 
-const TABS = [['reading', 'Currently Reading'], ['saved', 'Saved'], ['history', 'Reading History'], ['journey', 'Reading Journey']];
+const TABS = [['reading', 'Reading Now'], ['want', 'Want to Read'], ['finished', 'Finished'], ['history', 'Reading History'], ['journey', 'Reading Journey']];
 
 function cardFields(b) {
   return {
@@ -21,6 +21,35 @@ function cardFields(b) {
   };
 }
 
+
+function ShelfPicker({ bookId, shelf, onChange, disabled }) {
+  return (
+    <label className="stack" style={{ gap: '0.25rem', maxWidth: '13rem' }}>
+      <span className="fine">Move to shelf</span>
+      <select
+        aria-label="Move book to shelf"
+        value={shelf}
+        disabled={disabled}
+        onChange={(event) => onChange(bookId, event.target.value)}
+        style={{
+          width: '100%',
+          minHeight: '44px',
+          padding: '0.5rem 0.65rem',
+          border: '1px solid var(--line)',
+          borderRadius: '0.6rem',
+          background: 'var(--bg)',
+          color: 'var(--fg)',
+          font: 'inherit',
+          fontSize: '0.85rem',
+        }}
+      >
+        <option value="want">Want to Read</option>
+        <option value="reading">Reading Now</option>
+        <option value="finished">Finished</option>
+      </select>
+    </label>
+  );
+}
 
 function getStreakStats(activity) {
   const dates = [...new Set((activity || []).map((row) => row.activity_date).filter(Boolean))].sort();
@@ -71,6 +100,8 @@ function Shelf() {
   const [saved, setSaved] = useState(null);
   const [failed, setFailed] = useState(false);
   const [journey, setJourney] = useState(null);
+  const [moving, setMoving] = useState(null);
+  const [msg, setMsg] = useState('');
 
   useEffect(() => {
     if (!user) return;
@@ -85,7 +116,7 @@ function Shelf() {
             .eq('user_id', user.id)
             .order('updated_at', { ascending: false }),
           supabase.from('bookmarks')
-            .select('book_id,created_at')
+            .select('id,book_id,created_at,shelf')
             .eq('user_id', user.id)
             .is('chapter_id', null)
             .order('created_at', { ascending: false }),
@@ -185,7 +216,30 @@ function Shelf() {
     return () => { cancelled = true; };
   }, [user]);
 
-  const current = reading ? reading.filter((r) => r.progress < 100) : null;
+  const shelfByBook = Object.fromEntries((saved || []).map((row) => [row.book_id, row.shelf || 'want']));
+  const current = reading ? (() => {
+    const rows = new Map();
+    reading.forEach((row) => {
+      const shelf = shelfByBook[row.book_id];
+      if (shelf ? shelf === 'reading' : row.progress < 100) rows.set(row.book_id, row);
+    });
+    (saved || []).filter((row) => (row.shelf || 'want') === 'reading').forEach((row) => {
+      if (!rows.has(row.book_id)) rows.set(row.book_id, {
+        ...row,
+        progress: 0,
+        chapter_id: null,
+        updated_at: row.created_at,
+      });
+    });
+    return Array.from(rows.values());
+  })() : null;
+  const wantToRead = saved ? saved.filter((row) => (row.shelf || 'want') === 'want') : null;
+  const finished = reading && saved ? (() => {
+    const rows = new Map();
+    saved.filter((row) => row.shelf === 'finished').forEach((row) => rows.set(row.book_id, row));
+    reading.filter((row) => row.progress >= 100 && !shelfByBook[row.book_id]).forEach((row) => rows.set(row.book_id, row));
+    return Array.from(rows.values());
+  })() : null;
   const completed = reading ? reading.filter((r) => r.progress >= 100) : [];
   const activity = journey ? journey.activity : [];
   const monthActivity = journey && journey.monthStart
@@ -194,6 +248,40 @@ function Shelf() {
   const uniqueChapters = new Set(activity.map((row) => row.chapter_id)).size;
   const monthBooks = new Set(monthActivity.map((row) => row.book_id)).size;
   const streak = getStreakStats(activity);
+
+  async function moveBook(bookId, nextShelf) {
+    if (!user || moving === bookId) return;
+    setMoving(bookId);
+    setMsg('');
+    const existing = (saved || []).find((row) => row.book_id === bookId);
+    let result;
+    if (existing) {
+      result = await supabase.from('bookmarks')
+        .update({ shelf: nextShelf })
+        .eq('id', existing.id)
+        .eq('user_id', user.id)
+        .select('id,book_id,created_at,shelf')
+        .single();
+    } else {
+      result = await supabase.from('bookmarks')
+        .insert({ user_id: user.id, book_id: bookId, chapter_id: null, shelf: nextShelf })
+        .select('id,book_id,created_at,shelf')
+        .single();
+    }
+    if (result.error) {
+      setMsg('We could not update that shelf. Please try again.');
+    } else {
+      const bookDetails = (saved || []).find((row) => row.book_id === bookId)?.books
+        || (reading || []).find((row) => row.book_id === bookId)?.books;
+      setSaved((previous) => {
+        const rows = previous || [];
+        const withoutBook = rows.filter((row) => row.book_id !== bookId);
+        return [{ ...result.data, books: bookDetails }, ...withoutBook];
+      });
+      setMsg('Moved to ' + (nextShelf === 'want' ? 'Want to Read' : nextShelf === 'reading' ? 'Reading Now' : 'Finished') + '.');
+    }
+    setMoving(null);
+  }
 
 
   return (
@@ -205,22 +293,24 @@ function Shelf() {
         ))}
       </div>
       {failed && <p className="notice">We could not load your library. Please refresh the page. If the problem continues, the library database request needs checking.</p>}
-      {reading === null && <p className="muted">Loading...</p>}
+      {msg && <p className="notice" role="status">{msg}</p>}
+      {(reading === null || saved === null) && <p className="muted">Loading...</p>}
 
       {tab === 'reading' && current && (
         current.length === 0 ? (
-          <Empty title="Your library is empty." text="Open a book and start reading. It will appear here with your progress." href="/discover" cta="Discover Stories" />
+          <Empty title="Nothing in Reading Now yet." text="Start reading a story, or move a book here from another shelf." href="/discover" cta="Discover Stories" />
         ) : (
           <div>
             {current.map((r) => (
               <div className="libitem" key={r.book_id}>
                 <Link href={'/book/' + r.book_id}><Cover b={cardFields(r.books)} /></Link>
-                <div className="stack" style={{ gap: '0.5rem' }}>
+                <div className="stack" style={{ gap: '0.5rem', minWidth: 0 }}>
                   <h3>{formatBookTitle(r.books.title)}</h3>
                   <p className="fine">{r.books.profiles ? r.books.profiles.name : ''}</p>
-                  <div className="progress" aria-hidden="true"><b style={{ width: r.progress + '%' }} /></div>
-                  <p className="fine">{r.progress}% read</p>
+                  <div className="progress" aria-hidden="true"><b style={{ width: (r.progress || 0) + '%' }} /></div>
+                  <p className="fine">{r.progress || 0}% read</p>
                   <div><Link className="btn small" href={r.chapter_id ? '/read/' + r.chapter_id : '/book/' + r.book_id}>Continue reading</Link></div>
+                  <ShelfPicker bookId={r.book_id} shelf="reading" onChange={moveBook} disabled={moving === r.book_id} />
                 </div>
               </div>
             ))}
@@ -228,17 +318,40 @@ function Shelf() {
         )
       )}
 
-      {tab === 'saved' && saved && (
-        saved.length === 0 ? (
-          <Empty title="No saved books." text="Tap Save on any book page to keep it here." href="/discover" cta="Discover Stories" />
+      {tab === 'want' && wantToRead && (
+        wantToRead.length === 0 ? (
+          <Empty title="Your Want to Read shelf is empty." text="Save books you want to read and they will appear here." href="/discover" cta="Discover Stories" />
         ) : (
           <div className="grid">
-            {saved.map((r) => (
-              <Link key={r.book_id} href={'/book/' + r.book_id} className="bcard">
-                <Cover b={cardFields(r.books)} />
-                <h3>{r.books.title}</h3>
-                <span className="sub">{r.books.profiles ? r.books.profiles.name : ''}</span>
-              </Link>
+            {wantToRead.map((r) => (
+              <div key={r.book_id} className="bcard stack" style={{ gap: '0.65rem', alignContent: 'start' }}>
+                <Link href={'/book/' + r.book_id}>
+                  <Cover b={cardFields(r.books)} />
+                  <h3>{formatBookTitle(r.books.title)}</h3>
+                  <span className="sub">{r.books.profiles ? r.books.profiles.name : ''}</span>
+                </Link>
+                <ShelfPicker bookId={r.book_id} shelf="want" onChange={moveBook} disabled={moving === r.book_id} />
+              </div>
+            ))}
+          </div>
+        )
+      )}
+
+      {tab === 'finished' && finished && (
+        finished.length === 0 ? (
+          <Empty title="No finished books yet." text="Books you complete or move to this shelf will appear here." href="/discover" cta="Discover Stories" />
+        ) : (
+          <div className="grid">
+            {finished.map((r) => (
+              <div key={r.book_id} className="bcard stack" style={{ gap: '0.65rem', alignContent: 'start' }}>
+                <Link href={'/book/' + r.book_id}>
+                  <Cover b={cardFields(r.books)} />
+                  <h3>{formatBookTitle(r.books.title)}</h3>
+                  <span className="sub">{r.books.profiles ? r.books.profiles.name : ''}</span>
+                  {typeof r.progress === 'number' && <span className="fine">{r.progress}% read</span>}
+                </Link>
+                <ShelfPicker bookId={r.book_id} shelf="finished" onChange={moveBook} disabled={moving === r.book_id} />
+              </div>
             ))}
           </div>
         )
