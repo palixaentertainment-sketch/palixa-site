@@ -50,11 +50,13 @@ export default function PassageComments({ chapterId, authorId, children }) {
   useEffect(() => { load(); }, [load]);
 
   useEffect(() => {
+    let frame = 0;
     function readSelection() {
       const selected = window.getSelection();
       const quote = selected?.toString().trim();
       if (!quote || quote.length < 3 || quote.length > 500) return;
-      const root = document.querySelector('[data-passage-reader="' + chapterId + '"]');
+      const wrapper = document.querySelector('[data-passage-reader="' + chapterId + '"]');
+      const root = wrapper?.querySelector('.passage-reader-content');
       if (!root || !selected.anchorNode || !root.contains(selected.anchorNode)) return;
       const fullText = root.textContent || '';
       const start = fullText.indexOf(quote);
@@ -64,11 +66,20 @@ export default function PassageComments({ chapterId, authorId, children }) {
       setReplyTo(null);
       setError('');
     }
-    document.addEventListener('mouseup', readSelection);
-    document.addEventListener('touchend', readSelection);
+    // Android updates the selected text after touchend. selectionchange catches
+    // the final selection once the browser has finished moving its handles.
+    function scheduleRead() {
+      if (frame) cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(readSelection);
+    }
+    document.addEventListener('selectionchange', scheduleRead);
+    document.addEventListener('mouseup', scheduleRead);
+    document.addEventListener('touchend', scheduleRead);
     return () => {
-      document.removeEventListener('mouseup', readSelection);
-      document.removeEventListener('touchend', readSelection);
+      if (frame) cancelAnimationFrame(frame);
+      document.removeEventListener('selectionchange', scheduleRead);
+      document.removeEventListener('mouseup', scheduleRead);
+      document.removeEventListener('touchend', scheduleRead);
     };
   }, [chapterId]);
 
