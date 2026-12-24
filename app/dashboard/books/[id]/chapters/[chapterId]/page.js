@@ -9,7 +9,7 @@ import { friendly } from '@/lib/errors';
 import { checkImage, uploadImage } from '@/lib/upload';
 import Guard from '@/components/Guard';
 import Empty from '@/components/Empty';
-import { readOfflineDraft, writeOfflineDraft } from '@/lib/offlineDrafts';
+import { deleteOfflineDraft, readOfflineDraft, writeOfflineDraft } from '@/lib/offlineDrafts';
 
 const MAX_PAGES = 60;
 
@@ -141,16 +141,13 @@ function Editor() {
       const cached = await readOfflineDraft(offlineStorageKey);
       const cachedIsNewer = cached && Number(cached.savedAt || 0) > new Date(c.updated_at || 0).getTime();
       setChapter(c);
-      setTitle(cachedIsNewer ? (cached.title || c.title) : c.title);
-      setContent(cachedIsNewer ? (cached.content ?? c.content ?? '') : (c.content || ''));
+      setTitle(c.title);
+      setContent(c.content || '');
+      setDirty(false);
+      setSaveState('');
       if (cachedIsNewer) {
-        setDirty(Boolean(cached.pending));
-        setSaveState(cached.pending ? 'Unsynced local changes found' : 'Recovered local copy');
         setRecoveryCandidate({ title: cached.title || c.title, content: cached.content ?? c.content ?? '', savedAt: cached.savedAt });
         recoveryResolved.current = false;
-      } else {
-        setDirty(false);
-        setSaveState('');
       }
       setScheduledAt(c.scheduled_at ? new Date(new Date(c.scheduled_at).getTime() - new Date(c.scheduled_at).getTimezoneOffset() * 60000).toISOString().slice(0, 16) : '');
       if (b.book_type === 'comic') {
@@ -195,6 +192,10 @@ function Editor() {
   // Offer a local recovery copy only when it contains changes not present on the server.
   useEffect(() => {
     if (!editorReady || !recoveryStorageKey || !offlineStorageKey) return;
+    if (!isOnline || dirty) {
+      recoveryResolved.current = true;
+      return;
+    }
     let active = true;
     recoveryResolved.current = false;
     (async () => {
@@ -221,7 +222,7 @@ function Editor() {
       }
     })();
     return () => { active = false; };
-  }, [editorReady, recoveryStorageKey, offlineStorageKey, chapter]);
+  }, [editorReady, recoveryStorageKey, offlineStorageKey, chapter, isOnline, dirty]);
 
   // Keep the draft in IndexedDB so longer chapters are not limited by localStorage quotas.
   useEffect(() => {
@@ -412,6 +413,7 @@ function Editor() {
 
   function discardRecovery() {
     try { if (recoveryStorageKey) localStorage.removeItem(recoveryStorageKey); } catch {}
+    deleteOfflineDraft(offlineStorageKey);
     setRecoveryCandidate(null);
     recoveryResolved.current = true;
   }
