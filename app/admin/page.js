@@ -317,7 +317,7 @@ function AdminPanel() {
   }
 
   function targetLink(report) {
-    if (report.target_type === 'book') return '/book/' + report.target_id;
+    if (report.target_type === 'book' || report.target_type === 'book_review') return '/book/' + report.target_id;
     if (report.target_type === 'user') {
       const found = profiles.find(p => p.id === report.target_id);
       return found ? '/author/' + found.username : '';
@@ -404,7 +404,7 @@ function AdminPanel() {
           <p>{r.reason}</p><p className="fine">Reported by {r.profiles?.name || 'User'} (@{r.profiles?.username || 'unknown'}) · Target: <code>{r.target_id}</code></p>
           {targetLink(r) && <p><Link className="linkbtn" href={targetLink(r)}>Open related page</Link></p>}
           <div className="field"><label htmlFor={'report-note-'+r.id}>Admin note</label><textarea id={'report-note-'+r.id} className="in" rows={2} value={noteDrafts[r.id] ?? r.admin_note ?? ''} onChange={e=>setNoteDrafts(v=>({...v,[r.id]:e.target.value}))} placeholder="Optional moderation note" /></div>
-          <div className="row" style={{flexWrap:'wrap',gap:'.5rem'}}><button className="btn small" disabled={busyId===r.id} onClick={()=>resolveReport(r,'reviewed')}>Mark reviewed</button><button className="btn ghost small" disabled={busyId===r.id} onClick={()=>resolveReport(r,'dismissed')}>Dismiss</button>{r.status!=='open'&&<button className="btn ghost small" disabled={busyId===r.id} onClick={()=>resolveReport(r,'open')}>Reopen</button>}</div>
+          <div className="row" style={{flexWrap:'wrap',gap:'.5rem'}}>{r.target_type==='book_review'&&<button className="btn ghost small" disabled={busyId===r.id} onClick={()=>runAction(r.id,'Review hidden.',()=>supabase.rpc('admin_set_book_review_status',{p_review_id:r.target_id,p_status:'hidden'}))}>Hide review</button>}<button className="btn small" disabled={busyId===r.id} onClick={()=>resolveReport(r,'reviewed')}>Mark reviewed</button><button className="btn ghost small" disabled={busyId===r.id} onClick={()=>resolveReport(r,'dismissed')}>Dismiss</button>{r.status!=='open'&&<button className="btn ghost small" disabled={busyId===r.id} onClick={()=>resolveReport(r,'open')}>Reopen</button>}</div>
         </article>)}{reports.filter(r=>reportFilter==='all'||r.status===reportFilter).length===0&&<p className="fine">No reports in this view.</p>}</div>}
       </section>
 

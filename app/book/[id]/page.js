@@ -13,6 +13,7 @@ import LikeButton from '@/components/LikeButton';
 import ProfileBadge from '@/components/ProfileBadge';
 import ReleaseJourney from '@/components/ReleaseJourney';
 import TipAuthor from '@/components/TipAuthor';
+import BookReviews from '@/components/BookReviews';
 import './book-detail.css';
 
 export default function BookPage() {
@@ -283,6 +284,10 @@ export default function BookPage() {
           )}
         </div>
       </section>
+
+      {book.status === 'published' && (
+        <BookReviews bookId={book.id} authorId={book.author_id} isOwner={Boolean(isOwner)} />
+      )}
 
       {!isOwner && (
         <section className="tip-author-section" aria-label="Support the author">
