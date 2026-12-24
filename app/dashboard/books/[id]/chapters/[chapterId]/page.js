@@ -299,9 +299,13 @@ function Editor() {
 
   // Existing drafts are quietly saved after the author pauses typing. Save the previous version first.
   useEffect(() => {
-    if (!dirty || (chapter && chapter.status !== 'draft') || book?.book_type === 'comic') return undefined;
+    if (!dirty || book?.book_type === 'comic') return undefined;
     if (!isOnline) {
       setSaveState('Offline — changes saved on this device');
+      return undefined;
+    }
+    if (chapter && chapter.status !== 'draft') {
+      setSaveState('Local changes ready — press Save Changes to sync');
       return undefined;
     }
     if (offlineConflict) return undefined;
