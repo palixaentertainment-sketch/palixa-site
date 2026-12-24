@@ -9,6 +9,7 @@ import { friendly } from '@/lib/errors';
 import { checkImage, uploadImage } from '@/lib/upload';
 import Guard from '@/components/Guard';
 import Empty from '@/components/Empty';
+import { readOfflineDraft, writeOfflineDraft } from '@/lib/offlineDrafts';
 
 const MAX_PAGES = 60;
 
@@ -19,6 +20,8 @@ function Editor() {
   const isNew = chapterId === 'new';
 
   const [book, setBook] = useState(undefined);
+  const [isOnline, setIsOnline] = useState(true);
+  const [offlineConflict, setOfflineConflict] = useState(false);
   const [chapter, setChapter] = useState(null);
   const [title, setTitle] = useState('');
   const [content, setContent] = useState('');
@@ -50,11 +53,38 @@ function Editor() {
   const imageRangeRef = useRef(null);
   const [imageUploading, setImageUploading] = useState(false);
   const editVersion = useRef(0);
+  const offlineStorageKey = user?.id ? 'palixia-offline-draft-' + user.id + '-' + id + '-' + chapterId : null;
+
+  useEffect(() => {
+    const updateOnlineStatus = () => setIsOnline(navigator.onLine);
+    updateOnlineStatus();
+    window.addEventListener('online', updateOnlineStatus);
+    window.addEventListener('offline', updateOnlineStatus);
+    return () => {
+      window.removeEventListener('online', updateOnlineStatus);
+      window.removeEventListener('offline', updateOnlineStatus);
+    };
+  }, []);
 
   useEffect(() => {
     (async () => {
-      const { data: b } = await supabase.from('books').select('id,title,author_id,book_type,status').eq('id', id).maybeSingle();
-      if (!b || b.author_id !== user.id) { setBook(null); return; }
+      const { data: b, error: bookError } = await supabase.from('books').select('id,title,author_id,book_type,status').eq('id', id).maybeSingle();
+      if (!b || b.author_id !== user.id) {
+        const cached = await readOfflineDraft(offlineStorageKey);
+        if ((bookError || !navigator.onLine) && cached?.book?.author_id === user.id) {
+          setBook(cached.book);
+          setChapter(cached.chapter || null);
+          setTitle(cached.title || cached.chapter?.title || '');
+          setContent(cached.content ?? cached.chapter?.content ?? '');
+          setDirty(Boolean(cached.pending));
+          setSaveState(cached.pending ? 'Offline draft restored — waiting to sync' : 'Loaded from this device');
+          setBackupState('Local copy available');
+          setEditorReady(true);
+          return;
+        }
+        setBook(null);
+        return;
+      }
       setBook(b);
       try { setWordGoal(Number(localStorage.getItem('palixia-word-goal') || 1500)); } catch {}
       const { data: savedNotes, error: notesLoadError } = await supabase.from('private_book_notes').select('content,updated_at').eq('book_id', b.id).maybeSingle();
@@ -82,12 +112,43 @@ function Editor() {
         setNotes(localNotes);
       }
       setNotesBookId(b.id);
-      if (isNew) { setEditorReady(true); return; }
-      const { data: c } = await supabase.from('chapters').select('id,book_id,chapter_number,title,content,status,scheduled_at,updated_at').eq('id', chapterId).maybeSingle();
-      if (!c || c.book_id !== b.id) { setBook(null); return; }
+      if (isNew) {
+        const cached = await readOfflineDraft(offlineStorageKey);
+        if (cached) {
+          setTitle(cached.title || '');
+          setContent(cached.content || '');
+          setDirty(Boolean(cached.pending));
+        }
+        setEditorReady(true);
+        return;
+      }
+      const { data: c, error: chapterLoadError } = await supabase.from('chapters').select('id,book_id,chapter_number,title,content,status,scheduled_at,updated_at').eq('id', chapterId).maybeSingle();
+      if (!c || c.book_id !== b.id) {
+        const cached = await readOfflineDraft(offlineStorageKey);
+        if ((chapterLoadError || !navigator.onLine) && cached?.chapter?.book_id === b.id) {
+          setChapter(cached.chapter);
+          setTitle(cached.title || cached.chapter.title || '');
+          setContent(cached.content ?? cached.chapter.content ?? '');
+          setDirty(Boolean(cached.pending));
+          setSaveState(cached.pending ? 'Offline draft restored — waiting to sync' : 'Loaded from this device');
+          setBackupState('Local copy available');
+          setEditorReady(true);
+          return;
+        }
+        setBook(null);
+        return;
+      }
+      const cached = await readOfflineDraft(offlineStorageKey);
+      const cachedIsNewer = cached && Number(cached.savedAt || 0) > new Date(c.updated_at || 0).getTime();
       setChapter(c);
-      setTitle(c.title);
-      setContent(c.content || '');
+      setTitle(cachedIsNewer ? (cached.title || c.title) : c.title);
+      setContent(cachedIsNewer ? (cached.content ?? c.content ?? '') : (c.content || ''));
+      if (cachedIsNewer) {
+        setDirty(Boolean(cached.pending));
+        setSaveState(cached.pending ? 'Unsynced local changes found' : 'Recovered local copy');
+        setRecoveryCandidate({ title: cached.title || c.title, content: cached.content ?? c.content ?? '', savedAt: cached.savedAt });
+        recoveryResolved.current = false;
+      }
       setDirty(false);
       setSaveState('');
       setScheduledAt(c.scheduled_at ? new Date(new Date(c.scheduled_at).getTime() - new Date(c.scheduled_at).getTimezoneOffset() * 60000).toISOString().slice(0, 16) : '');
@@ -144,17 +205,27 @@ function Editor() {
     } catch { setRecoveryCandidate(null); recoveryResolved.current = true; }
   }, [editorReady, recoveryStorageKey, chapter]);
 
-  // Keep a small browser recovery copy, including for new chapters that are not on the server yet.
+  // Keep the draft in IndexedDB so longer chapters are not limited by localStorage quotas.
   useEffect(() => {
-    if (!editorReady || !recoveryStorageKey || !recoveryResolved.current || book?.book_type === 'comic') return undefined;
-    const timer = setTimeout(() => {
-      try {
-        localStorage.setItem(recoveryStorageKey, JSON.stringify({ title, content, savedAt: Date.now() }));
-        setBackupState('Recovery copy saved on this device');
-      } catch { setBackupState('Device recovery storage is unavailable'); }
-    }, 800);
+    if (!editorReady || !offlineStorageKey || !book || book.book_type === 'comic') return undefined;
+    const timer = setTimeout(async () => {
+      const saved = await writeOfflineDraft(offlineStorageKey, {
+        book,
+        chapter,
+        title,
+        content,
+        pending: Boolean(dirty),
+        baseUpdatedAt: chapter?.updated_at || null,
+        savedAt: Date.now()
+      });
+      if (saved) setBackupState(isOnline ? 'Recovery copy saved on this device' : 'Saved offline on this device');
+      else setBackupState('Could not save a local recovery copy');
+      if (recoveryStorageKey) {
+        try { localStorage.setItem(recoveryStorageKey, JSON.stringify({ title, content, savedAt: Date.now() })); } catch {}
+      }
+    }, 350);
     return () => clearTimeout(timer);
-  }, [editorReady, recoveryStorageKey, title, content, book]);
+  }, [editorReady, offlineStorageKey, recoveryStorageKey, book, chapter, title, content, dirty, isOnline]);
 
   async function refreshRevisions() {
     if (!chapter?.id) return;
@@ -210,16 +281,36 @@ function Editor() {
   // Existing drafts are quietly saved after the author pauses typing. Save the previous version first.
   useEffect(() => {
     if (!dirty || !chapter || chapter.status !== 'draft' || book?.book_type === 'comic') return undefined;
-    setSaveState('Saving…');
+    if (!isOnline) {
+      setSaveState('Offline — changes saved on this device');
+      return undefined;
+    }
+    if (offlineConflict) return undefined;
+    setSaveState('Syncing…');
     const timer = setTimeout(async () => {
       const version = editVersion.current;
       try {
+        const { data: remote, error: remoteError } = await supabase.from('chapters')
+          .select('updated_at,status').eq('id', chapter.id).maybeSingle();
+        if (remoteError) throw remoteError;
+        if (!remote || remote.status !== 'draft' || (chapter.updated_at && remote.updated_at !== chapter.updated_at)) {
+          setOfflineConflict(true);
+          setSaveState('This chapter changed elsewhere. Your local copy is safe; review before syncing.');
+          return;
+        }
         await createRevisionSnapshot(chapter, title, content);
         const updatedAt = new Date().toISOString();
-        const { error } = await supabase.from('chapters')
+        let updateQuery = supabase.from('chapters')
           .update({ title: title.trim(), content: cleanRichHtml(content), updated_at: updatedAt })
           .eq('id', chapter.id).eq('status', 'draft');
+        if (chapter.updated_at) updateQuery = updateQuery.eq('updated_at', chapter.updated_at);
+        const { data, error } = await updateQuery.select('id').maybeSingle();
         if (error) throw error;
+        if (!data) {
+          setOfflineConflict(true);
+          setSaveState('This chapter changed elsewhere. Your local copy is safe; review before syncing.');
+          return;
+        }
         if (version === editVersion.current) {
           setDirty(false);
           setSaveState('All changes saved');
@@ -227,11 +318,11 @@ function Editor() {
           if (revisionsOpen) await refreshRevisions();
         }
       } catch {
-        setSaveState('Autosave failed — your device recovery copy is available.');
+        setSaveState('Sync paused — your device copy is safe. We will retry when you reconnect.');
       }
-    }, 1600);
+    }, 1200);
     return () => clearTimeout(timer);
-  }, [content, title, dirty, chapter, book]);
+  }, [content, title, dirty, chapter, book, isOnline, offlineConflict]);
 
   async function restoreRevision(revision) {
     if (!revision || !chapter || revisionBusy) return;
@@ -277,7 +368,7 @@ function Editor() {
     setContent(recoveryCandidate.content || '');
     editVersion.current += 1;
     setDirty(true);
-    setSaveState('Recovered changes — saving…');
+    setSaveState(isOnline ? 'Recovered changes — syncing…' : 'Recovered changes — saved offline');
     setRecoveryCandidate(null);
     recoveryResolved.current = true;
   }
@@ -375,6 +466,16 @@ function Editor() {
   async function save(status) {
     setErr(''); setOk('');
     const isComic = book.book_type === 'comic';
+    if (!isOnline) {
+      if (status === 'draft') {
+        setDirty(true);
+        setSaveState('Offline — changes saved on this device');
+        setOk('Your draft is stored on this device. Reconnect to sync it with Palixia.');
+      } else {
+        setErr('You need an internet connection to publish or schedule a chapter. Your writing is still saved on this device.');
+      }
+      return;
+    }
     const safeContent = isComic ? null : cleanRichHtml(content);
     if (!title.trim()) { setErr('Give the chapter a title.'); return; }
     if (status === 'published' || status === 'scheduled') {
@@ -564,8 +665,12 @@ function Editor() {
               <span className="fine">Formatting is shown to readers. Your existing chapter text is preserved.</span>
               <div className="row"><button type="button" className="btn ghost small" onClick={() => setFocusMode((v) => !v)}>{focusMode ? 'Exit focus mode' : 'Focus mode'}</button><button type="button" className="btn ghost small" onClick={() => setPreview(true)} disabled={preview}>Preview chapter</button></div>
             </div>
-            {saveState && <span className="fine" role="status">{saveState}</span>}
-            {backupState && <span className="fine" role="status">{backupState}</span>}
+            <div className="row" role="status" aria-live="polite">
+              <span className="fine">{isOnline ? 'Online' : 'Offline'}</span>
+              {saveState && <span className="fine">{saveState}</span>}
+              {backupState && <span className="fine">{backupState}</span>}
+            </div>
+            {offlineConflict && <section className="writer-notes" role="alert"><b>Sync needs your attention</b><p className="fine">This chapter was changed on another device after your offline copy was made. Palixia has kept your local writing and paused automatic syncing to avoid overwriting either version.</p></section>}
           </div>
         )}
 
