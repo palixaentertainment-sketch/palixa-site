@@ -140,7 +140,7 @@ function Editor() {
       setNotesBookId(b.id);
       setWorkspaceLoaded(false);
       try {
-        const { data: savedWorkspace, error: workspaceError } = await supabase.from('author_book_workspaces').select('workspace').eq('book_id', b.id).maybeSingle();
+        const { data: savedWorkspace, error: workspaceError } = await supabase.from('author_book_workspaces').select('workspace,updated_at').eq('book_id', b.id).maybeSingle();
         const localWorkspace = localStorage.getItem('palixia-writing-workspace-' + b.id);
         const parsedLocal = localWorkspace ? JSON.parse(localWorkspace) : null;
         const localData = parsedLocal?.workspace ? parsedLocal : { workspace: parsedLocal, savedAt: 0 };
