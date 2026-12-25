@@ -524,7 +524,9 @@ function Editor() {
     const range = findRangeRef.current;
     if (!range || range.toString().toLocaleLowerCase() !== findText.toLocaleLowerCase() || !editorRef.current?.contains(range.commonAncestorContainer)) { findNextMatch(); return; }
     range.deleteContents(); range.insertNode(document.createTextNode(replaceText));
-    findRangeRef.current = null; findCursorRef.current = null; handleEditorInput(); findNextMatch();
+    findRangeRef.current = null; findCursorRef.current = null;
+    editorRef.current.focus();
+    handleEditorInput(); findNextMatch();
   }
 
   function replaceAllMatches() {
