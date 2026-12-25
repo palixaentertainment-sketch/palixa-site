@@ -97,6 +97,11 @@ function Editor() {
           setDirty(Boolean(cached.pending));
           setSaveState(cached.pending ? 'Offline draft restored — waiting to sync' : 'Loaded from this device');
           setBackupState('Local copy available');
+          try {
+            const localWorkspace = localStorage.getItem('palixia-writing-workspace-' + cached.book.id);
+            if (localWorkspace) setWorkspace({ ...EMPTY_WORKSPACE, ...JSON.parse(localWorkspace) });
+          } catch {}
+          setWorkspaceLoaded(true);
           setEditorReady(true);
           return;
         }
