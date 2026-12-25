@@ -90,6 +90,8 @@ function Editor() {
       if (!b || b.author_id !== user.id) {
         const cached = await readOfflineDraft(offlineStorageKey);
         if ((bookError || !navigator.onLine) && cached?.book?.author_id === user.id) {
+          setWorkspaceLoaded(false);
+          setWorkspaceOpen(false);
           setBook(cached.book);
           setChapter(cached.chapter || null);
           setTitle(cached.title || cached.chapter?.title || '');
@@ -112,6 +114,9 @@ function Editor() {
         return;
       }
       setBook(b);
+      setWorkspaceLoaded(false);
+      setWorkspaceOpen(false);
+      setWorkspace(EMPTY_WORKSPACE);
       try { setWordGoal(Number(localStorage.getItem('palixia-word-goal') || 1500)); } catch {}
       const { data: savedNotes, error: notesLoadError } = await supabase.from('private_book_notes').select('content,updated_at').eq('book_id', b.id).maybeSingle();
       let localNotes = '';
