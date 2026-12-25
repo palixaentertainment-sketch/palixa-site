@@ -13,6 +13,7 @@ import { deleteOfflineDraft, readOfflineDraft, writeOfflineDraft } from '@/lib/o
 import { checkGrammarText } from '@/lib/grammarAssistant';
 
 const MAX_PAGES = 60;
+const EMPTY_WORKSPACE = { outline: [], characters: [], timeline: [], ideas: [] };
 
 function Editor() {
   const { id, chapterId } = useParams();
@@ -38,6 +39,14 @@ function Editor() {
   const [notesOpen, setNotesOpen] = useState(false);
   const [notesBookId, setNotesBookId] = useState(null);
   const [notesSaveState, setNotesSaveState] = useState('');
+  const [workspace, setWorkspace] = useState(EMPTY_WORKSPACE);
+  const [workspaceOpen, setWorkspaceOpen] = useState(false);
+  const [workspaceLoaded, setWorkspaceLoaded] = useState(false);
+  const [workspaceSaveState, setWorkspaceSaveState] = useState('');
+  const [findReplaceOpen, setFindReplaceOpen] = useState(false);
+  const [findText, setFindText] = useState('');
+  const [replaceText, setReplaceText] = useState('');
+  const findCursorRef = useRef(null);
   const [dirty, setDirty] = useState(false);
   const [saveState, setSaveState] = useState('');
   const [editorReady, setEditorReady] = useState(false);
@@ -119,6 +128,16 @@ function Editor() {
         setNotes(localNotes);
       }
       setNotesBookId(b.id);
+      setWorkspaceLoaded(false);
+      try {
+        const { data: savedWorkspace, error: workspaceError } = await supabase.from('author_book_workspaces').select('workspace').eq('book_id', b.id).maybeSingle();
+        const localWorkspace = localStorage.getItem('palixia-writing-workspace-' + b.id);
+        const parsedLocal = localWorkspace ? JSON.parse(localWorkspace) : null;
+        if (!workspaceError && savedWorkspace?.workspace) setWorkspace({ ...EMPTY_WORKSPACE, ...savedWorkspace.workspace });
+        else if (parsedLocal && typeof parsedLocal === 'object') setWorkspace({ ...EMPTY_WORKSPACE, ...parsedLocal });
+      } catch {}
+      setWorkspaceLoaded(true);
+
       if (isNew) {
         const cached = await readOfflineDraft(offlineStorageKey);
         if (cached) {
@@ -196,6 +215,22 @@ function Editor() {
     return () => clearTimeout(timer);
   }, [notes, notesBookId, book, user]);
 
+  // Keep planning tools synced privately to the author's book workspace, with a local fallback.
+  useEffect(() => {
+    if (!workspaceLoaded || !book || !user?.id || book.author_id !== user.id || book.book_type === 'comic') return undefined;
+    const storageKey = 'palixia-writing-workspace-' + book.id;
+    try { localStorage.setItem(storageKey, JSON.stringify(workspace)); } catch {}
+    setWorkspaceSaveState(isOnline ? 'Saving planning tools…' : 'Saved on this device');
+    if (!isOnline) return undefined;
+    const timer = setTimeout(async () => {
+      const { error } = await supabase.from('author_book_workspaces').upsert({
+        book_id: book.id, author_id: user.id, workspace, updated_at: new Date().toISOString()
+      }, { onConflict: 'book_id' });
+      setWorkspaceSaveState(error ? 'Saved on this device — cloud sync unavailable' : 'Planning tools synced');
+    }, 850);
+    return () => clearTimeout(timer);
+  }, [workspace, workspaceLoaded, book, user, isOnline]);
+
   // Offer a local recovery copy only when it contains changes not present on the server.
   useEffect(() => {
     if (!editorReady || !recoveryStorageKey || !offlineStorageKey) return;
@@ -236,8 +271,7 @@ function Editor() {
     if (!editorReady || !offlineStorageKey || !book || book.book_type === 'comic') return undefined;
     const timer = setTimeout(async () => {
       const saved = await writeOfflineDraft(offlineStorageKey, {
-        book,
-        chapter,
+        book,        chapter,
         title,
         content,
         pending: Boolean(dirty),
@@ -429,6 +463,100 @@ function Editor() {
     recoveryResolved.current = true;
   }
 
+  function updateWorkspaceItem(section, index, field, value) {
+    setWorkspace((current) => ({ ...current, [section]: (current[section] || []).map((item, i) => i === index ? { ...item, [field]: value } : item) }));
+  }
+
+  function addWorkspaceItem(section) {
+    const templates = {
+      outline: { title: '', notes: '', status: 'Planned' },
+      characters: { name: '', description: '' },
+      timeline: { date: '', event: '', details: '' },
+      ideas: { title: '', notes: '', status: 'Idea' }
+    };
+    setWorkspace((current) => ({ ...current, [section]: [...(current[section] || []), templates[section]] }));
+  }
+
+  function removeWorkspaceItem(section, index) {
+    setWorkspace((current) => ({ ...current, [section]: (current[section] || []).filter((_, i) => i !== index) }));
+  }
+
+  function findNextMatch() {
+    if (!editorRef.current || !findText.trim()) return;
+    const walker = document.createTreeWalker(editorRef.current, NodeFilter.SHOW_TEXT);
+    const nodes = []; let node;
+    while ((node = walker.nextNode())) if (node.nodeValue) nodes.push(node);
+    if (!nodes.length) return;
+    const cursor = findCursorRef.current;
+    let startIndex = cursor ? nodes.indexOf(cursor.node) : 0;
+    if (startIndex < 0) startIndex = 0;
+    for (let pass = 0; pass < 2; pass += 1) {
+      const fromIndex = pass === 0 ? startIndex : 0;
+      const toIndex = pass === 0 ? nodes.length : startIndex + 1;
+      for (let i = fromIndex; i < toIndex; i += 1) {
+        const currentNode = nodes[i];
+        const from = cursor && currentNode === cursor.node && pass === 0 ? cursor.offset : 0;
+        const index = currentNode.nodeValue.toLocaleLowerCase().indexOf(findText.toLocaleLowerCase(), from);
+        if (index >= 0) {
+          const range = document.createRange(); range.setStart(currentNode, index); range.setEnd(currentNode, index + findText.length);
+          const selection = window.getSelection(); selection.removeAllRanges(); selection.addRange(range);
+          findCursorRef.current = { node: currentNode, offset: index + findText.length };
+          editorRef.current.focus(); return;
+        }
+      }
+      findCursorRef.current = null;
+    }
+  }
+
+  function replaceCurrentMatch() {
+    const selection = window.getSelection();
+    if (!selection?.rangeCount || selection.toString().toLocaleLowerCase() !== findText.toLocaleLowerCase()) { findNextMatch(); return; }
+    const range = selection.getRangeAt(0);
+    if (!editorRef.current?.contains(range.commonAncestorContainer)) return;
+    range.deleteContents(); range.insertNode(document.createTextNode(replaceText));
+    findCursorRef.current = null; handleEditorInput(); findNextMatch();
+  }
+
+  function replaceAllMatches() {
+    if (!editorRef.current || !findText) return;
+    const walker = document.createTreeWalker(editorRef.current, NodeFilter.SHOW_TEXT);
+    const nodes = []; let node;
+    while ((node = walker.nextNode())) nodes.push(node);
+    let total = 0;
+    const escaped = findText.replace(/[.*+?^${}()|[\\]\\\\]/g, '\\\\  function format(command, value) {');
+    const expression = new RegExp(escaped, 'gi');
+    nodes.forEach((textNode) => {
+      const original = textNode.nodeValue || ''; const matches = original.match(expression);
+      if (matches) { total += matches.length; textNode.nodeValue = original.replace(expression, () => replaceText); }
+    });
+    findCursorRef.current = null;
+    if (total) handleEditorInput();
+    setOk(total ? 'Replaced ' + total + ' occurrence' + (total === 1 ? '' : 's') + '.' : 'No matches found in this chapter.');
+  }
+
+  function addLink() {
+    if (!editorRef.current) return;
+    const selection = window.getSelection();
+    if (!selection?.rangeCount || !editorRef.current.contains(selection.anchorNode) || !selection.toString()) { setErr('Select some text in your chapter first.'); return; }
+    const savedRange = selection.getRangeAt(0).cloneRange();
+    const rawUrl = window.prompt('Enter a secure link (https://):');
+    if (!rawUrl) return;
+    let safeUrl;
+    try { const parsed = new URL(rawUrl); if (parsed.protocol !== 'https:') throw new Error(); safeUrl = parsed.href; }
+    catch { setErr('Please enter a valid https:// link.'); return; }
+    selection.removeAllRanges(); selection.addRange(savedRange);
+    document.execCommand('createLink', false, safeUrl); handleEditorInput();
+  }
+
+  function handleEditorKeyDown(event) {
+    if (!(event.ctrlKey || event.metaKey) || event.altKey) return;
+    const key = event.key.toLowerCase();
+    if (key === 'f') { event.preventDefault(); setFindReplaceOpen(true); return; }
+    if (key === 's') { event.preventDefault(); save(published ? 'published' : scheduled ? 'scheduled' : 'draft'); return; }
+    if (key === 'b' || key === 'i' || key === 'u') { event.preventDefault(); format(key === 'b' ? 'bold' : key === 'i' ? 'italic' : 'underline'); return; }
+    if (event.shiftKey && (key === '7' || key === '8')) { event.preventDefault(); format(key === '7' ? 'insertOrderedList' : 'insertUnorderedList'); }
+  }
+
   function format(command, value) {
     if (!editorRef.current) return;
     editorRef.current.focus();
@@ -476,7 +604,6 @@ function Editor() {
       setImageUploading(false);
     }
   }
-
   function chooseInlineImage() {
     imageInputRef.current?.click();
   }
@@ -716,8 +843,7 @@ function Editor() {
                       </div>
                     </div>
                   </li>
-                ))}
-              </ol>
+                ))}              </ol>
             )}
           </div>
         ) : (
@@ -732,10 +858,15 @@ function Editor() {
               <button type="button" className="btn ghost small writer-tool" title="Bold" aria-label="Bold" onMouseDown={(e) => e.preventDefault()} onClick={() => format('bold')}><b>B</b></button>
               <button type="button" className="btn ghost small writer-tool" title="Italic" aria-label="Italic" onMouseDown={(e) => e.preventDefault()} onClick={() => format('italic')}><i>I</i></button>
               <button type="button" className="btn ghost small writer-tool" title="Underline" aria-label="Underline" onMouseDown={(e) => e.preventDefault()} onClick={() => format('underline')}><u>U</u></button>
+              <button type="button" className="btn ghost small" onClick={() => { setFindReplaceOpen((open) => !open); findCursorRef.current = null; }}>{findReplaceOpen ? 'Close find' : 'Find & replace'}</button>
               <button type="button" className="btn ghost small" onClick={runGrammarCheck} disabled={grammarChecking || !content.trim()}>{grammarChecking ? 'Checking…' : 'Check writing'}</button>
               <button type="button" className="btn ghost small" onMouseDown={(e) => { const sel=window.getSelection(); if (sel && sel.rangeCount && editorRef.current?.contains(sel.anchorNode)) imageRangeRef.current=sel.getRangeAt(0).cloneRange(); e.preventDefault(); }} onClick={chooseInlineImage} disabled={imageUploading}>{imageUploading ? 'Uploading image…' : '＋ Image'}</button>
               <input ref={imageInputRef} type="file" accept="image/jpeg,image/png,image/webp" onChange={addInlineImage} hidden />
+              <button type="button" className="btn ghost small" onMouseDown={(e) => e.preventDefault()} onClick={() => format('strikeThrough')}>Strike</button>
+              <button type="button" className="btn ghost small" onMouseDown={(e) => e.preventDefault()} onClick={addLink}>Link</button>
+              <button type="button" className="btn ghost small" onMouseDown={(e) => e.preventDefault()} onClick={() => format('removeFormat')}>Clear format</button>
               <span className="writer-divider" aria-hidden="true" />
+              <button type="button" className="btn ghost small" onMouseDown={(e) => e.preventDefault()} onClick={() => format('formatBlock', 'p')}>Paragraph</button>
               <button type="button" className="btn ghost small" onMouseDown={(e) => e.preventDefault()} onClick={() => format('formatBlock', 'h2')}>Heading</button>
               <button type="button" className="btn ghost small" onMouseDown={(e) => e.preventDefault()} onClick={() => format('formatBlock', 'h3')}>Subheading</button>
               <button type="button" className="btn ghost small" onMouseDown={(e) => e.preventDefault()} onClick={() => format('insertUnorderedList')}>• List</button>
@@ -746,6 +877,7 @@ function Editor() {
               <button type="button" className="btn ghost small" onMouseDown={(e) => e.preventDefault()} onClick={() => format('undo')}>Undo</button>
               <button type="button" className="btn ghost small" onMouseDown={(e) => e.preventDefault()} onClick={() => format('redo')}>Redo</button>
             </div>
+            {findReplaceOpen && <section className="writer-notes writer-find-panel"><b>Find and replace in this chapter</b><div className="writer-find-fields"><label>Find<input className="in" value={findText} onChange={(e) => { setFindText(e.target.value); findCursorRef.current = null; }} placeholder="Word or phrase" /></label><label>Replace with<input className="in" value={replaceText} onChange={(e) => setReplaceText(e.target.value)} placeholder="Replacement" /></label></div><div className="row"><button type="button" className="btn ghost small" onClick={findNextMatch} disabled={!findText}>Find next</button><button type="button" className="btn ghost small" onClick={replaceCurrentMatch} disabled={!findText}>Replace</button><button type="button" className="btn small" onClick={replaceAllMatches} disabled={!findText}>Replace all</button></div><p className="fine">Searches text within paragraphs. Matches do not cross formatting boundaries.</p></section>}
             {grammarChecked && <section className="writer-notes grammar-panel" aria-live="polite">
               <div className="grammar-panel-head">
                 <div className="grammar-panel-summary">
@@ -802,6 +934,7 @@ function Editor() {
                 data-placeholder="Start writing your chapter here…"
                 onInput={handleEditorInput}
                 onPaste={() => setTimeout(handleEditorInput, 0)}
+                onKeyDown={handleEditorKeyDown}
               />
             )}
             <div className="row between writer-editor-actions">
@@ -816,6 +949,13 @@ function Editor() {
             {offlineConflict && <section className="writer-notes" role="alert"><b>Sync needs your attention</b><p className="fine">This chapter was changed on another device after your offline copy was made. Palixia has kept your local writing and paused automatic syncing to avoid overwriting either version.</p></section>}
           </div>
         )}
+
+        {!isComic && <section className="writer-notes writer-planning"><div className="row between"><div><b>Story planning tools</b><p className="fine">Your outline, characters, timeline and story ideas — private to you.</p>{workspaceSaveState && <span className="fine" role="status">{workspaceSaveState}</span>}</div><button type="button" className="btn ghost small" onClick={() => setWorkspaceOpen((v) => !v)}>{workspaceOpen ? 'Close planner' : 'Open planner'}</button></div>{workspaceOpen && <div className="writer-planning-grid">
+          <section><div className="row between"><b>Chapter & scene outline</b><button type="button" className="btn ghost small" onClick={() => addWorkspaceItem('outline')}>＋ Add scene</button></div>{workspace.outline.map((item, i) => <div className="writer-plan-item" key={'outline-' + i}><input className="in" aria-label="Scene or chapter title" placeholder="Scene or chapter title" value={item.title || ''} onChange={(e) => updateWorkspaceItem('outline', i, 'title', e.target.value)} /><textarea className="in" aria-label="Scene notes" rows="2" placeholder="What happens in this scene?" value={item.notes || ''} onChange={(e) => updateWorkspaceItem('outline', i, 'notes', e.target.value)} /><div className="row"><select className="in" aria-label="Scene status" value={item.status || 'Planned'} onChange={(e) => updateWorkspaceItem('outline', i, 'status', e.target.value)}><option>Planned</option><option>Drafting</option><option>Done</option></select><button type="button" className="btn ghost small" onClick={() => removeWorkspaceItem('outline', i)}>Remove</button></div></div>)}</section>
+          <section><div className="row between"><b>Character tracker</b><button type="button" className="btn ghost small" onClick={() => addWorkspaceItem('characters')}>＋ Add character</button></div>{workspace.characters.map((item, i) => <div className="writer-plan-item" key={'character-' + i}><input className="in" aria-label="Character name" placeholder="Character name" value={item.name || ''} onChange={(e) => updateWorkspaceItem('characters', i, 'name', e.target.value)} /><textarea className="in" aria-label="Character description" rows="3" placeholder="Appearance, personality, relationships…" value={item.description || ''} onChange={(e) => updateWorkspaceItem('characters', i, 'description', e.target.value)} /><button type="button" className="btn ghost small" onClick={() => removeWorkspaceItem('characters', i)}>Remove</button></div>)}</section>
+          <section><div className="row between"><b>Story timeline</b><button type="button" className="btn ghost small" onClick={() => addWorkspaceItem('timeline')}>＋ Add event</button></div>{workspace.timeline.map((item, i) => <div className="writer-plan-item" key={'timeline-' + i}><input className="in" aria-label="Timeline date or order" placeholder="When? (date, year, before/after…)" value={item.date || ''} onChange={(e) => updateWorkspaceItem('timeline', i, 'date', e.target.value)} /><input className="in" aria-label="Timeline event" placeholder="Event" value={item.event || ''} onChange={(e) => updateWorkspaceItem('timeline', i, 'event', e.target.value)} /><textarea className="in" aria-label="Timeline details" rows="2" placeholder="Details and continuity notes" value={item.details || ''} onChange={(e) => updateWorkspaceItem('timeline', i, 'details', e.target.value)} /><button type="button" className="btn ghost small" onClick={() => removeWorkspaceItem('timeline', i)}>Remove</button></div>)}</section>
+          <section><div className="row between"><b>Ideas & unfinished drafts</b><button type="button" className="btn ghost small" onClick={() => addWorkspaceItem('ideas')}>＋ Add idea</button></div>{workspace.ideas.map((item, i) => <div className="writer-plan-item" key={'idea-' + i}><input className="in" aria-label="Idea title" placeholder="Idea or draft title" value={item.title || ''} onChange={(e) => updateWorkspaceItem('ideas', i, 'title', e.target.value)} /><textarea className="in" aria-label="Idea notes" rows="3" placeholder="Save a plot idea, unfinished scene or future chapter…" value={item.notes || ''} onChange={(e) => updateWorkspaceItem('ideas', i, 'notes', e.target.value)} /><div className="row"><select className="in" aria-label="Idea status" value={item.status || 'Idea'} onChange={(e) => updateWorkspaceItem('ideas', i, 'status', e.target.value)}><option>Idea</option><option>To write</option><option>In progress</option><option>Used</option></select><button type="button" className="btn ghost small" onClick={() => removeWorkspaceItem('ideas', i)}>Remove</button></div></div>)}</section>
+        </div>}</section>}
 
         {!isComic && <section className="writer-notes"><div className="row between"><div><b>Private book notes</b><p className="fine">Private to you. Your notes sync across devices.</p>{notesSaveState && <span className="fine" role="status">{notesSaveState}</span>}</div><button type="button" className="btn ghost small" onClick={() => setNotesOpen((v) => !v)}>{notesOpen ? 'Close notes' : 'Open notes'}</button></div>{notesOpen && <textarea className="in" rows="5" value={notes} onChange={(e) => setNotes(e.target.value)} placeholder="Character names, plot threads, future scenes…" />}</section>}
 
