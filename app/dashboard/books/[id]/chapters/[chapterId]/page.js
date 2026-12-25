@@ -767,11 +767,17 @@ function Editor() {
                 {grammarIssues.map((issue, index) => <li key={issue.rule + '-' + issue.nodeIndex + '-' + issue.start + '-' + index}>
                   <div className="grammar-issue-copy">
                     <span className="badge">{issue.category}</span>
-                    <p><span className="grammar-original">{issue.original}</span> <span aria-hidden="true">→</span> <b>{issue.suggestion}</b></p>
+                    {issue.advisory ? (
+                      <p>{issue.suggestion}</p>
+                    ) : issue.rule === 'duplicate-sentence' ? (
+                      <p><span className="grammar-original">{issue.original}</span> <span aria-hidden="true">→</span> <b>Remove duplicate sentence</b></p>
+                    ) : (
+                      <p><span className="grammar-original">{issue.original}</span> <span aria-hidden="true">→</span> <b>{issue.suggestion}</b></p>
+                    )}
                     <p className="fine">{issue.explanation}</p>
                   </div>
                   <div className="row grammar-issue-actions">
-                    <button type="button" className="btn small" onClick={() => applyGrammarSuggestion(issue)}>Apply</button>
+                    {!issue.advisory && <button type="button" className="btn small" onClick={() => applyGrammarSuggestion(issue)}>Apply</button>}
                     <button type="button" className="btn ghost small" onClick={() => ignoreGrammarSuggestion(issue)}>Ignore</button>
                   </div>
                 </li>)}
