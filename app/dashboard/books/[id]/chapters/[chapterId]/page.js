@@ -523,11 +523,17 @@ function Editor() {
     const nodes = []; let node;
     while ((node = walker.nextNode())) nodes.push(node);
     let total = 0;
-    const escaped = findText.replace(/[.*+?^${}()|[\\]\\\\]/g, '\\\\  function format(command, value) {');
-    const expression = new RegExp(escaped, 'gi');
+    const target = findText.toLocaleLowerCase();
     nodes.forEach((textNode) => {
-      const original = textNode.nodeValue || ''; const matches = original.match(expression);
-      if (matches) { total += matches.length; textNode.nodeValue = original.replace(expression, () => replaceText); }
+      const original = textNode.nodeValue || '';
+      const lower = original.toLocaleLowerCase();
+      let cursor = 0; let updated = ''; let index = lower.indexOf(target);
+      while (index >= 0) {
+        updated += original.slice(cursor, index) + replaceText;
+        cursor = index + target.length; total += 1;
+        index = lower.indexOf(target, cursor);
+      }
+      if (cursor > 0) textNode.nodeValue = updated + original.slice(cursor);
     });
     findCursorRef.current = null;
     if (total) handleEditorInput();
