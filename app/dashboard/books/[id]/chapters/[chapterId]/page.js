@@ -48,6 +48,7 @@ function Editor() {
   const [findText, setFindText] = useState('');
   const [replaceText, setReplaceText] = useState('');
   const findCursorRef = useRef(null);
+  const findRangeRef = useRef(null);
   const [dirty, setDirty] = useState(false);
   const [saveState, setSaveState] = useState('');
   const [editorReady, setEditorReady] = useState(false);
@@ -503,6 +504,7 @@ function Editor() {
         if (index >= 0) {
           const range = document.createRange(); range.setStart(currentNode, index); range.setEnd(currentNode, index + findText.length);
           const selection = window.getSelection(); selection.removeAllRanges(); selection.addRange(range);
+          findRangeRef.current = range.cloneRange();
           findCursorRef.current = { node: currentNode, offset: index + findText.length };
           editorRef.current.focus(); return;
         }
@@ -512,12 +514,10 @@ function Editor() {
   }
 
   function replaceCurrentMatch() {
-    const selection = window.getSelection();
-    if (!selection?.rangeCount || selection.toString().toLocaleLowerCase() !== findText.toLocaleLowerCase()) { findNextMatch(); return; }
-    const range = selection.getRangeAt(0);
-    if (!editorRef.current?.contains(range.commonAncestorContainer)) return;
+    const range = findRangeRef.current;
+    if (!range || range.toString().toLocaleLowerCase() !== findText.toLocaleLowerCase() || !editorRef.current?.contains(range.commonAncestorContainer)) { findNextMatch(); return; }
     range.deleteContents(); range.insertNode(document.createTextNode(replaceText));
-    findCursorRef.current = null; handleEditorInput(); findNextMatch();
+    findRangeRef.current = null; findCursorRef.current = null; handleEditorInput(); findNextMatch();
   }
 
   function replaceAllMatches() {
@@ -867,7 +867,7 @@ function Editor() {
               <button type="button" className="btn ghost small writer-tool" title="Bold" aria-label="Bold" onMouseDown={(e) => e.preventDefault()} onClick={() => format('bold')}><b>B</b></button>
               <button type="button" className="btn ghost small writer-tool" title="Italic" aria-label="Italic" onMouseDown={(e) => e.preventDefault()} onClick={() => format('italic')}><i>I</i></button>
               <button type="button" className="btn ghost small writer-tool" title="Underline" aria-label="Underline" onMouseDown={(e) => e.preventDefault()} onClick={() => format('underline')}><u>U</u></button>
-              <button type="button" className="btn ghost small" onClick={() => { setFindReplaceOpen((open) => !open); findCursorRef.current = null; }}>{findReplaceOpen ? 'Close find' : 'Find & replace'}</button>
+              <button type="button" className="btn ghost small" onClick={() => { setFindReplaceOpen((open) => !open); findCursorRef.current = null; findRangeRef.current = null; }}>{findReplaceOpen ? 'Close find' : 'Find & replace'}</button>
               <button type="button" className="btn ghost small" onClick={runGrammarCheck} disabled={grammarChecking || !content.trim()}>{grammarChecking ? 'Checking…' : 'Check writing'}</button>
               <button type="button" className="btn ghost small" onMouseDown={(e) => { const sel=window.getSelection(); if (sel && sel.rangeCount && editorRef.current?.contains(sel.anchorNode)) imageRangeRef.current=sel.getRangeAt(0).cloneRange(); e.preventDefault(); }} onClick={chooseInlineImage} disabled={imageUploading}>{imageUploading ? 'Uploading image…' : '＋ Image'}</button>
               <input ref={imageInputRef} type="file" accept="image/jpeg,image/png,image/webp" onChange={addInlineImage} hidden />
@@ -886,7 +886,8 @@ function Editor() {
               <button type="button" className="btn ghost small" onMouseDown={(e) => e.preventDefault()} onClick={() => format('undo')}>Undo</button>
               <button type="button" className="btn ghost small" onMouseDown={(e) => e.preventDefault()} onClick={() => format('redo')}>Redo</button>
             </div>
-            {findReplaceOpen && <section className="writer-notes writer-find-panel"><b>Find and replace in this chapter</b><div className="writer-find-fields"><label>Find<input className="in" value={findText} onChange={(e) => { setFindText(e.target.value); findCursorRef.current = null; }} placeholder="Word or phrase" /></label><label>Replace with<input className="in" value={replaceText} onChange={(e) => setReplaceText(e.target.value)} placeholder="Replacement" /></label></div><div className="row"><button type="button" className="btn ghost small" onClick={findNextMatch} disabled={!findText}>Find next</button><button type="button" className="btn ghost small" onClick={replaceCurrentMatch} disabled={!findText}>Replace</button><button type="button" className="btn small" onClick={replaceAllMatches} disabled={!findText}>Replace all</button></div><p className="fine">Searches text within paragraphs. Matches do not cross formatting boundaries.</p></section>}
+            <p className="fine writer-shortcut-hint">Shortcuts: Ctrl/Cmd + B, I or U to format · Ctrl/Cmd + F to find · Ctrl/Cmd + S to save.</p>
+            {findReplaceOpen && <section className="writer-notes writer-find-panel"><b>Find and replace in this chapter</b><div className="writer-find-fields"><label>Find<input className="in" value={findText} onChange={(e) => { setFindText(e.target.value); findCursorRef.current = null; findRangeRef.current = null; }} placeholder="Word or phrase" /></label><label>Replace with<input className="in" value={replaceText} onChange={(e) => setReplaceText(e.target.value)} placeholder="Replacement" /></label></div><div className="row"><button type="button" className="btn ghost small" onClick={findNextMatch} disabled={!findText}>Find next</button><button type="button" className="btn ghost small" onClick={replaceCurrentMatch} disabled={!findText}>Replace</button><button type="button" className="btn small" onClick={replaceAllMatches} disabled={!findText}>Replace all</button></div><p className="fine">Searches text within paragraphs. Matches do not cross formatting boundaries.</p></section>}
             {grammarChecked && <section className="writer-notes grammar-panel" aria-live="polite">
               <div className="grammar-panel-head">
                 <div className="grammar-panel-summary">
