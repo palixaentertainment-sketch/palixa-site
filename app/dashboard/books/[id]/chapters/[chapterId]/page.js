@@ -99,7 +99,10 @@ function Editor() {
           setBackupState('Local copy available');
           try {
             const localWorkspace = localStorage.getItem('palixia-writing-workspace-' + cached.book.id);
-            if (localWorkspace) setWorkspace({ ...EMPTY_WORKSPACE, ...JSON.parse(localWorkspace) });
+            if (localWorkspace) {
+              const parsedLocal = JSON.parse(localWorkspace);
+              setWorkspace({ ...EMPTY_WORKSPACE, ...(parsedLocal?.workspace || parsedLocal) });
+            }
           } catch {}
           setWorkspaceLoaded(true);
           setEditorReady(true);
@@ -140,8 +143,12 @@ function Editor() {
         const { data: savedWorkspace, error: workspaceError } = await supabase.from('author_book_workspaces').select('workspace').eq('book_id', b.id).maybeSingle();
         const localWorkspace = localStorage.getItem('palixia-writing-workspace-' + b.id);
         const parsedLocal = localWorkspace ? JSON.parse(localWorkspace) : null;
-        if (!workspaceError && savedWorkspace?.workspace) setWorkspace({ ...EMPTY_WORKSPACE, ...savedWorkspace.workspace });
-        else if (parsedLocal && typeof parsedLocal === 'object') setWorkspace({ ...EMPTY_WORKSPACE, ...parsedLocal });
+        const localData = parsedLocal?.workspace ? parsedLocal : { workspace: parsedLocal, savedAt: 0 };
+        const serverSavedAt = savedWorkspace?.updated_at ? new Date(savedWorkspace.updated_at).getTime() : 0;
+        if (!workspaceError && savedWorkspace?.workspace) {
+          const preferred = localData?.workspace && Number(localData.savedAt || 0) > serverSavedAt ? localData.workspace : savedWorkspace.workspace;
+          setWorkspace({ ...EMPTY_WORKSPACE, ...preferred });
+        } else if (localData?.workspace && typeof localData.workspace === 'object') setWorkspace({ ...EMPTY_WORKSPACE, ...localData.workspace });
       } catch {}
       const { data: unfinishedChapters } = await supabase.from('chapters').select('id,chapter_number,title,updated_at').eq('book_id', b.id).eq('status', 'draft').order('chapter_number', { ascending: true });
       setDraftChapters(unfinishedChapters || []);
@@ -228,14 +235,19 @@ function Editor() {
   useEffect(() => {
     if (!workspaceLoaded || !book || !user?.id || book.author_id !== user.id || book.book_type === 'comic') return undefined;
     const storageKey = 'palixia-writing-workspace-' + book.id;
-    try { localStorage.setItem(storageKey, JSON.stringify(workspace)); } catch {}
+    const savedAt = Date.now();
+    try { localStorage.setItem(storageKey, JSON.stringify({ workspace, savedAt })); } catch {}
     setWorkspaceSaveState(isOnline ? 'Saving planning tools…' : 'Saved on this device');
     if (!isOnline) return undefined;
     const timer = setTimeout(async () => {
       const { error } = await supabase.from('author_book_workspaces').upsert({
-        book_id: book.id, author_id: user.id, workspace, updated_at: new Date().toISOString()
+        book_id: book.id, author_id: user.id, workspace, updated_at: new Date(savedAt).toISOString()
       }, { onConflict: 'book_id' });
-      setWorkspaceSaveState(error ? 'Saved on this device — cloud sync unavailable' : 'Planning tools synced');
+      if (error) setWorkspaceSaveState('Saved on this device — cloud sync unavailable');
+      else {
+        try { localStorage.removeItem(storageKey); } catch {}
+        setWorkspaceSaveState('Planning tools synced');
+      }
     }, 850);
     return () => clearTimeout(timer);
   }, [workspace, workspaceLoaded, book, user, isOnline]);
