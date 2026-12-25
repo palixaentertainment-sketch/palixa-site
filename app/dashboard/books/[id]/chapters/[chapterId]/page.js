@@ -370,6 +370,7 @@ function Editor() {
           if (error) throw error;
           if (version === editVersion.current) {
             setChapter(data);
+            setDraftChapters((current) => [...current.filter((item) => item.id !== data.id), { id: data.id, chapter_number: data.chapter_number, title: data.title, updated_at: data.updated_at }].sort((a, b) => a.chapter_number - b.chapter_number));
             setDirty(false);
             setSaveState('All changes saved');
             router.replace('/dashboard/books/' + book.id + '/chapters/' + data.id);
@@ -486,6 +487,7 @@ function Editor() {
   }
 
   function findNextMatch() {
+    findRangeRef.current = null;
     if (!editorRef.current || !findText.trim()) return;
     const walker = document.createTreeWalker(editorRef.current, NodeFilter.SHOW_TEXT);
     const nodes = []; let node;
@@ -764,6 +766,8 @@ function Editor() {
         }));
       }
       setChapter((c) => (c ? { ...c, title: title.trim(), content: safeContent, status: finalStatus, scheduled_at: scheduledIso, updated_at: new Date().toISOString() } : c));
+      const { data: refreshedDrafts } = await supabase.from('chapters').select('id,chapter_number,title,updated_at').eq('book_id', book.id).eq('status', 'draft').order('chapter_number', { ascending: true });
+      setDraftChapters(refreshedDrafts || []);
       setDirty(false);
       setSaveState('All changes saved');
       if (!isComic && recoveryStorageKey) { try { localStorage.removeItem(recoveryStorageKey); } catch {} }
