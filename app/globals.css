@@ -6235,25 +6235,3 @@ body:has(.login-page) .auth-page-shell {
   .grammar-panel-controls { gap:.4rem; }
   .grammar-issues { max-height:15rem; }
 }
-
-
-/* Advanced writing toolkit */
-.writer-find-panel { display:grid; gap:.75rem; }
-.writer-find-fields { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:.65rem; }
-.writer-find-fields label { display:grid; gap:.35rem; color:var(--muted); font-size:.82rem; }
-.writer-planning { display:grid; gap:1rem; }
-.writer-planning-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:1rem; }
-.writer-planning-grid > section { display:grid; align-content:start; gap:.7rem; min-width:0; padding:1rem; border:1px solid var(--line); border-radius:10px; background:var(--surface); }
-.writer-plan-item { display:grid; gap:.5rem; padding:.75rem; border:1px solid var(--line); border-radius:8px; background:var(--bg); }
-.writer-plan-item .row .in { flex:1; min-width:0; }
-.writer-draft-list { display:grid; gap:.5rem; }
-.writer-draft-list li { display:flex; justify-content:space-between; align-items:center; gap:.75rem; padding:.55rem 0; border-bottom:1px solid var(--line); }
-.writer-draft-list li a { min-width:0; overflow-wrap:anywhere; color:var(--accent); font-weight:600; }
-.writer-draft-list li > .fine { flex:none; }
-@media(max-width:42rem) {
-  .writer-toolbar { flex-wrap:nowrap; overflow-x:auto; overflow-y:hidden; white-space:nowrap; overscroll-behavior-inline:contain; -webkit-overflow-scrolling:touch; scrollbar-width:thin; padding:.55rem; }
-  .writer-toolbar > * { flex:0 0 auto; }
-  .writer-toolbar .btn { min-height:44px; }
-  .writer-find-fields, .writer-planning-grid { grid-template-columns:minmax(0,1fr); }
-  .writer-draft-list li { align-items:flex-start; flex-direction:column; gap:.2rem; }
-}
