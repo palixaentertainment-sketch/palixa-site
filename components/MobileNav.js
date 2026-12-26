@@ -19,7 +19,7 @@ export default function MobileNav() {
 
   useEffect(() => {
     const handleScroll = (event) => {
-      if (document.activeElement?.closest('.pnav')) {
+      if (document.activeElement?.matches('.pnav a:focus-visible')) {
         setVisible(true);
         return;
       }
@@ -30,7 +30,7 @@ export default function MobileNav() {
       if (target === document || target === document.documentElement || target === document.body) {
         position = window.scrollY || document.documentElement.scrollTop || 0;
         previous = pagePosition.current;
-        if (Math.abs(position - previous) < 8) return;
+        if (position >= 10 && Math.abs(position - previous) < 8) return;
         pagePosition.current = position;
       } else if (target instanceof Element) {
         const style = window.getComputedStyle(target);
@@ -38,13 +38,13 @@ export default function MobileNav() {
         if (!scrollable) return;
         position = target.scrollTop;
         previous = elementPositions.current.get(target) ?? 0;
-        if (Math.abs(position - previous) < 8) return;
+        if (position >= 10 && Math.abs(position - previous) < 8) return;
         elementPositions.current.set(target, position);
       } else {
         return;
       }
 
-      setVisible(position < previous);
+      setVisible(position < 10 || position < previous);
     };
 
     document.addEventListener('scroll', handleScroll, true);
@@ -65,7 +65,9 @@ export default function MobileNav() {
     <nav
       className={'bottomnav pnav' + (visible ? '' : ' pnav-hidden')}
       aria-label="Main"
-      onFocusCapture={() => setVisible(true)}
+      onFocusCapture={(e) => {
+        if (e.target.matches(':focus-visible')) setVisible(true);
+      }}
     >
       {items.map((it) => {
         const active = it.match(pathname);
