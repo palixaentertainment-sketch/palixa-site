@@ -6,6 +6,7 @@ import { useAuth } from '@/lib/auth';
 export default function MobileNav() {
   const pathname = usePathname() || '/';
   const { user } = useAuth();
+  if (pathname.startsWith('/read/')) return null;
   const items = [
     { href: '/', label: 'Home', match: (p) => p === '/', icon: <path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8M3 10a2 2 0 0 1 .709-1.528l7-5.999a2 2 0 0 1 2.582 0l7 5.999A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" /> },
     { href: '/discover', label: 'Discover', match: (p) => p.startsWith('/discover') || p.startsWith('/book') || p.startsWith('/categories') || p.startsWith('/authors') || p.startsWith('/author/'), icon: <path d="M19 11a8 8 0 1 1-16 0a8 8 0 1 1 16 0M21 21l-4.3-4.3" /> },
