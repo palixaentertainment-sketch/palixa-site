@@ -6310,3 +6310,12 @@ body:has(.login-page) .auth-page-shell {
     transition: none;
   }
 }
+
+
+.hdr-theme{width:40px;height:40px;padding:0;border:0;border-radius:999px;background:none;color:#5b21b6;display:grid;place-items:center;cursor:pointer}
+.hdr-login,.hdr-signup{height:40px;display:inline-flex;align-items:center;border-radius:999px;font-weight:600;font-size:15px;text-decoration:none;white-space:nowrap}
+.hdr-login{padding:0 10px;color:#5b21b6}
+.hdr-signup{padding:0 18px;color:#fff;background:linear-gradient(135deg,#8b5cf6,#6d28d9)}
+[data-theme="dark"] .hdr-theme,[data-theme="dark"] .hdr-login{color:#e9e4f7}
+.hdr-theme svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.hdr-theme:focus-visible{outline:2px solid currentColor;outline-offset:3px}
