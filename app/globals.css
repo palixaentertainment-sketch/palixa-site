@@ -6235,3 +6235,62 @@ body:has(.login-page) .auth-page-shell {
   .grammar-panel-controls { gap:.4rem; }
   .grammar-issues { max-height:15rem; }
 }
+
+
+/* Floating mobile navigation — supplied design, isolated to the mobile nav. */
+.pnav {
+  position: fixed;
+  left: 10px;
+  right: 10px;
+  bottom: calc(20px + env(safe-area-inset-bottom, 0px));
+  z-index: 50;
+  display: flex;
+  padding: 5px;
+  border-radius: 36px;
+  background: rgba(255,255,255,.72);
+  border: 1px solid rgba(255,255,255,.9);
+  box-shadow: 0 10px 30px rgba(20,8,50,.28);
+  backdrop-filter: blur(18px) saturate(180%);
+  -webkit-backdrop-filter: blur(18px) saturate(180%);
+}
+.pnav a {
+  flex: 1;
+  height: 58px;
+  border-radius: 29px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  font: 600 11px Inter, sans-serif;
+  text-decoration: none;
+  color: #2a2340;
+}
+.pnav a.active {
+  background: rgba(109,40,217,.14);
+  color: #5b21b6;
+}
+.pnav svg {
+  width: 24px;
+  height: 24px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+:root[data-theme="dark"] .pnav {
+  background: rgba(36,27,58,.74);
+  border-color: rgba(255,255,255,.16);
+}
+:root[data-theme="dark"] .pnav a { color: #e9e4f7; }
+:root[data-theme="dark"] .pnav a.active {
+  background: rgba(167,139,250,.26);
+  color: #d9ccff;
+}
+@media (max-width: 51.99rem) {
+  body { padding-bottom: calc(110px + env(safe-area-inset-bottom, 0px)); }
+}
+@media (min-width: 52rem) {
+  .pnav { display: none; }
+}
