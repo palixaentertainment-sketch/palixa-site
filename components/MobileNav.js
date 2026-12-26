@@ -37,7 +37,7 @@ export default function MobileNav() {
         const scrollable = /(auto|scroll|overlay)/.test(style.overflowY) && target.scrollHeight > target.clientHeight;
         if (!scrollable) return;
         position = target.scrollTop;
-        previous = elementPositions.current.get(target) ?? position;
+        previous = elementPositions.current.get(target) ?? 0;
         if (Math.abs(position - previous) < 8) return;
         elementPositions.current.set(target, position);
       } else {
