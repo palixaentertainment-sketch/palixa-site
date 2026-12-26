@@ -13,6 +13,7 @@ const CATEGORIES = [
   ['writers-corner', "Writers’ Corner"],
   ['share-your-work', 'Share Your Work'],
   ['comics-art', 'Comics & Art'],
+  ['announcements', 'Palixia Announcements'],
   ['general', 'General Lounge'],
 ];
 const LABELS = Object.fromEntries(CATEGORIES.filter(([id]) => id !== 'all'));
@@ -308,6 +309,7 @@ export default function CommunityPage() {
           <button type="button" className="community-space-card" onClick={() => { setCategory('writers-corner'); document.getElementById('community-feed')?.scrollIntoView({ behavior: 'smooth' }); }}><span className="community-space-icon">✍️</span><b>Writers’ Corner</b><span>Writing questions, ideas and encouragement.</span></button>
           <button type="button" className="community-space-card" onClick={() => { setCategory('share-your-work'); document.getElementById('community-feed')?.scrollIntoView({ behavior: 'smooth' }); }}><span className="community-space-icon">📚</span><b>Share Your Work</b><span>Introduce your stories to new readers.</span></button>
           <button type="button" className="community-space-card" onClick={() => { setCategory('comics-art'); document.getElementById('community-feed')?.scrollIntoView({ behavior: 'smooth' }); }}><span className="community-space-icon">🎨</span><b>Comics &amp; Art</b><span>Share illustrations, comics and visual storytelling.</span></button>
+          <button type="button" className="community-space-card" onClick={() => { setCategory('announcements'); document.getElementById('community-feed')?.scrollIntoView({ behavior: 'smooth' }); }}><span className="community-space-icon">📢</span><b>Palixia Announcements</b><span>Official news, feature updates, competitions and opportunities.</span></button>
           <button type="button" className="community-space-card" onClick={() => { setCategory('general'); document.getElementById('community-feed')?.scrollIntoView({ behavior: 'smooth' }); }}><span className="community-space-icon">💬</span><b>General Lounge</b><span>Meet people and talk about anything bookish.</span></button>
         </div>
       </section>
@@ -352,7 +354,7 @@ export default function CommunityPage() {
             <div className="community-compose-controls">
               <label className="field community-field"><span className="sr-only">Choose a category</span>
                 <select className="in" value={postCategory} onChange={(e) => setPostCategory(e.target.value)} aria-label="Post category">
-                  {CATEGORIES.filter(([id]) => id !== 'all').map(([id, label]) => <option key={id} value={id}>{label}</option>)}
+                  {CATEGORIES.filter(([id]) => id !== 'all' && (id !== 'announcements' || isActiveAdmin)).map(([id, label]) => <option key={id} value={id}>{label}</option>)}
                 </select>
               </label>
               <label className="field community-field"><span className="sr-only">Attach a book or comic</span>
