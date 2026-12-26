@@ -6290,6 +6290,17 @@ body:has(.login-page) .auth-page-shell {
 }
 @media (max-width: 51.99rem) {
   body { padding-bottom: calc(110px + env(safe-area-inset-bottom, 0px)); }
+  body::after {
+    content: "";
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 40px;
+    pointer-events: none;
+    z-index: 49;
+    background: linear-gradient(to top, var(--bg) 0%, transparent 100%);
+  }
 }
 @media (min-width: 52rem) {
   .pnav { display: none; }
