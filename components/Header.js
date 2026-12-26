@@ -117,8 +117,8 @@ export default function Header() {
           <ThemeToggle />
           {!loading && !user && (
             <div className="guestlinks">
-              <Link className="btn ghost small" href="/login">Log in</Link>
-              <Link className="btn small" href="/signup">Sign up</Link>
+              <Link className="hdr-login" href="/login">Log in</Link>
+              <Link className="hdr-signup" href="/signup">Sign up</Link>
             </div>
           )}
           {!loading && user && (
