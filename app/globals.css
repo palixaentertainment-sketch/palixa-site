@@ -6247,11 +6247,9 @@ body:has(.login-page) .auth-page-shell {
   display: flex;
   padding: 5px;
   border-radius: 36px;
-  background: rgba(255,255,255,.72);
+  background: rgba(255,255,255,.96);
   border: 1px solid rgba(255,255,255,.9);
   box-shadow: 0 10px 30px rgba(20,8,50,.28);
-  backdrop-filter: blur(18px) saturate(180%);
-  -webkit-backdrop-filter: blur(18px) saturate(180%);
 }
 .pnav a {
   flex: 1;
@@ -6280,7 +6278,7 @@ body:has(.login-page) .auth-page-shell {
   stroke-linejoin: round;
 }
 :root[data-theme="dark"] .pnav {
-  background: rgba(36,27,58,.74);
+  background: rgba(29,21,48,.96);
   border-color: rgba(255,255,255,.16);
 }
 :root[data-theme="dark"] .pnav a { color: #e9e4f7; }
@@ -6290,17 +6288,6 @@ body:has(.login-page) .auth-page-shell {
 }
 @media (max-width: 51.99rem) {
   body { padding-bottom: calc(110px + env(safe-area-inset-bottom, 0px)); }
-  body::after {
-    content: "";
-    position: fixed;
-    left: 0;
-    right: 0;
-    bottom: 0;
-    height: 40px;
-    pointer-events: none;
-    z-index: 49;
-    background: linear-gradient(to top, var(--bg) 0%, transparent 100%);
-  }
 }
 @media (min-width: 52rem) {
   .pnav { display: none; }
