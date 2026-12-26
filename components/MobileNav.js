@@ -1,5 +1,5 @@
 'use client';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useAuth } from '@/lib/auth';
@@ -11,7 +11,7 @@ export default function MobileNav() {
   const pagePosition = useRef(0);
   const elementPositions = useRef(new WeakMap());
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     setVisible(true);
     pagePosition.current = window.scrollY || 0;
     elementPositions.current = new WeakMap();
@@ -19,6 +19,10 @@ export default function MobileNav() {
 
   useEffect(() => {
     const handleScroll = (event) => {
+      if (document.activeElement?.closest('.pnav')) {
+        setVisible(true);
+        return;
+      }
       const target = event.target;
       let position;
       let previous;
