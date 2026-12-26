@@ -83,7 +83,7 @@ export default function ShortStoryCompetitionPage() {
           <ol className="timeline">
             <li><strong>7 January: submissions open</strong><span>Publish your story on Palixia with the contest tag.</span></li>
             <li><strong>7 February: submissions close</strong><span>Stories tagged after this date aren't counted.</span></li>
-            <li><strong>Winner announcement: date to be announced</strong><span>The winner will be announced on Palixia and on our X (@PALIXIANOVEL) and TikTok pages.</span></li>
+            <li><strong>14 February: winner announcement</strong><span>The winning story will be announced on Palixia and on our X (@PALIXIANOVEL) and TikTok pages.</span></li>
           </ol>
         </section>
 
@@ -118,8 +118,13 @@ export default function ShortStoryCompetitionPage() {
           <p>You keep full rights to your story. Entering doesn't transfer ownership to Palixia.</p>
           <h3>How we judge</h3>
           <p>Eligible stories will be judged by the Palixia judging team on originality, storytelling, character and development, writing quality, and how effectively the story concludes. Reads, likes, comments and follower counts will not determine the winner.</p>
+          <h3>Community participation</h3>
+          <p>We encourage contestants to join the Palixia Community, introduce themselves, take part in writing discussions and connect with other writers. This is optional and has no influence on judging or the final result.</p>
+          <p>You are also welcome to share your participation and invite friends to explore Palixia and discover stories by other writers. Sharing is optional and is not a condition of entry or winning.</p>
+          <h3>Respectful participation</h3>
+          <p>All contestants and community members are expected to treat one another respectfully. Harassment, insults, plagiarism, fake accounts or attempts to manipulate engagement or improperly influence the judges may result in disqualification.</p>
           <h3>The prize</h3>
-          <p>There will be one winning story, and its writer will receive the $100 prize.</p>
+          <p>There will be one winning story, and its writer will receive the $100 prize. The winner will be announced on 14 February 2027.</p>
           <h3>How the prize is paid</h3>
           <p>Palixia will contact the winning writer through their registered account or associated email after the announcement to arrange payment. Payment method and timing will be confirmed directly with the winner.</p>
         </section>
@@ -135,6 +140,8 @@ export default function ShortStoryCompetitionPage() {
           <details><summary>Can I use AI to write or edit my story?</summary><p>No. Generative AI and AI-assisted writing tools are prohibited at every stage, including generating ideas, drafting, rewriting, editing, translating and polishing.</p></details>
           <details><summary>Are reads and likes part of judging?</summary><p>No. The judging team will assess the story itself. Reads, likes, comments and follower counts do not determine the winner.</p></details>
           <details><summary>What language should I write in?</summary><p>English.</p></details>
+          <details><summary>Do I have to join the Community or share my entry?</summary><p>No. Joining the Palixia Community, taking part in discussions and sharing your participation are encouraged but completely optional. They do not affect judging.</p></details>
+          <details><summary>When will the winner be announced?</summary><p>The winner will be announced on 14 February 2027 on Palixia and on our X (@PALIXIANOVEL) and TikTok pages.</p></details>
           <details><summary>When do submissions close?</summary><p>On 7 February 2027.</p></details>
         </section>
 
