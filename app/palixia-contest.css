@@ -20,17 +20,18 @@
 .ps p{margin:0 0 1rem}
 .ps-lead{font-size:1.15rem;color:var(--ps-muted);max-width:36rem}
 .ps .btn{display:inline-block;font:700 1rem var(--ps-sans);padding:.85rem 1.4rem;border-radius:999px;border:2px solid transparent;text-decoration:none;cursor:pointer;min-height:44px}
-.ps .ps-hero{background:var(--ps-cover);color:var(--ps-cover-ink);border-radius:1.5rem;padding:2rem 1.5rem 1.75rem}
-.ps-hero h1{font-size:clamp(2.4rem,9vw,4rem);font-weight:700}
-.ps-hero h1 b{color:var(--ps-gold)}
-.ps-hero p{color:#cfc3ea;max-width:30rem;margin-top:1rem}
-.ps-count{display:flex;align-items:baseline;gap:.75rem;margin:1.75rem 0 1.5rem;border-top:1px solid rgba(255,255,255,.18);padding-top:1.25rem}
-.ps-count .n{font:700 clamp(4rem,18vw,7rem)/.9 var(--ps-serif)}
-.ps-count .l{font-size:1rem;color:#cfc3ea;max-width:9rem;line-height:1.35}
-.ps-btns{display:flex;flex-wrap:wrap;gap:.75rem}
-.ps .btn.primary{background:var(--ps-gold);color:#2a1252}
-.ps .btn.ghost{border-color:rgba(255,255,255,.4);color:var(--ps-cover-ink)}
+/* Hero banner and live actions */
+.ps-hero{margin-top:.75rem}
+.ps-banner{display:block;width:100%;height:auto;border-radius:1.25rem;background:#2a1252}
+.ps-info{text-align:center;padding:1.25rem .25rem 0;color:var(--ps-ink)}
+.ps .ps-hook{font:700 1.4rem var(--ps-serif);margin:0 0 .75rem;color:var(--ps-ink)}
+.ps-count{display:flex;justify-content:center;align-items:baseline;gap:.6rem;margin:0 0 1.1rem}
+.ps-count .n{font:700 2.6rem/1 var(--ps-serif);color:var(--ps-brand)}
+.ps-count .l{color:var(--ps-muted);max-width:13rem;text-align:left}
+.ps-btns{display:flex;flex-wrap:wrap;gap:.75rem;justify-content:center}
 .ps .btn.solid{background:var(--ps-brand);color:var(--ps-brand-ink)}
+.ps .btn.outline{border-color:var(--ps-line);color:var(--ps-ink);background:transparent}
+@media (min-width:700px){.ps-banner{border-radius:1.5rem}}
 .ps-first{border-top:0;padding-top:2rem}
 .ps dl.facts{display:grid;grid-template-columns:1fr 1fr;margin:0}
 .ps .facts div{padding:1rem 0;border-bottom:1px solid var(--ps-line)}
