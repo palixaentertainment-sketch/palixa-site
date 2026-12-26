@@ -6292,3 +6292,21 @@ body:has(.login-page) .auth-page-shell {
 @media (min-width: 52rem) {
   .pnav { display: none; }
 }
+
+
+/* Scroll-aware mobile navigation visibility. */
+@media (max-width: 51.999rem) {
+  .pnav {
+    transform: translateY(0);
+    transition: transform .25s ease;
+    will-change: transform;
+  }
+  .pnav.pnav-hidden {
+    transform: translateY(calc(100% + 20px));
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pnav {
+    transition: none;
+  }
+}
