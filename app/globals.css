@@ -6448,3 +6448,40 @@ body:has(.login-page) .auth-page-shell {
   outline:3px solid #A78BFA;
   outline-offset:2px;
 }
+
+
+/* Your Library: spacing and progress refinements */
+.px-lib {
+  padding:0 20px 120px;
+}
+.px-lib .px-tabs {
+  margin-bottom:24px;
+}
+.px-lib .px-row {
+  display:flex;
+  align-items:center;
+  gap:16px;
+  padding:20px 0;
+  border-bottom:1px solid #E7E2EE;
+}
+.px-lib .px-row h3 { margin:0 0 6px; }
+.px-lib .px-row p { margin:0 0 12px; }
+.px-lib .px-row .px-bar {
+  height:4px;
+  background:#E9E3F8;
+}
+.px-lib .px-row .px-bar i {
+  height:100%;
+  background:#5B21B6;
+}
+.px-lib .px-feature {
+  display:flex;
+  gap:16px;
+  padding:18px;
+  margin:0 0 16px;
+}
+:root[data-theme="dark"] .px-lib .px-row { border-color:#2C2444; }
+:root[data-theme="dark"] .px-lib .px-row .px-bar { background:#2C2444; }
+:root[data-theme="dark"] .px-lib .px-row .px-bar i { background:#C4B5FD; }
+:root[data-theme="dark"] .px-lib .px-feature .px-bar { background:rgba(255,255,255,.2); }
+:root[data-theme="dark"] .px-lib .px-feature .px-bar i { background:#DDD6FE; }
