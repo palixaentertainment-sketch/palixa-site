@@ -109,10 +109,18 @@ export default function BookPage() {
     if (saved) {
       const { error } = await supabase.from('bookmarks').delete().eq('user_id', user.id).eq('book_id', id).is('chapter_id', null);
       if (error) { setMsg(friendly(error)); return; }
+      const { error: shelfError } = await supabase.from('reader_book_shelves').delete()
+        .eq('user_id', user.id).eq('book_id', id).eq('shelf', 'want');
+      if (shelfError) console.warn('Could not update the reader shelf:', shelfError);
       setSaved(false);
     } else {
       const { error } = await supabase.from('bookmarks').insert({ user_id: user.id, book_id: id, chapter_id: null });
       if (error) { setMsg(friendly(error)); return; }
+      const { error: shelfError } = await supabase.from('reader_book_shelves').upsert(
+        { user_id: user.id, book_id: id, shelf: 'want', updated_at: new Date().toISOString() },
+        { onConflict: 'user_id,book_id' }
+      );
+      if (shelfError) console.warn('Could not update the reader shelf:', shelfError);
       setSaved(true);
     }
   }
