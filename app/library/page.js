@@ -1,5 +1,5 @@
 'use client';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { supabase } from '@/lib/supabase';
 import { useAuth } from '@/lib/auth';
@@ -8,7 +8,7 @@ import Cover from '@/components/Cover';
 import Empty from '@/components/Empty';
 import { formatBookTitle } from '@/lib/format';
 
-const TABS = [['reading', 'Reading Now'], ['want', 'Want to Read'], ['finished', 'Finished'], ['history', 'Reading History'], ['journey', 'Reading Journey']];
+const TABS = [['reading', 'Reading Now'], ['want', 'Want to Read'], ['finished', 'Finished']];
 
 function cardFields(b) {
   return {
@@ -102,6 +102,9 @@ function Shelf() {
   const [journey, setJourney] = useState(null);
   const [moving, setMoving] = useState(null);
   const [msg, setMsg] = useState('');
+  const [statsOpen, setStatsOpen] = useState(false);
+  const [picked, setPicked] = useState(null);
+  const menuRef = useRef(null);
 
   useEffect(() => {
     if (!user) return;
@@ -284,79 +287,73 @@ function Shelf() {
   }
 
 
+  function renderBookRow(row, featured, shelfName) {
+    const book = row.books;
+    const progress = Math.max(0, Math.min(100, Number(row.progress || 0)));
+    const href = shelfName === 'reading' && row.chapter_id ? '/read/' + row.chapter_id : '/book/' + row.book_id;
+    return (
+      <article className={'px-row' + (featured ? ' px-feature' : '')} key={row.book_id}>
+        <Link className="px-book-link" href={href} aria-label={(featured ? 'Continue reading ' : 'Open ') + book.title}>
+          <span className="px-cover"><Cover b={cardFields(book)} /></span>
+          <span className="px-info">
+            <b>{formatBookTitle(book.title)}</b>
+            <span>{book.profiles ? book.profiles.name : ''}{' · '}{progress ? progress + '% read' : 'Not started'}</span>
+            <span className="px-bar" aria-label={progress + '% read'}><i style={{ width: progress + '%' }} /></span>
+            {featured && <span className="px-go">Continue reading →</span>}
+          </span>
+        </Link>
+        <button type="button" className="px-more" aria-label={'More options for ' + book.title} onClick={() => { setPicked({ ...row, shelf: shelfName }); menuRef.current?.showModal(); }}>⋮</button>
+      </article>
+    );
+  }
+
   return (
     <>
-      <h1 className="h1">Your library</h1>
-      <div className="chips" role="tablist" aria-label="Library sections">
-        {TABS.map(([v, label]) => (
-          <button key={v} type="button" role="tab" aria-selected={tab === v} className="chip" aria-pressed={tab === v} onClick={() => setTab(v)}>{label}</button>
-        ))}
-      </div>
+      <section className="px-lib">
+        <div className="px-head">
+          <h1>Your library</h1>
+          <button type="button" className="px-stats" aria-label="Reading journey and history" title="Reading journey and history" onClick={() => { setTab('journey'); setStatsOpen(true); }}>📊</button>
+        </div>
+        <div className="px-tabs" role="tablist" aria-label="Your reading shelves">
+          {TABS.map(([v, label]) => (
+            <button key={v} type="button" role="tab" aria-selected={tab === v} className={tab === v ? 'on' : ''} onClick={() => setTab(v)}>{label}</button>
+          ))}
+        </div>
       {failed && <p className="notice">We could not load your library. Please refresh the page. If the problem continues, the library database request needs checking.</p>}
       {msg && <p className="notice" role="status">{msg}</p>}
       {(reading === null || saved === null) && <p className="muted">Loading...</p>}
 
       {tab === 'reading' && current && (
         current.length === 0 ? (
-          <Empty title="Nothing in Reading Now yet." text="Start reading a story, or move a book here from another shelf." href="/discover" cta="Discover Stories" />
+          <p className="px-empty">Books you start reading will appear here. <Link href="/discover">Discover stories</Link></p>
         ) : (
-          <div>
-            {current.map((r) => (
-              <div className="libitem" key={r.book_id}>
-                <Link href={'/book/' + r.book_id}><Cover b={cardFields(r.books)} /></Link>
-                <div className="stack" style={{ gap: '0.5rem', minWidth: 0 }}>
-                  <h3>{formatBookTitle(r.books.title)}</h3>
-                  <p className="fine">{r.books.profiles ? r.books.profiles.name : ''}</p>
-                  <div className="progress" aria-hidden="true"><b style={{ width: (r.progress || 0) + '%' }} /></div>
-                  <p className="fine">{r.progress || 0}% read</p>
-                  <div><Link className="btn small" href={r.chapter_id ? '/read/' + r.chapter_id : '/book/' + r.book_id}>Continue reading</Link></div>
-                  <ShelfPicker bookId={r.book_id} shelf="reading" onChange={moveBook} disabled={moving === r.book_id} />
-                </div>
-              </div>
-            ))}
-          </div>
+          <>
+            <div id="pxFeature">{current[0] && renderBookRow(current[0], true, 'reading')}</div>
+            <div id="pxList">{current.slice(1).map((row) => renderBookRow(row, false, 'reading'))}</div>
+          </>
         )
       )}
-
       {tab === 'want' && wantToRead && (
         wantToRead.length === 0 ? (
-          <Empty title="Your Want to Read shelf is empty." text="Save books you want to read and they will appear here." href="/discover" cta="Discover Stories" />
-        ) : (
-          <div className="grid">
-            {wantToRead.map((r) => (
-              <div key={r.book_id} className="bcard stack" style={{ gap: '0.65rem', alignContent: 'start' }}>
-                <Link href={'/book/' + r.book_id}>
-                  <Cover b={cardFields(r.books)} />
-                  <h3>{formatBookTitle(r.books.title)}</h3>
-                  <span className="sub">{r.books.profiles ? r.books.profiles.name : ''}</span>
-                </Link>
-                <ShelfPicker bookId={r.book_id} shelf="want" onChange={moveBook} disabled={moving === r.book_id} />
-              </div>
-            ))}
-          </div>
-        )
+          <p className="px-empty">Books you save for later will appear here. <Link href="/discover">Discover stories</Link></p>
+        ) : <div id="pxList">{wantToRead.map((row) => renderBookRow(row, false, 'want'))}</div>
       )}
-
       {tab === 'finished' && finished && (
         finished.length === 0 ? (
-          <Empty title="No finished books yet." text="Books you complete or move to this shelf will appear here." href="/discover" cta="Discover Stories" />
-        ) : (
-          <div className="grid">
-            {finished.map((r) => (
-              <div key={r.book_id} className="bcard stack" style={{ gap: '0.65rem', alignContent: 'start' }}>
-                <Link href={'/book/' + r.book_id}>
-                  <Cover b={cardFields(r.books)} />
-                  <h3>{formatBookTitle(r.books.title)}</h3>
-                  <span className="sub">{r.books.profiles ? r.books.profiles.name : ''}</span>
-                  {typeof r.progress === 'number' && <span className="fine">{r.progress}% read</span>}
-                </Link>
-                <ShelfPicker bookId={r.book_id} shelf="finished" onChange={moveBook} disabled={moving === r.book_id} />
-              </div>
-            ))}
-          </div>
-        )
+          <p className="px-empty">Books you finish will appear here. <Link href="/discover">Discover stories</Link></p>
+        ) : <div id="pxList">{finished.map((row) => renderBookRow(row, false, 'finished'))}</div>
       )}
-
+      {statsOpen && (
+        <div className="px-stats-backdrop" role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget) setStatsOpen(false); }}>
+          <section className="px-stats-panel" role="dialog" aria-modal="true" aria-labelledby="pxStatsTitle">
+            <div className="px-stats-panel-head">
+              <h2 id="pxStatsTitle">Reading journey and history</h2>
+              <button type="button" aria-label="Close reading history" onClick={() => setStatsOpen(false)}>×</button>
+            </div>
+            <div className="px-stats-switch">
+              <button type="button" className={tab === 'journey' ? 'on' : ''} onClick={() => setTab('journey')}>Reading Journey</button>
+              <button type="button" className={tab === 'history' ? 'on' : ''} onClick={() => setTab('history')}>Reading History</button>
+            </div>
       {tab === 'journey' && (
         <section className="stack" style={{ gap: '1rem' }}>
           <p className="muted">Your reading stats are private. Only you can see this page.</p>
@@ -466,7 +463,21 @@ function Shelf() {
           </ol>
         )
       )}
+          </section>
+        </div>
+      )}
+      <dialog className="px-menu" ref={menuRef} onClose={() => setPicked(null)}>
+        <form method="dialog">
+          <h2>{picked?.books?.title || 'Move book'}</h2>
+          <button type="button" disabled={moving === picked?.book_id || picked?.shelf === 'reading'} onClick={() => { moveBook(picked.book_id, 'reading'); menuRef.current?.close(); }}>Move to Reading Now</button>
+          <button type="button" disabled={moving === picked?.book_id || picked?.shelf === 'want'} onClick={() => { moveBook(picked.book_id, 'want'); menuRef.current?.close(); }}>Move to Want to Read</button>
+          <button type="button" disabled={moving === picked?.book_id || picked?.shelf === 'finished'} onClick={() => { moveBook(picked.book_id, 'finished'); menuRef.current?.close(); }}>Move to Finished</button>
+          <button value="cancel">Cancel</button>
+        </form>
+      </dialog>
+    </section>
     </>
+
   );
 }
 
