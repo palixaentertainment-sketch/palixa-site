@@ -132,13 +132,15 @@ function ShelfPage() {
       if (shelfError) throw shelfError;
 
       if (nextShelf === 'want') {
-        const { error: bookmarkError } = await supabase.from('bookmarks').upsert(
-          { user_id: user.id, book_id: picked.id, chapter_id: null },
-          { onConflict: 'user_id,book_id' }
-        );
-        // The database has a functional unique index rather than a simple constraint.
-        // If PostgREST cannot target it, the shelf remains the authoritative saved state.
-        if (bookmarkError) console.warn('[Palixia library] Could not sync saved-book bookmark:', bookmarkError);
+        const { data: existingBookmark, error: lookupError } = await supabase.from('bookmarks')
+          .select('id').eq('user_id', user.id).eq('book_id', picked.id).is('chapter_id', null).maybeSingle();
+        if (lookupError) throw lookupError;
+        if (!existingBookmark) {
+          const { error: bookmarkError } = await supabase.from('bookmarks').insert({
+            user_id: user.id, book_id: picked.id, chapter_id: null,
+          });
+          if (bookmarkError) throw bookmarkError;
+        }
       } else {
         const { error: bookmarkError } = await supabase.from('bookmarks')
           .delete().eq('user_id', user.id).eq('book_id', picked.id).is('chapter_id', null);
