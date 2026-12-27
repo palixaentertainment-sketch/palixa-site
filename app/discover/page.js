@@ -128,7 +128,7 @@ function Discover() {
       if (error) return { data: null, error };
       const byId = new Map((data || []).map((book) => [book.id, book]));
       const ordered = orderedIds.map((id) => byId.get(id)).filter(Boolean);
-      return { data: ordered.slice(from, from + PAGE), error: null, total: ordered.length };
+      return { data: ordered.slice(from, from + PAGE), error: null, hasMore: from + PAGE < ordered.length };
     }
     let query = supabase.from('book_cards').select(BOOK_CARD_FIELDS);
     query = query.eq('book_type', 'text');
@@ -145,11 +145,11 @@ function Discover() {
     if (!configured) { setRows([]); return; }
     let alive = true;
     setRows(null); setFailed(false);
-    build(0).then(({ data, error }) => {
+    build(0).then(({ data, error, hasMore }) => {
       if (!alive) return;
       if (error) { setFailed(true); setRows([]); return; }
       setRows(data || []);
-      setMore(sort === 'updated' ? (data || []).length === PAGE && (data || []).length + 0 < 500 : (data || []).length === PAGE);
+      setMore(typeof hasMore === 'boolean' ? hasMore : (data || []).length === PAGE);
     }).catch((error) => {
       if (!alive) return;
       console.warn('[Palixia Discover] Search results could not load:', error);
@@ -171,10 +171,10 @@ function Discover() {
   async function loadMore() {
     setBusy(true);
     try {
-      const { data, error } = await build(rows.length);
+      const { data, error, hasMore } = await build(rows.length);
       if (error) { setFailed(true); return; }
       setRows((current) => [...(current || []), ...(data || [])]);
-      setMore((data || []).length === PAGE);
+      setMore(typeof hasMore === 'boolean' ? hasMore : (data || []).length === PAGE);
     } catch (error) {
       console.warn('[Palixia Discover] More stories could not load:', error);
       setFailed(true);
