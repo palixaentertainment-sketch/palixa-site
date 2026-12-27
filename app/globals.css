@@ -6395,3 +6395,56 @@ body:has(.login-page) .auth-page-shell {
 .px-lib :focus-visible { outline:2px solid var(--accent); outline-offset:3px; }
 :root[data-theme="dark"] .px-lib .px-tabs { background:#19132a; }
 @media(max-width:360px) { .px-lib { padding:14px 12px; } .px-lib .px-tabs button { font-size:11px; } .px-lib .px-feature { padding:11px; } }
+
+
+/* Your Library: supplied rounded tabs and purple featured card */
+.px-lib .px-tabs {
+  display:grid;
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  width:100%;
+  box-sizing:border-box;
+  gap:4px;
+  padding:4px;
+  border-radius:999px;
+  background:#F1ECFD;
+}
+.px-lib .px-tab {
+  box-sizing:border-box;
+  width:100%;
+  min-width:0;
+  min-height:44px;
+  margin:0;
+  padding:0 6px;
+  border:0;
+  border-radius:999px;
+  background:transparent;
+  color:#1F1240;
+  font:inherit;
+  font-size:14px;
+  font-weight:600;
+  text-align:center;
+  white-space:nowrap;
+  cursor:pointer;
+}
+.px-lib .px-tab.is-active { background:#6D28D9; color:#fff; }
+:root[data-theme="dark"] .px-lib .px-tabs { background:#1D1632; }
+:root[data-theme="dark"] .px-lib .px-tab { color:#F4F1FA; }
+:root[data-theme="dark"] .px-lib .px-tab.is-active { color:#fff; }
+
+.px-lib .px-feature {
+  background:#4C1D95;
+  color:#fff;
+  border:1px solid transparent;
+  border-radius:18px;
+}
+:root[data-theme="dark"] .px-lib .px-feature { border-color:#6D45C4; }
+.px-lib .px-feature .px-bar { background:rgba(255,255,255,.2); }
+.px-lib .px-feature .px-bar i { background:#DDD6FE; }
+.px-lib .px-feature .px-go { color:#DDD6FE; }
+
+.px-lib .px-tab:focus-visible,
+.px-lib .px-book-link:focus-visible,
+.px-lib .px-more:focus-visible {
+  outline:3px solid #A78BFA;
+  outline-offset:2px;
+}

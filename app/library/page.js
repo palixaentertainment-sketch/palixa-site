@@ -312,11 +312,11 @@ function Shelf() {
       <section className="px-lib">
         <div className="px-head">
           <h1>Your library</h1>
-          <button type="button" className="px-stats" aria-label="Reading journey and history" title="Reading journey and history" onClick={() => { setTab('journey'); setStatsOpen(true); }}>📊</button>
+          <button type="button" className="px-stats" aria-label="Reading journey and history" title="Reading journey and history" onClick={() => { setTab('journey'); setStatsOpen(true); }}><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#7c3aed" strokeWidth="2.5" strokeLinecap="round"><path d="M5 20V11M12 20V4M19 20v-6" /></svg></button>
         </div>
         <div className="px-tabs" role="tablist" aria-label="Your reading shelves">
           {TABS.map(([v, label]) => (
-            <button key={v} type="button" role="tab" aria-selected={tab === v} className={tab === v ? 'on' : ''} onClick={() => setTab(v)}>{label}</button>
+            <button key={v} type="button" role="tab" aria-selected={tab === v} className={'px-tab' + (tab === v ? ' is-active' : '')} onClick={() => setTab(v)}>{label}</button>
           ))}
         </div>
       {failed && <p className="notice">We could not load your library. Please refresh the page. If the problem continues, the library database request needs checking.</p>}
