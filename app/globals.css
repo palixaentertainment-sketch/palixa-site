@@ -6395,3 +6395,9 @@ body:has(.login-page) .auth-page-shell {
 .px-lib :focus-visible { outline:2px solid var(--accent); outline-offset:3px; }
 :root[data-theme="dark"] .px-lib .px-tabs { background:#19132a; }
 @media(max-width:360px) { .px-lib { padding:14px 12px; } .px-lib .px-tabs button { font-size:11px; } .px-lib .px-feature { padding:11px; } }
+
+
+/* Library layout refinements */
+.px-lib .px-tabs { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); width:100%; box-sizing:border-box; }
+.px-lib .px-tabs button { width:100%; padding:0; text-align:center; }
+:root[data-theme="light"] .px-lib .px-bar { background:#e6defa; }
