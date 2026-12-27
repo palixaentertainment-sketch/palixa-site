@@ -316,7 +316,7 @@ function Shelf() {
         </div>
         <div className="px-tabs" role="tablist" aria-label="Your reading shelves">
           {TABS.map(([v, label]) => (
-            <button key={v} type="button" role="tab" aria-selected={tab === v} className={tab === v ? 'on' : ''} onClick={() => setTab(v)}>{label}</button>
+            <button key={v} type="button" role="tab" aria-selected={tab === v} className={'px-tab' + (tab === v ? ' is-active' : '')} onClick={() => setTab(v)}>{label}</button>
           ))}
         </div>
       {failed && <p className="notice">We could not load your library. Please refresh the page. If the problem continues, the library database request needs checking.</p>}
