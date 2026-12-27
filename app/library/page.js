@@ -100,8 +100,27 @@ function ShelfPage() {
         .eq('user_id', user.id)
         .order('activity_date', { ascending: false });
       if (cancelled) return;
-      setJourneyError(Boolean(result.error));
-      setActivity(result.data || []);
+      if (result.error) {
+        setJourneyError(true);
+        setActivity([]);
+        return;
+      }
+      const rows = result.data || [];
+      const bookIds = [...new Set(rows.map((row) => row.book_id).filter(Boolean))];
+      const chapterIds = [...new Set(rows.map((row) => row.chapter_id).filter(Boolean))];
+      const [bookResult, chapterResult] = await Promise.all([
+        bookIds.length ? supabase.from('books').select('id,title').in('id', bookIds) : Promise.resolve({ data: [], error: null }),
+        chapterIds.length ? supabase.from('chapters').select('id,chapter_number,title').in('id', chapterIds) : Promise.resolve({ data: [], error: null }),
+      ]);
+      if (cancelled) return;
+      setJourneyError(Boolean(bookResult.error || chapterResult.error));
+      const bookTitles = Object.fromEntries((bookResult.data || []).map((book) => [book.id, book.title]));
+      const chapterTitles = Object.fromEntries((chapterResult.data || []).map((chapter) => [chapter.id, 'Chapter ' + chapter.chapter_number + ' — ' + chapter.title]));
+      setActivity(rows.map((row) => ({
+        ...row,
+        bookTitle: bookTitles[row.book_id] || 'Book',
+        chapterTitle: chapterTitles[row.chapter_id] || '',
+      })));
     })();
     return () => { cancelled = true; };
   }, [user, statsOpen]);
@@ -232,7 +251,7 @@ function ShelfPage() {
                 {activity.slice(0, 20).map((item, index) => (
                   <li key={item.chapter_id + '-' + item.activity_date + '-' + index}>
                     <span>{item.activity_date}</span>
-                    <span>{item.chapter_id ? 'Chapter opened' : 'Reading session'}</span>
+                    <span>{item.bookTitle}{item.chapterTitle ? ' · ' + item.chapterTitle : ''}</span>
                   </li>
                 ))}
               </ol>
