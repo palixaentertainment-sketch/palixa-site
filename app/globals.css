@@ -6353,3 +6353,45 @@ body:has(.login-page) .auth-page-shell {
   .px-search { gap:12px; }
   .px-row { gap:9px; }
 }
+
+/* Your Library: exact supplied three-shelf layout */
+.px-lib { padding:16px; color:var(--fg); }
+.px-lib button { font:inherit; cursor:pointer; color:inherit; background:none; border:0; }
+.px-lib h1 { margin:0; font-size:26px; font-weight:750; letter-spacing:-.035em; }
+.px-lib .px-head { display:flex; justify-content:space-between; align-items:center; margin-bottom:12px; }
+.px-lib .px-stats { width:44px; height:44px; border-radius:50%; display:grid; place-items:center; font-size:21px; }
+.px-lib .px-tabs { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:4px; padding:4px; border-radius:26px; background:var(--soft); }
+.px-lib .px-tabs button { min-width:0; height:44px; border-radius:22px; font-size:13px; font-weight:600; }
+.px-lib .px-tabs .on { background:#b89cf8; color:#1b1030; }
+.px-lib .px-row { display:flex; align-items:center; gap:12px; padding:10px 0; border-bottom:1px solid var(--line); }
+.px-lib .px-feature { margin-top:14px; padding:14px; border:0; border-radius:16px; background:#2a1d4a; color:#f4f0ff; }
+.px-lib .px-book-link { flex:1; min-width:0; display:flex; gap:12px; align-items:center; color:inherit; text-decoration:none; }
+.px-lib .px-cover { flex:0 0 48px; width:48px; height:70px; display:block; overflow:hidden; border-radius:6px; background:var(--soft); }
+.px-lib .px-cover > * { width:100% !important; height:100% !important; object-fit:cover; }
+.px-lib .px-feature .px-cover { flex-basis:84px; width:84px; height:122px; }
+.px-lib .px-info { flex:1; min-width:0; display:flex; flex-direction:column; gap:6px; font-size:12px; }
+.px-lib .px-info b { font-size:15px; line-height:1.3; }
+.px-lib .px-info > span:not(.px-bar):not(.px-go) { overflow-wrap:anywhere; }
+.px-lib .px-bar { display:block; height:4px; border-radius:2px; background:#463670; overflow:hidden; }
+.px-lib .px-bar i { display:block; height:100%; border-radius:2px; background:#b89cf8; }
+.px-lib .px-go { color:#c9b2ff; font-weight:700; font-size:14px; }
+.px-lib .px-more { flex:0 0 44px; width:44px; height:44px; border-radius:50%; font-size:22px; }
+.px-lib .px-empty { padding:22px 4px; color:var(--muted); font-size:14px; }
+.px-lib .px-empty a { color:var(--accent); font-weight:650; }
+.px-lib .px-menu { margin:auto auto 0; width:100%; max-width:520px; box-sizing:border-box; border:1px solid var(--line); border-bottom:0; border-radius:24px 24px 0 0; padding:20px 16px max(18px,env(safe-area-inset-bottom)); background:var(--surface); color:var(--fg); }
+.px-lib .px-menu::backdrop { background:rgba(5,3,10,.7); }
+.px-lib .px-menu form { display:flex; flex-direction:column; gap:6px; }
+.px-lib .px-menu h2 { margin:0 0 8px; font-size:17px; overflow-wrap:anywhere; }
+.px-lib .px-menu button { height:48px; text-align:left; padding:0 10px; border-radius:9px; }
+.px-lib .px-menu button:disabled { opacity:.45; cursor:default; }
+.px-lib .px-stats-backdrop { position:fixed; inset:0; z-index:100; display:flex; align-items:flex-end; justify-content:center; padding:16px; background:rgba(5,3,10,.68); }
+.px-lib .px-stats-panel { width:min(100%,520px); max-height:min(82vh,720px); overflow:auto; padding:20px; border:1px solid var(--line); border-radius:22px; background:var(--surface); color:var(--fg); box-shadow:0 18px 60px rgba(0,0,0,.28); }
+.px-lib .px-stats-panel-head { display:flex; align-items:center; justify-content:space-between; gap:12px; }
+.px-lib .px-stats-panel-head h2 { margin:0; font-size:19px; }
+.px-lib .px-stats-panel-head button { width:44px; height:44px; border-radius:50%; font-size:26px; }
+.px-lib .px-stats-switch { display:flex; gap:8px; margin:12px 0 18px; }
+.px-lib .px-stats-switch button { padding:8px 12px; border:1px solid var(--line); border-radius:18px; font-size:12px; }
+.px-lib .px-stats-switch button.on { background:#b89cf8; color:#1b1030; border-color:#b89cf8; }
+.px-lib :focus-visible { outline:2px solid var(--accent); outline-offset:3px; }
+:root[data-theme="dark"] .px-lib .px-tabs { background:#19132a; }
+@media(max-width:360px) { .px-lib { padding:14px 12px; } .px-lib .px-tabs button { font-size:11px; } .px-lib .px-feature { padding:11px; } }
