@@ -477,27 +477,7 @@ function Shelf() {
       </dialog>
     </section>
     </>
-          )}
-        </section>
-      )}
 
-      {tab === 'history' && reading && (
-        reading.length === 0 ? (
-          <Empty title="Nothing here yet." text="Books you open will show up in your reading history." href="/discover" cta="Discover Stories" />
-        ) : (
-          <ol className="chap">
-            {reading.map((r) => (
-              <li key={r.book_id}>
-                <Link href={'/book/' + r.book_id} style={{ gridTemplateColumns: 'minmax(0, 1fr) auto' }}>
-                  <span>{formatBookTitle(r.books.title)}</span>
-                  <span className="fine">{new Date(r.updated_at).toLocaleDateString(undefined, { day: 'numeric', month: 'short' })}</span>
-                </Link>
-              </li>
-            ))}
-          </ol>
-        )
-      )}
-    </>
   );
 }
 
