@@ -1,5 +1,5 @@
 'use client';
-import { Suspense, useEffect, useState } from 'react';
+import { Suspense, useEffect, useRef, useState } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { usePublishHref } from '@/components/PublishLink';
 import Link from 'next/link';
@@ -13,7 +13,7 @@ const BOOK_CARD_FIELDS = 'id,author_id,title,description,cover_url,book_type,tag
 const SORTS = [
   ['popular', 'Popular'],
   ['newest', 'Newest'],
-  ['most_read', 'Most Read'],
+  ['updated', 'Updated'],
 ];
 
 function Discover() {
@@ -27,6 +27,10 @@ function Discover() {
   const hasFilters = Boolean(q || genre || storyStatus || sort !== 'popular');
 
   const [input, setInput] = useState(q);
+  const [draftGenre, setDraftGenre] = useState(genre);
+  const [draftStatus, setDraftStatus] = useState(storyStatus);
+  const filterDialog = useRef(null);
+  const activeFilterCount = Number(Boolean(genre)) + Number(Boolean(storyStatus));
   const [genres, setGenres] = useState([]);
   const [rows, setRows] = useState(null);
   const [authors, setAuthors] = useState([]);
@@ -44,6 +48,7 @@ function Discover() {
   }
 
   useEffect(() => { setInput(q); }, [q]);
+  useEffect(() => { setDraftGenre(genre); setDraftStatus(storyStatus); }, [genre, storyStatus]);
 
   useEffect(() => {
     if (!configured) return;
@@ -107,7 +112,24 @@ function Discover() {
     });
     return () => { alive = false; };
   }, []);
-  function build(from) {
+  async function build(from) {
+    if (sort === 'updated') {
+      const { data: chapters, error: chapterError } = await supabase.from('chapters')
+        .select('book_id,updated_at').eq('status', 'published').order('updated_at', { ascending: false }).limit(500);
+      if (chapterError) return { data: null, error: chapterError };
+      const orderedIds = [...new Set((chapters || []).map((chapter) => chapter.book_id).filter(Boolean))];
+      if (!orderedIds.length) return { data: [], error: null };
+      let query = supabase.from('book_cards').select(BOOK_CARD_FIELDS).eq('book_type', 'text').in('id', orderedIds);
+      if (genre) query = query.eq('genre_slug', genre);
+      if (storyStatus) query = query.eq('story_status', storyStatus);
+      const term = q.trim().toLowerCase().replace(/[%,()]/g, ' ');
+      if (term) query = query.ilike('search', '%' + term + '%');
+      const { data, error } = await query;
+      if (error) return { data: null, error };
+      const byId = new Map((data || []).map((book) => [book.id, book]));
+      const ordered = orderedIds.map((id) => byId.get(id)).filter(Boolean);
+      return { data: ordered.slice(from, from + PAGE), error: null, total: ordered.length };
+    }
     let query = supabase.from('book_cards').select(BOOK_CARD_FIELDS);
     query = query.eq('book_type', 'text');
     if (genre) query = query.eq('genre_slug', genre);
@@ -127,7 +149,7 @@ function Discover() {
       if (!alive) return;
       if (error) { setFailed(true); setRows([]); return; }
       setRows(data || []);
-      setMore((data || []).length === PAGE);
+      setMore(sort === 'updated' ? (data || []).length === PAGE && (data || []).length + 0 < 500 : (data || []).length === PAGE);
     }).catch((error) => {
       if (!alive) return;
       console.warn('[Palixia Discover] Search results could not load:', error);
@@ -171,38 +193,44 @@ function Discover() {
       <div className="stack discover-intro">
         <h1 className="h1">Find your next favourite story.</h1>
         <p className="fine">Explore books from independent authors around the world. Your next great read might come from a voice you have not discovered yet.</p>
-        <form onSubmit={submit} role="search" className="row discover-search">
-          <label className="sr-only" htmlFor="dq">Search for a book, author or genre</label>
-          <input id="dq" className="in" type="search" placeholder="Search for a book, author or genre" value={input} onChange={(e) => setInput(e.target.value)} />
-          <button className="btn" type="submit">Search</button>
+        <form onSubmit={submit} role="search" className="px-search">
+          <div className="px-row">
+            <label className="sr-only" htmlFor="dq">Search books, authors or genres</label>
+            <input id="dq" className="px-input" type="search" name="q" enterKeyHint="search" placeholder="Books, authors, genres" aria-label="Search books, authors or genres" value={input} onChange={(e) => setInput(e.target.value)} />
+            <button className="px-filter" type="button" aria-label="Filters" onClick={() => { setDraftGenre(genre); setDraftStatus(storyStatus); filterDialog.current?.showModal(); }}>
+              <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M4 7h16M7 12h10M10 17h4" /></svg>
+              <span className="px-count" hidden={!activeFilterCount}>{activeFilterCount}</span>
+            </button>
+          </div>
         </form>
-        <div className="chips" role="group" aria-label="Format">
-          <span className="chip" aria-current="true">Books</span>
-        </div>
-        <div className="discover-filter-grid">
-          <div className="field">
-            <label htmlFor="dg">Genre</label>
-            <select id="dg" className="in" value={genre} onChange={(e) => go({ genre: e.target.value })}>
-              <option value="">All genres</option>
-              {genres.map((g) => <option key={g.id} value={g.slug}>{g.name}</option>)}
-            </select>
-          </div>
-          <div className="field">
-            <label htmlFor="dstatus">Story status</label>
-            <select id="dstatus" className="in" value={storyStatus} onChange={(e) => go({ status: e.target.value })}>
-              <option value="">Any status</option>
-              <option value="ongoing">Ongoing</option>
-              <option value="completed">Completed</option>
-              <option value="hiatus">On hiatus</option>
-            </select>
-          </div>
-          <div className="field" style={{ minWidth: '10rem', flex: 1 }}>
-            <label htmlFor="ds">Sort by</label>
-            <select id="ds" className="in" value={sort} onChange={(e) => go({ sort: e.target.value === 'popular' ? '' : e.target.value })}>
-              {SORTS.map(([v, l]) => <option key={v} value={v}>{l}</option>)}
-            </select>
-          </div>
-        </div>
+        <fieldset className="px-chips" aria-label="Sort by">
+          {SORTS.map(([value, label]) => (
+            <label key={value}>
+              <input type="radio" name="sort" value={value} checked={sort === value} onChange={() => go({ sort: value === 'popular' ? '' : value })} />
+              <span>{label}</span>
+            </label>
+          ))}
+        </fieldset>
+        <dialog className="px-sheet" ref={filterDialog} aria-label="Filters" onClose={() => {}}>
+          <form onSubmit={(e) => { e.preventDefault(); go({ genre: draftGenre, status: draftStatus }); filterDialog.current?.close(); }}>
+            <fieldset className="px-chips">
+              <legend>Genre</legend>
+              <label><input type="radio" name="genre" value="" checked={!draftGenre} onChange={() => setDraftGenre('')} /><span>All</span></label>
+              {genres.map((g) => <label key={g.id}><input type="radio" name="genre" value={g.slug} checked={draftGenre === g.slug} onChange={() => setDraftGenre(g.slug)} /><span>{g.name}</span></label>)}
+            </fieldset>
+            <fieldset className="px-chips">
+              <legend>Story status</legend>
+              <label><input type="radio" name="status" value="" checked={!draftStatus} onChange={() => setDraftStatus('')} /><span>Any</span></label>
+              <label><input type="radio" name="status" value="ongoing" checked={draftStatus === 'ongoing'} onChange={() => setDraftStatus('ongoing')} /><span>Ongoing</span></label>
+              <label><input type="radio" name="status" value="completed" checked={draftStatus === 'completed'} onChange={() => setDraftStatus('completed')} /><span>Completed</span></label>
+              <label><input type="radio" name="status" value="hiatus" checked={draftStatus === 'hiatus'} onChange={() => setDraftStatus('hiatus')} /><span>On hiatus</span></label>
+            </fieldset>
+            <div className="px-actions">
+              <button type="button" onClick={() => { setDraftGenre(''); setDraftStatus(''); }}>Reset</button>
+              <button className="px-apply" type="submit">Show books</button>
+            </div>
+          </form>
+        </dialog>
         {hasFilters && (
           <div className="discover-active-filters">
             <span className="fine">Filters are active</span>
