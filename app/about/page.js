@@ -4,11 +4,6 @@ import Link from 'next/link';
 import { supabase } from '@/lib/supabase';
 import PublishLink from '@/components/PublishLink';
 
-export const metadata = {
-  title: 'About Palixia',
-  description: 'Meet Palixia, a free reading and publishing platform for independent stories and the people who love them.',
-};
-
 export default function About() {
   const [founderPhoto, setFounderPhoto] = useState('');
 
