@@ -16,6 +16,7 @@ function ProfileForm() {
   const [bio, setBio] = useState('');
   const [country, setCountry] = useState('');
   const [file, setFile] = useState(null);
+  const [removeAvatar, setRemoveAvatar] = useState(false);
   const [preview, setPreview] = useState('');
   const [err, setErr] = useState('');
   const [ok, setOk] = useState('');
@@ -57,6 +58,21 @@ function ProfileForm() {
       if (problem) { setErr(problem); e.target.value = ''; setFile(null); return; }
     }
     setFile(f);
+    setRemoveAvatar(false);
+  }
+
+  function getOwnAvatarPath(url) {
+    if (!url) return null;
+    try {
+      const pathname = new URL(url).pathname;
+      const marker = '/storage/v1/object/public/avatars/';
+      const markerIndex = pathname.indexOf(marker);
+      if (markerIndex < 0) return null;
+      const path = decodeURIComponent(pathname.slice(markerIndex + marker.length));
+      return path.startsWith(user.id + '/') ? path : null;
+    } catch {
+      return null;
+    }
   }
 
   async function save(e) {
@@ -67,15 +83,25 @@ function ProfileForm() {
     if (!validUsername(u)) { setErr('Usernames use 3 to 24 letters, numbers or underscores.'); return; }
     setBusy(true);
     try {
-      let avatar_url = profile.avatar_url || null;
+      const previousAvatarUrl = profile.avatar_url || null;
+      let avatar_url = previousAvatarUrl;
       if (file) avatar_url = await uploadImage('avatars', user.id, file);
+      else if (removeAvatar) avatar_url = null;
       const { error } = await supabase.from('profiles').update({
         name: name.trim(), username: u, bio: bio.trim() || null, country: country.trim() || null, avatar_url,
       }).eq('id', user.id);
       if (error) throw error;
       setFile(null);
+      setRemoveAvatar(false);
+      if (previousAvatarUrl && previousAvatarUrl !== avatar_url) {
+        const previousPath = getOwnAvatarPath(previousAvatarUrl);
+        if (previousPath) {
+          const { error: cleanupError } = await supabase.storage.from('avatars').remove([previousPath]);
+          if (cleanupError) setOk('Profile saved, but the previous picture could not be cleaned up.');
+        }
+      }
       await refresh();
-      setOk('Profile saved.');
+      setOk((current) => current || 'Profile saved.');
     } catch (e2) {
       setErr(e2 && e2.code === '23505' ? 'That username is taken. Try another.' : friendly(e2, 'We could not save your profile. Please try again.'));
     }
@@ -114,6 +140,12 @@ function ProfileForm() {
           <label htmlFor="avatar">Profile picture</label>
           <input id="avatar" className="in" type="file" accept="image/png,image/jpeg,image/webp" onChange={pick} />
           <span className="fine">JPG, PNG or WebP, up to 1 MB.</span>
+          {(profile.avatar_url || file) && !removeAvatar && (
+            <button type="button" className="btn ghost" onClick={() => { setFile(null); setRemoveAvatar(true); setErr(''); setOk(''); }}>
+              Remove profile picture
+            </button>
+          )}
+          {removeAvatar && <p className="fine">Your picture will be removed when you save your profile.</p>}
         </div>
         <div className="field">
           <label htmlFor="pname">Full name</label>
