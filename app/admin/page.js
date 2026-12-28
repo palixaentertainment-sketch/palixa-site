@@ -469,7 +469,7 @@ function AdminPanel() {
         <div className="row" style={{ gap: '.5rem', flexWrap: 'wrap' }}><Link className="btn" href="/admin/finance">Financial overview</Link><Link className="btn ghost" href="/admin/coming-soon">Manage Coming Soon covers</Link><Link className="btn ghost" href="/admin/announcements">Manage announcements</Link><Link className="btn ghost" href="/admin/homepage-banner">Homepage banner</Link><Link className="btn ghost" href="/admin/community-likes">Community like adjustments</Link></div>
       </div>
       <FounderPhotoSettings />
-      {error && <p className="msg-err" role="alert">{error}</p>
+      {error && <p className="msg-err" role="alert">{error}</p>}
       {message && <p className="msg-ok" role="status">{message}</p>}
       <div className="stats">
         <div className="stat"><span className="mono">Users</span><b>{stats ? stats.users : '—'}</b></div>
