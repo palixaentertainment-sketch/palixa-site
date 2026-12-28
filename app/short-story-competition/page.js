@@ -70,7 +70,9 @@ export default function ShortStoryCompetitionPage() {
             <div><b>1k–5k</b>words</div>
             <div><b>English</b>language</div>
           </div>
-          <button type="button" onClick={scrollToEntry}>{isOpen ? 'How to enter' : isClosed ? 'Explore Palixia' : 'Remind me'}</button>
+          {isClosed
+            ? <Link href="/signup" className="cp-hero-signup">Create your free account</Link>
+            : <button type="button" onClick={scrollToEntry}>{isOpen ? 'How to enter' : 'Remind me'}</button>}
         </section>
 
         <nav className="cp-nav" aria-label="Competition sections">
