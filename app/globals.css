@@ -6563,7 +6563,7 @@ body:has(.login-page) .auth-page-shell {
 .cm-rooms { margin:0 0 32px; gap:12px; }
 .cm .cm-room { min-height:92px; }
 .cm .community-trending { margin:0 0 32px; }
-.cm .community-section-heading { margin:0 0 8px; }
+.cm .community-section-heading { margin:0 0 16px; }
 .cm .community-section-heading .mono { margin:0 0 8px; }
 .cm .community-section-heading h2 { margin:0; }
 .cm-trend { gap:12px; scrollbar-width:none; -ms-overflow-style:none; padding-bottom:0; }
