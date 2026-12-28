@@ -7,6 +7,7 @@ import Guard from '@/components/Guard';
 import ProfileBadge from '@/components/ProfileBadge';
 import { friendly } from '@/lib/errors';
 import { formatBookTitle } from '@/lib/format';
+import { checkImage, uploadImage } from '@/lib/upload';
 
 
 function ReaderActivitySection() {
@@ -59,6 +60,147 @@ function ReaderActivitySection() {
       {!list.length&&<p className="fine">No matching reading activity found.</p>}
     </div>}
   </section>;
+}
+
+
+function FounderPhotoSettings() {
+  const { user } = useAuth();
+  const [photoUrl, setPhotoUrl] = useState('');
+  const [preview, setPreview] = useState('');
+  const [loading, setLoading] = useState(true);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState('');
+  const [notice, setNotice] = useState('');
+
+  const load = useCallback(async () => {
+    setLoading(true);
+    setError('');
+    const { data, error: queryError } = await supabase
+      .from('site_settings')
+      .select('value')
+      .eq('key', 'about_founder_photo')
+      .maybeSingle();
+    if (queryError) setError('Founder photo settings could not be loaded. The site settings migration may need to be applied. Details: ' + queryError.message);
+    else setPhotoUrl(data?.value || '');
+    setLoading(false);
+  }, []);
+
+  useEffect(() => { load(); }, [load]);
+
+  useEffect(() => {
+    if (!preview) return undefined;
+    const objectUrl = URL.createObjectURL(preview);
+    return () => URL.revokeObjectURL(objectUrl);
+  }, [preview]);
+
+  function getOwnFounderPath(url) {
+    if (!url || !user?.id) return null;
+    try {
+      const pathname = new URL(url).pathname;
+      const marker = '/storage/v1/object/public/covers/';
+      const markerIndex = pathname.indexOf(marker);
+      if (markerIndex < 0) return null;
+      const path = decodeURIComponent(pathname.slice(markerIndex + marker.length));
+      return path.startsWith(user.id + '/about-founder/') ? path : null;
+    } catch {
+      return null;
+    }
+  }
+
+  async function savePhoto(file) {
+    setError('');
+    setNotice('');
+    const problem = checkImage(file, 2);
+    if (problem) { setError(problem); return; }
+    setBusy(true);
+    let nextUrl = '';
+    try {
+      nextUrl = await uploadImage('covers', user.id, file, 'about-founder');
+      const { error: saveError } = await supabase.from('site_settings').upsert({
+        key: 'about_founder_photo',
+        value: nextUrl,
+        updated_by: user.id,
+        updated_at: new Date().toISOString(),
+      }, { onConflict: 'key' });
+      if (saveError) {
+        const newPath = getOwnFounderPath(nextUrl);
+        if (newPath) await supabase.storage.from('covers').remove([newPath]);
+        throw saveError;
+      }
+      const previousPath = getOwnFounderPath(photoUrl);
+      if (previousPath) {
+        const { error: cleanupError } = await supabase.storage.from('covers').remove([previousPath]);
+        if (cleanupError) setNotice('Photo updated, but the previous image could not be cleaned up.');
+      }
+      setPhotoUrl(nextUrl);
+      setPreview('');
+      setNotice(current => current || 'Founder photo updated. The About page now uses this image.');
+    } catch (uploadError) {
+      setError(uploadError?.message || 'We could not update the founder photo. Please try again.');
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function removePhoto() {
+    setBusy(true);
+    setError('');
+    setNotice('');
+    const { error: saveError } = await supabase.from('site_settings').upsert({
+      key: 'about_founder_photo',
+      value: null,
+      updated_by: user.id,
+      updated_at: new Date().toISOString(),
+    }, { onConflict: 'key' });
+    if (saveError) setError('Could not remove the founder photo: ' + saveError.message);
+    else {
+      const previousPath = getOwnFounderPath(photoUrl);
+      if (previousPath) {
+        const { error: cleanupError } = await supabase.storage.from('covers').remove([previousPath]);
+        if (cleanupError) setNotice('The photo was removed from the About page, but its old storage file could not be deleted.');
+      }
+      setPhotoUrl('');
+      setNotice(current => current || 'Founder photo removed from the About page.');
+    }
+    setBusy(false);
+  }
+
+  return (
+    <section className="stack">
+      <div className="sechead">
+        <h2 className="h2">About page — Founder photo</h2>
+        <button className="btn ghost small" type="button" onClick={load} disabled={loading || busy}>{loading ? 'Loading…' : 'Refresh'}</button>
+      </div>
+      <p className="fine">Change the picture shown in the “Meet the founder” section on the public About page. This is separate from your personal profile picture. Use a JPG, PNG or WebP image up to 2 MB.</p>
+      {error && <p className="msg-err" role="alert">{error}</p>}
+      {notice && <p className="msg-ok" role="status">{notice}</p>}
+      {loading ? <p className="muted">Loading founder photo…</p> : (
+        <div className="stack" style={{gap:'.75rem',alignItems:'flex-start'}}>
+          {(preview || photoUrl) && (
+            <img
+              src={preview ? URL.createObjectURL(preview) : photoUrl}
+              alt="Current founder photo preview"
+              style={{width:120,height:120,objectFit:'cover',borderRadius:'50%',border:'1px solid var(--border, #ddd)'}}
+            />
+          )}
+          <label className="btn ghost" htmlFor="admin-founder-photo">{busy ? 'Updating…' : photoUrl ? 'Change founder photo' : 'Upload founder photo'}</label>
+          <input
+            id="admin-founder-photo"
+            type="file"
+            accept="image/png,image/jpeg,image/webp"
+            hidden
+            disabled={busy}
+            onChange={event => {
+              const file = event.target.files?.[0];
+              event.target.value = '';
+              if (file) savePhoto(file);
+            }}
+          />
+          {photoUrl && <button className="btn ghost small" type="button" onClick={removePhoto} disabled={busy}>{busy ? 'Working…' : 'Remove founder photo'}</button>}
+        </div>
+      )}
+    </section>
+  );
 }
 
 function AdminPanel() {
@@ -334,7 +476,8 @@ function AdminPanel() {
         <p className="muted">Platform overview, author verification and community moderation. Moderation actions are restricted to active administrator accounts.</p>
         <div className="row" style={{ gap: '.5rem', flexWrap: 'wrap' }}><Link className="btn" href="/admin/finance">Financial overview</Link><Link className="btn ghost" href="/admin/coming-soon">Manage Coming Soon covers</Link><Link className="btn ghost" href="/admin/announcements">Manage announcements</Link><Link className="btn ghost" href="/admin/homepage-banner">Homepage banner</Link><Link className="btn ghost" href="/admin/community-likes">Community like adjustments</Link></div>
       </div>
-      {error && <p className="msg-err" role="alert">{error}</p>}
+      <FounderPhotoSettings />
+      {error && <p className="msg-err" role="alert">{error}</p>
       {message && <p className="msg-ok" role="status">{message}</p>}
       <div className="stats">
         <div className="stat"><span className="mono">Users</span><b>{stats ? stats.users : '—'}</b></div>
