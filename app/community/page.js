@@ -317,6 +317,7 @@ export default function CommunityPage() {
         </div>
       )}
 
+      <button type="button" className="cm-plus" aria-label="Write a post" onClick={() => document.getElementById('community-sheet')?.showModal()}>+</button>
       <dialog className="cm-sheet" id="community-sheet" aria-label="Create a community post">
         {user ? (
           <form className="stack" onSubmit={createPost}>
@@ -374,7 +375,7 @@ export default function CommunityPage() {
 
       {trendingPosts.length > 0 && <section className="community-trending">
         <div className="community-section-heading"><div><p className="mono">PEOPLE ARE TALKING</p><h2 className="h2">Trending discussions</h2></div></div>
-        <div className="community-trending-list cm-trend">{trendingPosts.map((post) => <button type="button" key={post.id} className="community-trending-item cm-trend-card" onClick={() => document.getElementById('post-' + post.id)?.scrollIntoView({ behavior: 'smooth', block: 'center' })}><span className="community-trending-category">{LABELS[post.category] || 'General Lounge'}</span><b>{post.body.length > 105 ? post.body.slice(0, 105).trim() + '…' : post.body}</b><span className="fine">{post.commentCount} replies · {post.likeCount} likes</span></button>)}</div>
+        <div className="community-trending-list cm-trend">{trendingPosts.map((post) => <button type="button" key={post.id} className="community-trending-item cm-trend-card" onClick={() => document.getElementById('post-' + post.id)?.scrollIntoView({ behavior: 'smooth', block: 'center' })}><span className="community-trending-category cm-trend-category">{LABELS[post.category] || 'General Lounge'}</span><b>{post.body.length > 105 ? post.body.slice(0, 105).trim() + '…' : post.body}</b><span className="fine">{post.commentCount} replies · {post.likeCount} likes</span></button>)}</div>
       </section>}
       <section className="stack" id="community-feed">
         <div className="community-feed-head cm-head">
