@@ -124,8 +124,11 @@ export default function About() {
           padding: 1.5rem;
           border: 1px solid var(--line);
           border-radius: 16px;
-          background: color-mix(in srgb, #f4effc 82%, var(--surface));
+          background: #f4effc;
           text-align: center;
+        }
+        :global(:root[data-theme="dark"]) .about-founder {
+          background: color-mix(in srgb, var(--accent) 14%, var(--surface));
         }
         .about-founder h2 {
           margin: 0;
