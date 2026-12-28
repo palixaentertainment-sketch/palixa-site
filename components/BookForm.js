@@ -6,6 +6,21 @@ import { checkImage, uploadImage } from '@/lib/upload';
 import Cover from '@/components/Cover';
 
 // Shared by "Create New Book" and "Edit book". `book` is null when creating.
+// Only return a Storage path for this author's own public cover URL.
+function getOwnCoverPath(url, userId) {
+  if (!url || !userId) return null;
+  try {
+    const parsed = new URL(url);
+    const marker = '/storage/v1/object/public/covers/';
+    const index = parsed.pathname.indexOf(marker);
+    if (index === -1) return null;
+    const path = decodeURIComponent(parsed.pathname.slice(index + marker.length));
+    return path.startsWith(userId + '/') && path.length > userId.length + 1 ? path : null;
+  } catch {
+    return null;
+  }
+}
+
 export default function BookForm({ userId, book, locked, onSaved }) {
   const [genres, setGenres] = useState([]);
   const [title, setTitle] = useState(book ? book.title : '');
@@ -46,9 +61,13 @@ export default function BookForm({ userId, book, locked, onSaved }) {
     if (!title.trim()) { setErr('Add a book title.'); return; }
     if (status === 'published' && !description.trim()) { setErr('Add a synopsis before publishing.'); return; }
     setBusy(true);
+    let uploadedCoverUrl = null;
     try {
       let cover_url = book ? book.cover_url : null;
-      if (file) cover_url = await uploadImage('covers', userId, file);
+      if (file) {
+        uploadedCoverUrl = await uploadImage('covers', userId, file);
+        cover_url = uploadedCoverUrl;
+      }
       const tagList = tags.split(',').map((t) => t.trim().toLowerCase()).filter(Boolean).slice(0, 8);
       const fields = {
         title: title.trim(),
@@ -64,6 +83,11 @@ export default function BookForm({ userId, book, locked, onSaved }) {
         if (status) patch.status = status;
         const { error } = await supabase.from('books').update(patch).eq('id', book.id);
         if (error) throw error;
+        const oldCoverPath = getOwnCoverPath(book.cover_url, userId);
+        if (uploadedCoverUrl && oldCoverPath) {
+          const { error: removeError } = await supabase.storage.from('covers').remove([oldCoverPath]);
+          if (removeError) console.warn('The previous book cover could not be removed:', removeError);
+        }
         setFile(null);
         setOk(status === 'published' ? 'Published.' : 'Saved.');
         if (onSaved) onSaved();
@@ -75,6 +99,13 @@ export default function BookForm({ userId, book, locked, onSaved }) {
         if (onSaved) onSaved(data.id);
       }
     } catch (e) {
+      if (uploadedCoverUrl) {
+        const uploadedCoverPath = getOwnCoverPath(uploadedCoverUrl, userId);
+        if (uploadedCoverPath) {
+          const { error: cleanupError } = await supabase.storage.from('covers').remove([uploadedCoverPath]);
+          if (cleanupError) console.warn('The new book cover upload could not be cleaned up:', cleanupError);
+        }
+      }
       setErr(friendly(e, 'We could not save your book. Please try again.'));
     }
     setBusy(false);
