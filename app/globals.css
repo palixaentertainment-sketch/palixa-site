@@ -6763,3 +6763,16 @@ body:has(.login-page) .auth-page-shell {
     box-sizing:border-box;
   }
 }
+
+
+/* Community page — compact topic tags and top-aligned avatars. */
+.cm .cm-tag {
+  justify-self:start;
+  width:max-content;
+  white-space:nowrap;
+  padding:4px 12px;
+  margin-top:6px;
+}
+.cm .cm-avatar {
+  align-self:start;
+}
