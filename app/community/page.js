@@ -326,12 +326,8 @@ export default function CommunityPage() {
               <button type="button" className="cm-cancel" onClick={() => document.getElementById('community-sheet')?.close()}>Cancel</button>
               <button type="submit" className="cm-solid" disabled={busy}>{busy ? 'Posting…' : 'Post'}</button>
             </div>
-            <div className="community-compose-head">
-              <Avatar src={profile && profile.avatar_url} name={profile ? profile.name : 'You'} size="2.5rem" />
-              <span><b>{profile ? profile.name : 'Your account'}</b><span className="fine">Share something with the community</span></span>
-            </div>
             <label className="field community-field"><span className="sr-only">Choose a room</span>
-              <select className="in" value={postCategory} onChange={(e) => setPostCategory(e.target.value)} aria-label="Post category">
+              <select className="in cm-room-select" value={postCategory} onChange={(e) => setPostCategory(e.target.value)} aria-label="Post category">
                 {CATEGORIES.filter(([id]) => id !== 'all' && (id !== 'announcements' || isActiveAdmin)).map(([id, label]) => <option key={id} value={id}>{label}</option>)}
               </select>
             </label>
@@ -342,7 +338,7 @@ export default function CommunityPage() {
               placeholder="What are you reading, writing, or thinking about?" value={body}
               onChange={(e) => setBody(e.target.value)} />
             <label className="field community-field"><span className="sr-only">Attach a book or comic</span>
-              <select className="in" value={bookId} onChange={(e) => setBookId(e.target.value)} aria-label="Attach a published book or comic">
+              <select className="in cm-book-select" value={bookId} onChange={(e) => setBookId(e.target.value)} aria-label="Attach a published book or comic">
                 <option value="">No book or comic attached</option>
                 {books.map((book) => <option key={book.id} value={book.id}>{formatBookTitle(book.title)}{book.book_type === 'comic' ? ' · Comic' : ''}</option>)}
               </select>
