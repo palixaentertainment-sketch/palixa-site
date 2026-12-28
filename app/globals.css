@@ -6612,3 +6612,154 @@ body:has(.login-page) .auth-page-shell {
   .cm-rooms { gap:12px; margin-bottom:32px; }
   .cm .cm-post { padding:14px; margin-bottom:16px; }
 }
+
+
+/* Community post cards — real page classes, with moderation actions in the menu. */
+.cm > #community-feed {
+  margin:0;
+  padding:0;
+  border:0;
+  background:none;
+  width:100%;
+  max-width:none;
+}
+.cm .community-post {
+  width:calc(100vw - 24px);
+  max-width:600px;
+  margin:0 0 16px 50%;
+  transform:translateX(-50%);
+  padding:16px;
+  box-sizing:border-box;
+  border-radius:18px;
+}
+.cm .community-post-head {
+  display:grid;
+  grid-template-columns:44px minmax(0,1fr) 44px;
+  column-gap:12px;
+  align-items:center;
+}
+.cm .community-post-head > :first-child {
+  grid-column:1;
+  grid-row:1 / span 2;
+  width:44px;
+  height:44px;
+  border-radius:50%;
+  object-fit:cover;
+}
+.cm .community-post-by {
+  grid-column:2;
+  min-width:0;
+  overflow-wrap:anywhere;
+  white-space:normal;
+}
+.cm .community-post-by .fine { white-space:normal; }
+.cm .community-post-head .community-category {
+  grid-column:2;
+  justify-self:start;
+  margin:6px 0 0;
+}
+.cm .community-post-menu {
+  grid-column:3;
+  grid-row:1;
+  position:relative;
+  justify-self:end;
+  align-self:start;
+  z-index:5;
+}
+.cm .community-post-menu-button {
+  display:grid;
+  place-items:center;
+  width:44px;
+  height:44px;
+  min-height:44px;
+  padding:0;
+  border:1px solid var(--cm-line);
+  border-radius:50%;
+  background:var(--cm-card);
+  color:var(--cm-fg);
+  font-size:25px;
+  line-height:1;
+}
+.cm .community-post-menu-list {
+  position:absolute;
+  top:calc(100% + 6px);
+  right:0;
+  display:flex;
+  flex-direction:column;
+  gap:2px;
+  width:168px;
+  padding:6px;
+  border:1px solid var(--cm-line);
+  border-radius:12px;
+  background:var(--cm-card);
+  box-shadow:0 12px 30px #0003;
+}
+.cm .community-post-menu-list button {
+  width:100%;
+  min-height:42px;
+  padding:0 12px;
+  border-radius:8px;
+  background:transparent;
+  color:var(--cm-fg);
+  text-align:left;
+  font-size:14px;
+}
+.cm .community-post-menu-list button:hover,
+.cm .community-post-menu-list button:focus-visible { background:var(--cm-chip); }
+.cm .community-post-menu-list .community-menu-delete { color:#e05268; }
+.cm .community-post-actions {
+  display:flex;
+  flex-wrap:nowrap;
+  align-items:center;
+  gap:20px;
+  margin-top:12px;
+  padding-top:8px;
+  overflow-x:auto;
+}
+.cm .community-post-actions button {
+  flex:0 0 auto;
+  min-height:44px;
+  padding:0;
+  white-space:nowrap;
+}
+@media(max-width:560px) {
+  .cm .community-post { padding:16px; margin-bottom:16px; }
+}
+
+
+/* Community page mobile width — scope the shared page shell to this route only. */
+@media (max-width:600px) {
+  .wrap.page:has(> .cm) {
+    width:100%;
+    max-width:none;
+    margin-left:0;
+    margin-right:0;
+    padding-left:0;
+    padding-right:0;
+    box-sizing:border-box;
+  }
+  .cm {
+    width:100%;
+    max-width:none;
+    margin-left:0;
+    margin-right:0;
+    padding-left:14px;
+    padding-right:14px;
+    box-sizing:border-box;
+  }
+  .cm > #community-feed {
+    width:100%;
+    max-width:none;
+    margin:0;
+    padding:0;
+    border:0;
+    background:none;
+  }
+  .cm .community-post {
+    width:100%;
+    max-width:none;
+    margin:0 0 16px;
+    transform:none;
+    box-sizing:border-box;
+  }
+}
