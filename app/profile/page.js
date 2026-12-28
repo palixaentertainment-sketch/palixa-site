@@ -127,7 +127,7 @@ function ProfileForm() {
     <div className="stack narrow">
       <h1 className="h1">Profile</h1>
       <div className="row" style={{ flexWrap: 'nowrap', gap: '1.2rem' }}>
-        <Avatar src={preview || profile.avatar_url} name={profile.name} size="5rem" />
+        <Avatar src={removeAvatar ? null : preview || profile.avatar_url} name={profile.name} size="5rem" />
         <dl className="facts">
           <div><dt>Followers</dt><dd>{fmtNum(counts.followers)}</dd></div>
           <div><dt>Following</dt><dd>{fmtNum(counts.following)}</dd></div>
