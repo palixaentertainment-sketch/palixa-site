@@ -6725,3 +6725,41 @@ body:has(.login-page) .auth-page-shell {
 @media(max-width:560px) {
   .cm .community-post { padding:16px; margin-bottom:16px; }
 }
+
+
+/* Community page mobile width — scope the shared page shell to this route only. */
+@media (max-width:600px) {
+  .wrap.page:has(> .cm) {
+    width:100%;
+    max-width:none;
+    margin-left:0;
+    margin-right:0;
+    padding-left:0;
+    padding-right:0;
+    box-sizing:border-box;
+  }
+  .cm {
+    width:100%;
+    max-width:none;
+    margin-left:0;
+    margin-right:0;
+    padding-left:14px;
+    padding-right:14px;
+    box-sizing:border-box;
+  }
+  .cm > #community-feed {
+    width:100%;
+    max-width:none;
+    margin:0;
+    padding:0;
+    border:0;
+    background:none;
+  }
+  .cm .community-post {
+    width:100%;
+    max-width:none;
+    margin:0 0 16px;
+    transform:none;
+    box-sizing:border-box;
+  }
+}
