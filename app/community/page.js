@@ -61,7 +61,7 @@ export default function CommunityPage() {
     if (!configured) { setPosts([]); setLoadError(true); setLoadErrorMessage('Supabase is not configured in this deployment.'); return; }
     const { data, error: queryError } = await supabase
       .from('community_posts')
-      .select('id,user_id,category,topic,body,image_url,book_id,created_at,pinned_at,profiles!community_posts_user_id_fkey(name,username,avatar_url),books(id,title,book_type),community_likes(user_id),community_comments(id),community_like_adjustments(adjustment_count)')
+      .select('id,user_id,category,topic,body,image_url,book_id,created_at,pinned_at,profiles!community_posts_user_id_fkey(name,username,avatar_url),books(id,title,book_type,cover_url),community_likes(user_id),community_comments(id),community_like_adjustments(adjustment_count)')
       .eq('status', 'visible')
       .order('created_at', { ascending: false })
       .limit(60);
@@ -433,7 +433,7 @@ export default function CommunityPage() {
                 </div>
               )}
               {post.image_url && <a className="community-post-image-link" href={post.image_url} target="_blank" rel="noreferrer" aria-label="Open attached image in full size"><img className="community-post-image" src={post.image_url} alt={'Image shared by ' + (post.profiles ? post.profiles.name : 'a community member')} loading="lazy" /></a>}
-              {post.books && <Link className="community-book-link cm-book" href={'/book/' + post.books.id}><span className="cm-book-icon">📚</span><b>{formatBookTitle(post.books.title)}{post.books.book_type === 'comic' ? ' · Comic' : ''}</b><span>Open story →</span></Link>}
+              {post.books && <Link className="community-book-link cm-book" href={'/book/' + post.books.id}>{post.books.cover_url ? <img src={post.books.cover_url} alt="" loading="lazy" /> : <span className="cm-book-icon">📚</span>}<b>{formatBookTitle(post.books.title)}{post.books.book_type === 'comic' ? ' · Comic' : ''}</b><span>Open story →</span></Link>}
               <div className="community-post-actions cm-actions">
                 <button className={'linkbtn' + (post.liked ? ' community-liked' : '')} type="button" onClick={() => toggleLike(post)} aria-pressed={post.liked}>♥ {post.likeCount} {post.likeCount === 1 ? 'like' : 'likes'}</button>
                 <button className="linkbtn" type="button" onClick={() => openComments[post.id] ? setOpenComments((old) => ({ ...old, [post.id]: false })) : loadComments(post.id)}>💬 {post.commentCount} replies</button>
