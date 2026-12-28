@@ -32,6 +32,7 @@ export default function CommunityPage() {
   const [posts, setPosts] = useState(null);
   const [category, setCategory] = useState('all');
   const [feedSort, setFeedSort] = useState('recent');
+  const [openPostMenu, setOpenPostMenu] = useState(null);
   const [postCategory, setPostCategory] = useState('general');
   const [body, setBody] = useState('');
   const [topic, setTopic] = useState('');
@@ -403,6 +404,24 @@ export default function CommunityPage() {
                   <span className="fine">{post.profiles ? '@' + post.profiles.username + ' · ' : ''}{timeLabel(post.created_at)}</span>
                 </div>
                 <span className="community-category cm-tag" style={{ '--c': ({ 'reading-room':'#b89cf8', 'writers-corner':'#f28bb4', 'share-your-work':'#5fd0c5', 'comics-art':'#f5b75c', announcements:'#7fb2ff', general:'#8ed68a' })[post.category] || '#8ed68a' }}>{LABELS[post.category] || 'General Lounge'}</span>
+                <div className="community-post-menu">
+                  <button
+                    type="button"
+                    className="community-post-menu-button"
+                    aria-label="Post options"
+                    aria-haspopup="menu"
+                    aria-expanded={openPostMenu === post.id}
+                    onClick={() => setOpenPostMenu((current) => current === post.id ? null : post.id)}
+                  >⋯</button>
+                  {openPostMenu === post.id && (
+                    <div className="community-post-menu-list" role="menu" aria-label="Post options">
+                      {isActiveAdmin && <button type="button" role="menuitem" onClick={() => { setOpenPostMenu(null); togglePin(post); }}>{post.pinned_at ? 'Unpin' : '📌 Pin'}</button>}
+                      {mine && <button type="button" role="menuitem" onClick={() => { setOpenPostMenu(null); setEditingPost(post.id); setPostEditBody(post.body); setPostEditTopic(post.topic || ''); }}>Edit</button>}
+                      {mine && <button type="button" role="menuitem" className="community-menu-delete" onClick={() => { setOpenPostMenu(null); deletePost(post.id); }}>Delete</button>}
+                      {!mine && <button type="button" role="menuitem" onClick={() => { setOpenPostMenu(null); reportPost(post.id); }}>Report</button>}
+                    </div>
+                  )}
+                </div>
               </div>
               {post.pinned_at && <div className="community-pinned-badge" aria-label="Pinned by Palixia">📌 <span>Pinned by Palixia</span></div>}
               {editingPost === post.id ? (
@@ -438,9 +457,7 @@ export default function CommunityPage() {
                     <path d="M14 11a5 5 0 0 0-7.07 0l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71" />
                   </svg>
                 </button>
-                {isActiveAdmin && <button className="linkbtn community-pin-action" type="button" onClick={() => togglePin(post)}>{post.pinned_at ? 'Unpin' : '📌 Pin'}</button>}
-                {mine && <><button className="linkbtn" type="button" onClick={() => { setEditingPost(post.id); setPostEditBody(post.body); setPostEditTopic(post.topic || ''); }}>Edit</button><button className="linkbtn" type="button" onClick={() => deletePost(post.id)}>Delete</button></>}
-                {!mine && <button className="linkbtn fine" type="button" onClick={() => reportPost(post.id)}>Report</button>}
+
               </div>
               {openComments[post.id] && (
                 <div className="community-comments">
