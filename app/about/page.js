@@ -1,4 +1,7 @@
+'use client';
+import { useEffect, useState } from 'react';
 import Link from 'next/link';
+import { supabase } from '@/lib/supabase';
 import PublishLink from '@/components/PublishLink';
 
 export const metadata = {
@@ -7,6 +10,15 @@ export const metadata = {
 };
 
 export default function About() {
+  const [founderPhoto, setFounderPhoto] = useState('');
+
+  useEffect(() => {
+    let active = true;
+    supabase.from('site_settings').select('value').eq('key', 'about_founder_photo').maybeSingle()
+      .then(({ data }) => { if (active) setFounderPhoto(data?.value || ''); });
+    return () => { active = false; };
+  }, []);
+
   return (
     <main className="page wrap about-page">
       <header className="about-intro">
@@ -35,13 +47,8 @@ export default function About() {
       </section>
 
       <section className="about-founder">
-        <div className="about-founder-heading">
-          <span className="about-founder-mark" aria-hidden="true">PO</span>
-          <div>
-            <p className="about-kicker">THE PERSON BEHIND PALIXIA</p>
-            <h2>Meet the founder</h2>
-          </div>
-        </div>
+        <h2>Meet the founder</h2>
+        {founderPhoto && <img className="about-founder-photo" src={founderPhoto} alt="Paul Osula" />}
         <p className="about-founder-caption">Paul Osula, founder of Palixia</p>
         <p>Palixia was started by Paul Osula, a writer from Benin City, Nigeria. Like many independent writers, he understood that writing a story is only part of the journey. Finding readers, sharing your work and building an audience can be just as challenging.</p>
       </section>
@@ -117,38 +124,28 @@ export default function About() {
         }
         .about-founder {
           display: grid;
+          justify-items: center;
           gap: 1rem;
           padding: 1.5rem;
           border: 1px solid var(--line);
           border-radius: 16px;
-          background: var(--surface);
+          background: color-mix(in srgb, #f4effc 82%, var(--surface));
+          text-align: center;
         }
-        .about-founder-heading {
-          display: flex;
-          align-items: center;
-          gap: 1rem;
-        }
-        .about-founder-heading h2 {
-          margin-top: .25rem;
+        .about-founder h2 {
+          margin: 0;
           color: var(--fg);
           font-family: var(--read);
           font-size: 1.6rem;
           line-height: 1.2;
         }
-        .about-founder-mark {
-          display: grid;
-          width: 76px;
-          height: 76px;
-          flex: 0 0 76px;
-          place-items: center;
-          border: 1px solid color-mix(in srgb, var(--accent) 35%, transparent);
+        .about-founder-photo {
+          display: block;
+          width: 180px;
+          height: 180px;
+          margin: 0 auto;
           border-radius: 50%;
-          background: color-mix(in srgb, var(--accent) 13%, var(--surface));
-          color: var(--accent);
-          font-family: var(--read);
-          font-size: 1.35rem;
-          font-weight: 700;
-          letter-spacing: .04em;
+          object-fit: cover;
         }
         .about-page .about-founder-caption {
           margin-top: -.5rem;
