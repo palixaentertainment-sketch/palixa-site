@@ -90,7 +90,13 @@ function ProfileForm() {
       const { error } = await supabase.from('profiles').update({
         name: name.trim(), username: u, bio: bio.trim() || null, country: country.trim() || null, avatar_url,
       }).eq('id', user.id);
-      if (error) throw error;
+      if (error) {
+        if (file) {
+          const uploadedPath = getOwnAvatarPath(avatar_url);
+          if (uploadedPath) await supabase.storage.from('avatars').remove([uploadedPath]);
+        }
+        throw error;
+      }
       setFile(null);
       setRemoveAvatar(false);
       if (previousAvatarUrl && previousAvatarUrl !== avatar_url) {
