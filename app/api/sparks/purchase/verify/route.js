@@ -117,9 +117,10 @@ export async function POST(request) {
 
   let purchase = existingPurchase;
 
-  // Recovery path: if the original pending row was not saved, reconstruct it
-  // only from a successful Paystack transaction carrying Palixia's exact
-  // purpose, the signed-in buyer's ID, a supported package, and matching NGN amount.
+  // Recovery path: if the initial pending-row write was lost, restore it with
+  // the service-role client only after authenticating the buyer and independently
+  // verifying Paystack's signed transaction metadata above. The reader ID comes
+  // from the verified Paystack metadata and must match the authenticated user.
   if (!purchase) {
     const metadata = transaction.metadata || {};
     const sparksAmount = Number(metadata.sparks_amount);
@@ -134,32 +135,42 @@ export async function POST(request) {
 
     if (!recoverable) return fail('We could not find a matching Palixia purchase for this Paystack transaction. Please contact support with your reference.', 404);
 
-    // Use the authenticated, narrowly scoped SECURITY DEFINER RPC rather than a direct service-role insert.
-    const { data: restoredPurchase, error: recoveryError } = await userClient.rpc('recover_verified_spark_purchase', {
-      p_reference: reference,
-      p_amount_kobo: pack.amountKobo,
-      p_sparks_amount: pack.sparks,
+    const { error: restoreInsertError } = await admin.from('spark_purchases').insert({
+      reader_id: userData.user.id,
+      paystack_reference: reference,
+      amount_kobo: pack.amountKobo,
+      sparks_amount: pack.sparks,
+      currency: 'NGN',
+      status: 'pending',
     });
 
-    if (recoveryError || !restoredPurchase) {
-      console.error('[Sparks verify] Purchase recovery RPC failed', {
+    // A concurrent webhook may have restored the same reference first. Treat
+    // the unique-reference conflict as a race and fetch the row below.
+    if (restoreInsertError && restoreInsertError.code !== '23505') {
+      console.error('[Sparks verify] Missing purchase insert failed', {
         reference,
-        readerId: userData.user.id,
-        code: recoveryError?.code || null,
-        message: recoveryError?.message || (!restoredPurchase ? 'RPC returned no purchase row' : null),
-        details: recoveryError?.details || null,
-        hint: recoveryError?.hint || null,
+        userId: userData.user.id,
+        code: restoreInsertError.code || null,
+        message: restoreInsertError.message || null,
       });
-      return fail(
-        recoveryError?.code === 'PGRST202' || recoveryError?.code === '42883'
-          ? 'Sparks recovery database update is required. Please contact support with your reference.'
-          : 'Payment is confirmed by Paystack, but Palixia could not restore the purchase record. Please contact support with your reference.',
-        500
-      );
+      return fail('Payment is confirmed by Paystack, but Palixia could not restore the purchase record. Please contact support with your reference.', 500);
     }
 
-    // The recovery RPC returns the restored row directly. Avoid a second
-    // PostgREST read that can fail independently after a successful insert.
+    const { data: restoredPurchase, error: restoredLookupError } = await admin
+      .from('spark_purchases')
+      .select('id,reader_id,amount_kobo,sparks_amount,currency,status')
+      .eq('paystack_reference', reference)
+      .maybeSingle();
+
+    if (restoredLookupError || !restoredPurchase) {
+      console.error('[Sparks verify] Restored purchase lookup failed', {
+        reference,
+        code: restoredLookupError?.code || null,
+        message: restoredLookupError?.message || null,
+      });
+      return fail('Payment is confirmed by Paystack, but Palixia could not restore the purchase record. Please contact support with your reference.', 500);
+    }
+
     purchase = restoredPurchase;
   }
 
