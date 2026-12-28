@@ -94,7 +94,7 @@ function FounderPhotoSettings() {
       const markerIndex = pathname.indexOf(marker);
       if (markerIndex < 0) return null;
       const path = decodeURIComponent(pathname.slice(markerIndex + marker.length));
-      return path.startsWith(user.id + '/about-founder/') ? path : null;
+      return /^[0-9a-f-]{36}\/about-founder\/[^/]+$/i.test(path) ? path : null;
     } catch {
       return null;
     }
