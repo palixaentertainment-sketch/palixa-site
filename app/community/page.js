@@ -100,7 +100,7 @@ export default function CommunityPage() {
       return;
     }
     if (file.size > 5 * 1024 * 1024) {
-      setError('That picture is too big. Choose one under 5 MB.');
+      setError('Images must be 5 MB or smaller.');
       e.target.value = '';
       return;
     }
@@ -321,51 +321,46 @@ export default function CommunityPage() {
       <button type="button" className="cm-plus" aria-label="Write a post" onClick={() => document.getElementById('community-sheet')?.showModal()}>+</button>
       <dialog className="cm-sheet" id="community-sheet" aria-label="Create a community post">
         {user ? (
-          <form id="pc" className="pc" onSubmit={createPost}>
-            <header className="pc-top">
-              <button type="button" className="pc-cancel" onClick={() => document.getElementById('community-sheet')?.close()}>Cancel</button>
-              <button type="submit" className="pc-post" disabled={!body.trim() || busy}>{busy ? 'Posting…' : 'Post'}</button>
-            </header>
-            <select className="pc-room" name="room" value={postCategory} onChange={(e) => setPostCategory(e.target.value)} aria-label="Category">
-              {CATEGORIES.filter(([id]) => id !== 'all' && (id !== 'announcements' || isActiveAdmin)).map(([id, label]) => <option key={id} value={id}>{label === 'Palixia Announcements' ? 'Announcements' : label}</option>)}
-            </select>
-            <label className="sr-only" htmlFor="community-topic">Title (optional)</label>
-            <input id="community-topic" className="pc-title" type="text" name="title" maxLength={100} placeholder="Title (optional)" aria-label="Title (optional)" value={topic} onChange={(e) => setTopic(e.target.value)} />
-            <label className="sr-only" htmlFor="community-body">Your post</label>
-            <textarea name="body" id="community-body" maxLength={2000} placeholder="What are you reading, writing, or thinking about?" aria-label="Your post" value={body} onChange={(e) => setBody(e.target.value)} />
-            <div className="pc-add">
-              <label className="pc-tool" htmlFor="community-image">
-                <svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
-                  <rect x="3" y="4" width="18" height="16" rx="2" />
-                  <circle cx="8.5" cy="9" r="1.5" />
-                  <path d="m21 15-5-5L5 20" />
-                </svg>
-                <span>{imageFile ? 'Image added' : 'Add image'}</span>
-              </label>
-              <input id="community-image" className="sr-only" type="file" name="image" accept="image/jpeg,image/png,image/webp,image/gif" onChange={handleImageChange} disabled={busy} />
-              <label className="pc-tool pc-book-tool">
-                <svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
-                  <path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v17H6.5A2.5 2.5 0 0 0 4 22z" />
-                  <path d="M4 5.5v16.5M8 7h8M8 11h8" />
-                </svg>
-                <select className="pc-book-select" value={bookId} onChange={(e) => setBookId(e.target.value)} aria-label="Attach book or comic">
-                  <option value="">Attach book</option>
-                  {books.map((book) => <option key={book.id} value={book.id}>{formatBookTitle(book.title)}{book.book_type === 'comic' ? ' · Comic' : ''}</option>)}
-                </select>
-              </label>
-              <small><span>{body.length}</span> / 2000</small>
+          <form className="stack" onSubmit={createPost}>
+            <div className="cm-top">
+              <button type="button" className="cm-cancel" onClick={() => document.getElementById('community-sheet')?.close()}>Cancel</button>
+              <button type="submit" className="cm-solid" disabled={busy}>{busy ? 'Posting…' : 'Post'}</button>
             </div>
-            {imagePreview && (
-              <div className="pc-image-preview">
-                <img src={imagePreview} alt="Preview of the image attached to your post" />
-                <button type="button" className="linkbtn" onClick={() => {
-                  setImageFile(null); setImagePreview('');
-                  const input = document.getElementById('community-image');
-                  if (input) input.value = '';
-                }} disabled={busy}>Remove image</button>
-              </div>
-            )}
-            <p className="pc-error" role="alert" hidden={!error}>{error}</p>
+            <label className="field community-field"><span className="sr-only">Choose a room</span>
+              <select className="in cm-room-select" value={postCategory} onChange={(e) => setPostCategory(e.target.value)} aria-label="Post category">
+                {CATEGORIES.filter(([id]) => id !== 'all' && (id !== 'announcements' || isActiveAdmin)).map(([id, label]) => <option key={id} value={id}>{label}</option>)}
+              </select>
+            </label>
+            <label className="sr-only" htmlFor="community-topic">Post title (optional)</label>
+            <input id="community-topic" className="in community-topic-input" type="text" maxLength={100} placeholder="Add a topic or title (optional)" value={topic} onChange={(e) => setTopic(e.target.value)} />
+            <label className="sr-only" htmlFor="community-body">Your post</label>
+            <textarea id="community-body" className="in community-textarea" maxLength={2000} rows={4}
+              placeholder="What are you reading, writing, or thinking about?" value={body}
+              onChange={(e) => setBody(e.target.value)} />
+            <label className="field community-field"><span className="sr-only">Attach a book or comic</span>
+              <select className="in cm-book-select" value={bookId} onChange={(e) => setBookId(e.target.value)} aria-label="Attach a published book or comic">
+                <option value="">No book or comic attached</option>
+                {books.map((book) => <option key={book.id} value={book.id}>{formatBookTitle(book.title)}{book.book_type === 'comic' ? ' · Comic' : ''}</option>)}
+              </select>
+            </label>
+            <div className="community-image-picker">
+              <label className="btn ghost small" htmlFor="community-image">＋ Add image</label>
+              <input id="community-image" className="sr-only" type="file" accept="image/jpeg,image/png,image/webp,image/gif"
+                onChange={handleImageChange} disabled={busy} />
+              <span className="fine">JPG, PNG, WebP or GIF · max 5 MB</span>
+              {imagePreview && (
+                <div className="community-image-preview">
+                  <img src={imagePreview} alt="Preview of the image attached to your post" />
+                  <button type="button" className="linkbtn" onClick={() => {
+                    setImageFile(null); setImagePreview('');
+                    const input = document.getElementById('community-image');
+                    if (input) input.value = '';
+                  }} disabled={busy}>Remove image</button>
+                </div>
+              )}
+            </div>
+            {error && <p className="msg-err" role="alert">{error}</p>}
+            <p className="fine">{body.length}/2000 characters. Keep it respectful and safe for the community.</p>
           </form>
         ) : (
           <div className="cm-login">
@@ -377,7 +372,7 @@ export default function CommunityPage() {
 
       {trendingPosts.length > 0 && <section className="community-trending">
         <div className="community-section-heading"><div><p className="mono">PEOPLE ARE TALKING</p><h2 className="h2">Trending discussions</h2></div></div>
-        <div className="community-trending-list cm-trend">{trendingPosts.map((post) => <button type="button" key={post.id} className="community-trending-item cm-trend-card" onClick={() => document.getElementById('post-' + post.id)?.scrollIntoView({ behavior: 'smooth', block: 'center' })}><span className="community-trending-category cm-trend-category">{LABELS[post.category] || 'General Lounge'}</span><b>{post.body.length > 105 ? post.body.slice(0, 105).trim() + '…' : post.body}</b><span className="fine">{post.commentCount} {post.commentCount === 1 ? 'reply' : 'replies'} · {post.likeCount} likes</span></button>)}</div>
+        <div className="community-trending-list cm-trend">{trendingPosts.map((post) => <button type="button" key={post.id} className="community-trending-item cm-trend-card" onClick={() => document.getElementById('post-' + post.id)?.scrollIntoView({ behavior: 'smooth', block: 'center' })}><span className="community-trending-category cm-trend-category">{LABELS[post.category] || 'General Lounge'}</span><b>{post.body.length > 105 ? post.body.slice(0, 105).trim() + '…' : post.body}</b><span className="fine">{post.commentCount} replies · {post.likeCount} likes</span></button>)}</div>
       </section>}
       <section className="stack" id="community-feed">
         <div className="community-feed-head cm-head">
@@ -404,9 +399,7 @@ export default function CommunityPage() {
                   <b>{post.profiles ? post.profiles.name : 'Reader'}</b>
                   <span className="fine">{post.profiles ? '@' + post.profiles.username + ' · ' : ''}{timeLabel(post.created_at)}</span>
                 </div>
-                <div className="community-post-labels">
-                  <span className="community-category cm-tag" style={{ '--c': ({ 'reading-room':'#b89cf8', 'writers-corner':'#f28bb4', 'share-your-work':'#5fd0c5', 'comics-art':'#f5b75c', announcements:'#7fb2ff', general:'#8ed68a' })[post.category] || '#8ed68a' }}>{LABELS[post.category] || 'General Lounge'}</span>
-                    </div>
+                <span className="community-category cm-tag" style={{ '--c': ({ 'reading-room':'#b89cf8', 'writers-corner':'#f28bb4', 'share-your-work':'#5fd0c5', 'comics-art':'#f5b75c', announcements:'#7fb2ff', general:'#8ed68a' })[post.category] || '#8ed68a' }}>{LABELS[post.category] || 'General Lounge'}</span>
                 <div className="community-post-menu">
                   <button
                     type="button"
@@ -453,7 +446,7 @@ export default function CommunityPage() {
               {post.books && <Link className="community-book-link cm-book" href={'/book/' + post.books.id}>{post.books.cover_url ? <img src={post.books.cover_url} alt="" loading="lazy" /> : <span className="cm-book-icon">📚</span>}<b>{formatBookTitle(post.books.title)}{post.books.book_type === 'comic' ? ' · Comic' : ''}</b><span>Open story →</span></Link>}
               <div className="community-post-actions cm-actions">
                 <button className={'linkbtn' + (post.liked ? ' community-liked' : '')} type="button" onClick={() => toggleLike(post)} aria-pressed={post.liked}>♥ {post.likeCount} {post.likeCount === 1 ? 'like' : 'likes'}</button>
-                <button className="linkbtn" type="button" onClick={() => openComments[post.id] ? setOpenComments((old) => ({ ...old, [post.id]: false })) : loadComments(post.id)}>💬 {post.commentCount} {post.commentCount === 1 ? 'reply' : 'replies'}</button>
+                <button className="linkbtn" type="button" onClick={() => openComments[post.id] ? setOpenComments((old) => ({ ...old, [post.id]: false })) : loadComments(post.id)}>💬 {post.commentCount} replies</button>
                 <button className="linkbtn" type="button" onClick={() => sharePost(post.id)} aria-label="Share post link" title="Share post link">
                   <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" style={{ verticalAlign: 'middle' }}>
                     <path d="M10 13a5 5 0 0 0 7.07 0l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71" />
