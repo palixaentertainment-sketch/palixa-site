@@ -66,7 +66,6 @@ function ReaderActivitySection() {
 function FounderPhotoSettings() {
   const { user } = useAuth();
   const [photoUrl, setPhotoUrl] = useState('');
-  const [preview, setPreview] = useState('');
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
@@ -87,17 +86,11 @@ function FounderPhotoSettings() {
 
   useEffect(() => { load(); }, [load]);
 
-  useEffect(() => {
-    if (!preview) return undefined;
-    const objectUrl = URL.createObjectURL(preview);
-    return () => URL.revokeObjectURL(objectUrl);
-  }, [preview]);
-
   function getOwnFounderPath(url) {
     if (!url || !user?.id) return null;
     try {
       const pathname = new URL(url).pathname;
-      const marker = '/storage/v1/object/public/covers/';
+      const marker = '/storage/v1/object/public/site-assets/';
       const markerIndex = pathname.indexOf(marker);
       if (markerIndex < 0) return null;
       const path = decodeURIComponent(pathname.slice(markerIndex + marker.length));
@@ -115,7 +108,7 @@ function FounderPhotoSettings() {
     setBusy(true);
     let nextUrl = '';
     try {
-      nextUrl = await uploadImage('covers', user.id, file, 'about-founder');
+      nextUrl = await uploadImage('site-assets', user.id, file, 'about-founder');
       const { error: saveError } = await supabase.from('site_settings').upsert({
         key: 'about_founder_photo',
         value: nextUrl,
@@ -124,16 +117,15 @@ function FounderPhotoSettings() {
       }, { onConflict: 'key' });
       if (saveError) {
         const newPath = getOwnFounderPath(nextUrl);
-        if (newPath) await supabase.storage.from('covers').remove([newPath]);
+        if (newPath) await supabase.storage.from('site-assets').remove([newPath]);
         throw saveError;
       }
       const previousPath = getOwnFounderPath(photoUrl);
       if (previousPath) {
-        const { error: cleanupError } = await supabase.storage.from('covers').remove([previousPath]);
+        const { error: cleanupError } = await supabase.storage.from('site-assets').remove([previousPath]);
         if (cleanupError) setNotice('Photo updated, but the previous image could not be cleaned up.');
       }
       setPhotoUrl(nextUrl);
-      setPreview('');
       setNotice(current => current || 'Founder photo updated. The About page now uses this image.');
     } catch (uploadError) {
       setError(uploadError?.message || 'We could not update the founder photo. Please try again.');
@@ -156,7 +148,7 @@ function FounderPhotoSettings() {
     else {
       const previousPath = getOwnFounderPath(photoUrl);
       if (previousPath) {
-        const { error: cleanupError } = await supabase.storage.from('covers').remove([previousPath]);
+        const { error: cleanupError } = await supabase.storage.from('site-assets').remove([previousPath]);
         if (cleanupError) setNotice('The photo was removed from the About page, but its old storage file could not be deleted.');
       }
       setPhotoUrl('');
@@ -176,9 +168,9 @@ function FounderPhotoSettings() {
       {notice && <p className="msg-ok" role="status">{notice}</p>}
       {loading ? <p className="muted">Loading founder photo…</p> : (
         <div className="stack" style={{gap:'.75rem',alignItems:'flex-start'}}>
-          {(preview || photoUrl) && (
+          {photoUrl && (
             <img
-              src={preview ? URL.createObjectURL(preview) : photoUrl}
+              src={photoUrl}
               alt="Current founder photo preview"
               style={{width:120,height:120,objectFit:'cover',borderRadius:'50%',border:'1px solid var(--border, #ddd)'}}
             />
