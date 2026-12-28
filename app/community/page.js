@@ -305,7 +305,7 @@ export default function CommunityPage() {
             general: ['💬', '#8ed68a'],
           };
           const [emoji, color] = roomMeta[id];
-          return <button key={id} type="button" className="cm-room" style={{ '--c': color }} aria-pressed={category === id} onClick={() => { setCategory(category === id ? 'all' : id); document.getElementById('community-feed')?.scrollIntoView({ behavior: 'smooth' }); }}><span>{emoji}</span>{label === 'Palixia Announcements' ? 'Announcements' : label}</button>;
+          return <button key={id} type="button" className="cm-room" style={{ '--c': color }} aria-pressed={category === id} onClick={() => { setCategory((current) => current === id ? 'all' : id); document.getElementById('community-feed')?.scrollIntoView({ behavior: 'smooth' }); }}><span>{emoji}</span>{label === 'Palixia Announcements' ? 'Announcements' : label}</button>;
         })}
       </div>
 
@@ -382,14 +382,9 @@ export default function CommunityPage() {
           <h2 className="h2">Community feed</h2>
           <span className="fine">{visiblePosts.length} {visiblePosts.length === 1 ? 'post' : 'posts'}</span>
         </div>
-        <div className="community-feed-toolbar">
-          <div className="community-categories" role="group" aria-label="Filter posts by category">
-            {CATEGORIES.map(([id, label]) => <button key={id} type="button" className={'chip' + (category === id ? ' active' : '')} aria-pressed={category === id} onClick={() => setCategory(id)}>{label}</button>)}
-          </div>
-          <div className="community-sort" role="group" aria-label="Sort community posts">
-            <button type="button" className={feedSort === 'recent' ? 'active' : ''} onClick={() => setFeedSort('recent')}>Recent</button>
-            <button type="button" className={feedSort === 'discussed' ? 'active' : ''} onClick={() => setFeedSort('discussed')}>Most discussed</button>
-          </div>
+        <div className="community-sort cm-sort" role="group" aria-label="Sort community posts">
+          <button type="button" className={feedSort === 'recent' ? 'active' : ''} onClick={() => setFeedSort('recent')}>Recent</button>
+          <button type="button" className={feedSort === 'discussed' ? 'active' : ''} onClick={() => setFeedSort('discussed')}>Most discussed</button>
         </div>
 
         {posts === null && <p className="muted">Loading community posts…</p>}
