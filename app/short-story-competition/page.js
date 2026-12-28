@@ -54,82 +54,75 @@ export default function ShortStoryCompetitionPage() {
 
   function scrollToEntry(event) {
     event.preventDefault();
-    document.getElementById('ps-how')?.scrollIntoView({ behavior: 'smooth' });
+    document.getElementById('enter')?.scrollIntoView({ behavior: 'smooth' });
   }
 
   return (
-    <main className="ps">
-      <div className="ps-wrap">
-        <div className="ps-hero">
+    <main className="cp">
+      <div className="cp-wrap">
+        <section className="cp-hero">
           <h1>Palixia January Short Story Competition</h1>
           <p>Have a story worth sharing?</p>
-          <div className="ps-count" aria-live="polite">
-            <span className="n">{contest.days === null ? '—' : contest.days}</span>
-            <span className="l">{countdownLabel}</span>
+          <div className="cp-prize">$100</div>
+          <p>Opens 7 January · Closes 7 February</p>
+          <div className="cp-facts">
+            <div><b aria-live="polite">{contest.days === null ? '—' : contest.days}</b>{countdownLabel}</div>
+            <div><b>1k–5k</b>words</div>
+            <div><b>English</b>language</div>
           </div>
-          <div className="ps-btns">
-            <a className="btn primary" href="#ps-how" onClick={scrollToEntry}>{isOpen ? 'How to enter' : 'How to enter'}</a>
-            <Link className="btn ghost" href="/signup">Join Palixia free</Link>
-          </div>
+          <button type="button" onClick={scrollToEntry}>{isOpen ? 'How to enter' : isClosed ? 'Explore Palixia' : 'Remind me'}</button>
+        </section>
+
+        <nav className="cp-nav" aria-label="Competition sections">
+          <a href="#enter">Enter</a><a href="#rules">Rules</a><a href="#prize">Prize</a><a href="#faq">FAQ</a>
+        </nav>
+
+        <h2>Key dates</h2>
+        <div className="cp-dates">
+          <div><b>7 Jan</b>Submissions open</div>
+          <div><b>7 Feb</b>Submissions close</div>
+          <div><b>14 Feb</b>Winner announced</div>
         </div>
 
-        <section className="ps-first">
-          <dl className="facts">
-            <div><dt>Prize</dt><dd>$100<small>for the winning story</small></dd></div>
-            <div><dt>Length</dt><dd>1,000 to 5,000<small>words, in English</small></dd></div>
-            <div><dt>Opens</dt><dd>7 January<small>2027</small></dd></div>
-            <div><dt>Closes</dt><dd>7 February<small>2027</small></dd></div>
-          </dl>
-          <ol className="timeline">
-            <li><strong>7 January: submissions open</strong><span>Publish your story on Palixia with the contest tag.</span></li>
-            <li><strong>7 February: submissions close</strong><span>Stories tagged after this date aren't counted.</span></li>
-            <li><strong>14 February: winner announcement</strong><span>The winning story will be announced on Palixia and on our X (@PALIXIANOVEL) and TikTok pages.</span></li>
-          </ol>
-        </section>
-
-        <section id="ps-how">
+        <section id="enter">
           <h2>How to enter</h2>
-          <p className="ps-lead">You enter by publishing your story on Palixia. There is no form and no fee.</p>
-          <ol className="steps">
-            <li><div><b>Make a free Palixia account,</b> or sign in to the one you have.</div></li>
-            <li><div><b>Write one complete, standalone original story</b> of 1,000 to 5,000 words, in English. It must be written by you and must never have been published or publicly shared anywhere before submissions open.</div></li>
-            <li><div><b>Publish it on Palixia</b> between 7 January and 7 February, and add this exact tag:
-              <div className="tag"><code>Short Story Competition</code><button type="button" onClick={copyTag}>{copied ? 'Copied' : 'Copy tag'}</button></div>
-              <small className="note">Use the tag exactly as shown.</small></div></li>
-          </ol>
+          <p>You enter by publishing your story on Palixia. There is no form and no fee.</p>
+          <div className="cp-step"><span className="cp-number">1</span><div><h3>Make a free Palixia account</h3><p>Make a free Palixia account, or sign in to the one you have.</p><Link href="/signup" className="cp-inline-link">Create your free account</Link></div></div>
+          <div className="cp-step"><span className="cp-number">2</span><div><h3>Write one original story</h3><p>Write one complete, standalone original story of 1,000 to 5,000 words, in English. It must be written by you and must never have been published or publicly shared anywhere before submissions open.</p></div></div>
+          <div className="cp-step"><span className="cp-number">3</span><div><h3>Publish it with the tag</h3><p>Publish it on Palixia between 7 January and 7 February, and add this exact tag:</p><div className="cp-tag"><code>Short Story Competition</code><button type="button" onClick={copyTag}>{copied ? 'Copied' : 'Copy tag'}</button></div><small className="cp-note">Use the tag exactly as shown.</small></div></div>
         </section>
 
-        <section id="ps-rules">
-          <h2>The rules</h2>
-          <p>Entries that break a rule may not be considered.</p>
-          <ul className="rules">
-            <li><b>One entry per writer</b><span>Each writer may enter one story. If you tag more than one, only your first eligible entry will be considered.</span></li>
-            <li><b>Original and previously unpublished</b><span>Your entry must be an original work written by you. It must never have been published, posted, uploaded or publicly shared anywhere before submissions open. This includes Palixia, personal blogs, social media, writing platforms, websites and print. Stories published on Palixia before 7 January 2027 are not eligible. A private submission to another competition or publisher does not count as publication if the story was never publicly released.</span></li>
-            <li><b>Complete, standalone story</b><span>Submit a complete short story, not an excerpt, sample chapter or unfinished serial instalment.</span></li>
-            <li><b>No AI assistance</b><span>Generative AI and AI-assisted writing tools must not be used at any stage. This includes generating ideas or text, writing, rewriting, editing, paraphrasing, translating, expanding or polishing any part of the entry. Entries found to break this rule will be disqualified. If you are unsure whether a tool is AI-assisted, contact info@palixia.com before submitting.</span></li>
-            <li><b>Your work and permissions</b><span>You must own the story and have the right to submit it. Do not include material copied from another creator or material you do not have permission to use.</span></li>
-            <li><b>English, 1,000 to 5,000 words</b><span>The story itself must be in English. Titles and author notes don't count toward the total.</span></li>
-            <li><b>Open to writers everywhere</b><span>Anyone with a free Palixia account may enter, regardless of country.</span></li>
-          </ul>
+        <section id="rules">
+          <h2>The key rules</h2>
+          <div className="cp-key">
+            <div>One entry per writer</div><div>Original and unpublished</div>
+            <div>No AI assistance</div><div>Open to writers everywhere</div>
+          </div>
+          <details><summary>Read all rules</summary>
+            <p>Entries that break a rule may not be considered.</p>
+            <ul className="cp-rule-list">
+              <li><b>One entry per writer</b><span>Each writer may enter one story. If you tag more than one, only your first eligible entry will be considered.</span></li>
+              <li><b>Original and previously unpublished</b><span>Your entry must be an original work written by you. It must never have been published, posted, uploaded or publicly shared anywhere before submissions open. This includes Palixia, personal blogs, social media, writing platforms, websites and print. Stories published on Palixia before 7 January 2027 are not eligible. A private submission to another competition or publisher does not count as publication if the story was never publicly released.</span></li>
+              <li><b>Complete, standalone story</b><span>Submit a complete short story, not an excerpt, sample chapter or unfinished serial instalment.</span></li>
+              <li><b>No AI assistance</b><span>Generative AI and AI-assisted writing tools must not be used at any stage. This includes generating ideas or text, writing, rewriting, editing, paraphrasing, translating, expanding or polishing any part of the entry. Entries found to break this rule will be disqualified. If you are unsure whether a tool is AI-assisted, contact info@palixia.com before submitting.</span></li>
+              <li><b>Your work and permissions</b><span>You must own the story and have the right to submit it. Do not include material copied from another creator or material you do not have permission to use.</span></li>
+              <li><b>English, 1,000 to 5,000 words</b><span>The story itself must be in English. Titles and author notes don't count toward the total.</span></li>
+              <li><b>Open to writers everywhere</b><span>Anyone with a free Palixia account may enter, regardless of country.</span></li>
+            </ul>
+          </details>
         </section>
 
-        <section>
-          <h2>Your story stays yours</h2>
-          <p>You keep full rights to your story. Entering doesn't transfer ownership to Palixia.</p>
-          <h3>How we judge</h3>
-          <p>Eligible stories will be judged by the Palixia judging team on originality, storytelling, character and development, writing quality, and how effectively the story concludes. Reads, likes, comments and follower counts will not determine the winner.</p>
-          <h3>Community participation</h3>
-          <p>We encourage contestants to join the Palixia Community, introduce themselves, take part in writing discussions and connect with other writers. This is optional and has no influence on judging or the final result.</p>
-          <p>You are also welcome to share your participation and invite friends to explore Palixia and discover stories by other writers. Sharing is optional and is not a condition of entry or winning.</p>
-          <h3>Respectful participation</h3>
-          <p>All contestants and community members are expected to treat one another respectfully. Harassment, insults, plagiarism, fake accounts or attempts to manipulate engagement or improperly influence the judges may result in disqualification.</p>
-          <h3>The prize</h3>
-          <p>There will be one winning story, and its writer will receive the $100 prize. The winner will be announced on 14 February 2027.</p>
-          <h3>How the prize is paid</h3>
-          <p>Palixia will contact the winning writer through their registered account or associated email after the announcement to arrange payment. Payment method and timing will be confirmed directly with the winner.</p>
+        <section id="prize">
+          <h2>Prize and judging</h2>
+          <details><summary>Your story stays yours</summary><p>You keep full rights to your story. Entering doesn't transfer ownership to Palixia.</p></details>
+          <details><summary>How we judge</summary><p>Eligible stories will be judged by the Palixia judging team on originality, storytelling, character and development, writing quality, and how effectively the story concludes. Reads, likes, comments and follower counts will not determine the winner.</p></details>
+          <details><summary>Community participation</summary><p>We encourage contestants to join the Palixia Community, introduce themselves, take part in writing discussions and connect with other writers. This is optional and has no influence on judging or the final result.</p><p>You are also welcome to share your participation and invite friends to explore Palixia and discover stories by other writers. Sharing is optional and is not a condition of entry or winning.</p></details>
+          <details><summary>Respectful participation</summary><p>All contestants and community members are expected to treat one another respectfully. Harassment, insults, plagiarism, fake accounts or attempts to manipulate engagement or improperly influence the judges may result in disqualification.</p></details>
+          <details><summary>The prize</summary><p>There will be one winning story, and its writer will receive the $100 prize. The winner will be announced on 14 February 2027.</p></details>
+          <details><summary>How the prize is paid</summary><p>Palixia will contact the winning writer through their registered account or associated email after the announcement to arrange payment. Payment method and timing will be confirmed directly with the winner.</p></details>
         </section>
 
-        <section>
+        <section id="faq">
           <h2>Questions</h2>
           <details><summary>Can I enter from outside my country?</summary><p>Yes. The competition is open to writers anywhere in the world.</p></details>
           <details><summary>Can I enter a story I've posted elsewhere?</summary><p>No. The story must never have been publicly published or shared anywhere before submissions open. This includes stories previously published on Palixia.</p></details>
@@ -145,21 +138,12 @@ export default function ShortStoryCompetitionPage() {
           <details><summary>When do submissions close?</summary><p>On 7 February 2027.</p></details>
         </section>
 
-        <div className="ps-close">
-          <h2>We can't wait to read what you write.</h2>
+        <div className="cp-end">
+          <h3>We can't wait to read what you write.</h3>
           <p>Pick your idea now. On 7 January, publish it and add the tag.</p>
-          <Link className="btn solid" href="/signup">Create your free account</Link>
+          <Link href="/signup" className="cp-signup">Create your free account</Link>
         </div>
       </div>
-
-      {!isClosed && (
-        <div className="ps-sticky">
-          <p><strong>$100 short story prize</strong><span>{isOpen ? 'Closes 7 February' : 'Opens 7 January'}</span></p>
-          {isOpen
-            ? <Link className="btn solid" href="/signup">Enter now</Link>
-            : <a className="btn solid" href="#ps-how" onClick={scrollToEntry}>Remind me</a>}
-        </div>
-      )}
     </main>
   );
 }
