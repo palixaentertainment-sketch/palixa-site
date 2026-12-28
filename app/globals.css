@@ -6521,6 +6521,7 @@ body:has(.login-page) .auth-page-shell {
 .cm-tag { display:inline-block; margin-left:6px; padding:3px 9px; border-radius:10px; font-size:11px; font-weight:700; color:var(--c); background:color-mix(in srgb,var(--c) 18%,transparent); }
 :root[data-theme="light"] .cm-tag { color:color-mix(in srgb,var(--c) 45%,#000); }
 .cm .cm-book { display:flex; align-items:center; gap:10px; background:var(--cm-chip); border-radius:14px; padding:10px; margin-bottom:2px; color:var(--cm-fg); text-decoration:none; }
+.cm .cm-book img { width:54px; height:78px; flex:none; object-fit:cover; border-radius:6px; }
 .cm .cm-book-icon { width:42px; height:54px; flex:none; display:grid; place-items:center; border-radius:6px; background:color-mix(in srgb,var(--cm-accent) 24%,transparent); }
 .cm .cm-book b { flex:1; min-width:0; }
 .cm .cm-book > span:last-child { color:var(--cm-accent); font-size:12px; font-weight:700; }
