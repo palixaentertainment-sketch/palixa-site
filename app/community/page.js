@@ -100,7 +100,7 @@ export default function CommunityPage() {
       return;
     }
     if (file.size > 5 * 1024 * 1024) {
-      setError('Images must be 5 MB or smaller.');
+      setError('That picture is too big. Choose one under 5 MB.');
       e.target.value = '';
       return;
     }
@@ -321,7 +321,7 @@ export default function CommunityPage() {
       <button type="button" className="cm-plus" aria-label="Write a post" onClick={() => document.getElementById('community-sheet')?.showModal()}>+</button>
       <dialog className="cm-sheet" id="community-sheet" aria-label="Create a community post">
         {user ? (
-          <form className="pc" onSubmit={createPost}>
+          <form id="pc" className="pc" onSubmit={createPost}>
             <header className="pc-top">
               <button type="button" className="pc-cancel" onClick={() => document.getElementById('community-sheet')?.close()}>Cancel</button>
               <button type="submit" className="pc-post" disabled={!body.trim() || busy}>{busy ? 'Posting…' : 'Post'}</button>
