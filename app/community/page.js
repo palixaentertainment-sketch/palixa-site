@@ -148,6 +148,7 @@ export default function CommunityPage() {
     const fileInput = document.getElementById('community-image');
     if (fileInput) fileInput.value = '';
     setNotice('Your post is live.');
+    document.getElementById('community-sheet')?.close();
     await loadPosts();
   }
 
@@ -291,28 +292,22 @@ export default function CommunityPage() {
   const trendingPosts = (posts || []).filter((post) => (category === 'all' || post.category === category) && post.likeCount + post.commentCount > 0).slice().sort((a, b) => (b.commentCount * 2 + b.likeCount) - (a.commentCount * 2 + a.likeCount)).slice(0, 3);
 
   return (
-    <div className="community stack">
-      <section className="community-hero">
-        <p className="mono">READ · PUBLISH · CONNECT</p>
-        <h1 className="h1">The Palixia Community</h1>
-        <p>A place for readers and writers to meet, exchange ideas, discover stories and support each other.</p>
-        <div className="community-hero-actions">
-          <a className="btn" href="#community-compose">Start a conversation</a>
-          <Link className="btn community-hero-secondary" href="/groups">Explore reading groups</Link>
-        </div>
-      </section>
-
-      <section className="community-spaces" aria-label="Explore community spaces">
-        <div className="community-section-heading"><div><p className="mono">FIND YOUR PEOPLE</p><h2 className="h2">Explore the community</h2></div><span className="fine">Choose a conversation</span></div>
-        <div className="community-space-grid">
-          <button type="button" className="community-space-card" onClick={() => { setCategory('reading-room'); document.getElementById('community-feed')?.scrollIntoView({ behavior: 'smooth' }); }}><span className="community-space-icon">📖</span><b>Reading Room</b><span>Reviews, recommendations and book talk.</span></button>
-          <button type="button" className="community-space-card" onClick={() => { setCategory('writers-corner'); document.getElementById('community-feed')?.scrollIntoView({ behavior: 'smooth' }); }}><span className="community-space-icon">✍️</span><b>Writers’ Corner</b><span>Writing questions, ideas and encouragement.</span></button>
-          <button type="button" className="community-space-card" onClick={() => { setCategory('share-your-work'); document.getElementById('community-feed')?.scrollIntoView({ behavior: 'smooth' }); }}><span className="community-space-icon">📚</span><b>Share Your Work</b><span>Introduce your stories to new readers.</span></button>
-          <button type="button" className="community-space-card" onClick={() => { setCategory('comics-art'); document.getElementById('community-feed')?.scrollIntoView({ behavior: 'smooth' }); }}><span className="community-space-icon">🎨</span><b>Comics &amp; Art</b><span>Share illustrations, comics and visual storytelling.</span></button>
-          <button type="button" className="community-space-card" onClick={() => { setCategory('announcements'); document.getElementById('community-feed')?.scrollIntoView({ behavior: 'smooth' }); }}><span className="community-space-icon">📢</span><b>Palixia Announcements</b><span>Official news, feature updates, competitions and opportunities.</span></button>
-          <button type="button" className="community-space-card" onClick={() => { setCategory('general'); document.getElementById('community-feed')?.scrollIntoView({ behavior: 'smooth' }); }}><span className="community-space-icon">💬</span><b>General Lounge</b><span>Meet people and talk about anything bookish.</span></button>
-        </div>
-      </section>
+    <div className="community cm stack">
+      <h1 className="cm-title">Come gist about books.</h1>
+      <div className="cm-rooms" aria-label="Community rooms">
+        {CATEGORIES.filter(([id]) => id !== 'all').map(([id, label]) => {
+          const roomMeta = {
+            'reading-room': ['📖', '#b89cf8'],
+            'writers-corner': ['✍️', '#f28bb4'],
+            'share-your-work': ['📚', '#5fd0c5'],
+            'comics-art': ['🎨', '#f5b75c'],
+            announcements: ['📢', '#7fb2ff'],
+            general: ['💬', '#8ed68a'],
+          };
+          const [emoji, color] = roomMeta[id];
+          return <button key={id} type="button" className="cm-room" style={{ '--c': color }} aria-pressed={category === id} onClick={() => { setCategory(category === id ? 'all' : id); document.getElementById('community-feed')?.scrollIntoView({ behavior: 'smooth' }); }}><span>{emoji}</span>{label === 'Palixia Announcements' ? 'Announcements' : label}</button>;
+        })}
+      </div>
 
       {notice && <p className="notice" role="status">{notice}</p>}
       {loadError && (
@@ -322,19 +317,34 @@ export default function CommunityPage() {
         </div>
       )}
 
-      <section className="community-compose" id="community-compose">
-        <div className="community-compose-title"><div><p className="mono">YOUR VOICE BELONGS HERE</p><h2 className="h2">Start a conversation</h2></div><span className="community-compose-mark"></span></div>
+      <dialog className="cm-sheet" id="community-sheet" aria-label="Create a community post">
         {user ? (
           <form className="stack" onSubmit={createPost}>
+            <div className="cm-top">
+              <button type="button" className="cm-cancel" onClick={() => document.getElementById('community-sheet')?.close()}>Cancel</button>
+              <button type="submit" className="cm-solid" disabled={busy}>{busy ? 'Posting…' : 'Post'}</button>
+            </div>
             <div className="community-compose-head">
               <Avatar src={profile && profile.avatar_url} name={profile ? profile.name : 'You'} size="2.5rem" />
               <span><b>{profile ? profile.name : 'Your account'}</b><span className="fine">Share something with the community</span></span>
             </div>
-            <label className="sr-only" htmlFor="community-body">Your post</label>
+            <label className="field community-field"><span className="sr-only">Choose a room</span>
+              <select className="in" value={postCategory} onChange={(e) => setPostCategory(e.target.value)} aria-label="Post category">
+                {CATEGORIES.filter(([id]) => id !== 'all' && (id !== 'announcements' || isActiveAdmin)).map(([id, label]) => <option key={id} value={id}>{label}</option>)}
+              </select>
+            </label>
+            <label className="sr-only" htmlFor="community-topic">Post title (optional)</label>
             <input id="community-topic" className="in community-topic-input" type="text" maxLength={100} placeholder="Add a topic or title (optional)" value={topic} onChange={(e) => setTopic(e.target.value)} />
+            <label className="sr-only" htmlFor="community-body">Your post</label>
             <textarea id="community-body" className="in community-textarea" maxLength={2000} rows={4}
               placeholder="What are you reading, writing, or thinking about?" value={body}
               onChange={(e) => setBody(e.target.value)} />
+            <label className="field community-field"><span className="sr-only">Attach a book or comic</span>
+              <select className="in" value={bookId} onChange={(e) => setBookId(e.target.value)} aria-label="Attach a published book or comic">
+                <option value="">No book or comic attached</option>
+                {books.map((book) => <option key={book.id} value={book.id}>{formatBookTitle(book.title)}{book.book_type === 'comic' ? ' · Comic' : ''}</option>)}
+              </select>
+            </label>
             <div className="community-image-picker">
               <label className="btn ghost small" htmlFor="community-image">＋ Add image</label>
               <input id="community-image" className="sr-only" type="file" accept="image/jpeg,image/png,image/webp,image/gif"
@@ -351,34 +361,23 @@ export default function CommunityPage() {
                 </div>
               )}
             </div>
-            <div className="community-compose-controls">
-              <label className="field community-field"><span className="sr-only">Choose a category</span>
-                <select className="in" value={postCategory} onChange={(e) => setPostCategory(e.target.value)} aria-label="Post category">
-                  {CATEGORIES.filter(([id]) => id !== 'all' && (id !== 'announcements' || isActiveAdmin)).map(([id, label]) => <option key={id} value={id}>{label}</option>)}
-                </select>
-              </label>
-              <label className="field community-field"><span className="sr-only">Attach a book or comic</span>
-                <select className="in" value={bookId} onChange={(e) => setBookId(e.target.value)} aria-label="Attach a published book or comic">
-                  <option value="">No book or comic attached</option>
-                  {books.map((book) => <option key={book.id} value={book.id}>{formatBookTitle(book.title)}{book.book_type === 'comic' ? ' · Comic' : ''}</option>)}
-                </select>
-              </label>
-              <button className="btn" disabled={busy}>{busy ? 'Posting…' : 'Publish post'}</button>
-            </div>
             {error && <p className="msg-err" role="alert">{error}</p>}
             <p className="fine">{body.length}/2000 characters. Keep it respectful and safe for the community.</p>
           </form>
         ) : (
-          <p className="muted"><Link className="linkbtn" href="/login?next=%2Fcommunity">Log in</Link> or <Link className="linkbtn" href="/signup">create an account</Link> to join the conversation.</p>
+          <div className="cm-login">
+            <div className="cm-top"><button type="button" className="cm-cancel" onClick={() => document.getElementById('community-sheet')?.close()}>Cancel</button></div>
+            <p className="muted"><Link className="linkbtn" href="/login?next=%2Fcommunity">Log in</Link> or <Link className="linkbtn" href="/signup">create an account</Link> to join the conversation.</p>
+          </div>
         )}
-      </section>
+      </dialog>
 
       {trendingPosts.length > 0 && <section className="community-trending">
         <div className="community-section-heading"><div><p className="mono">PEOPLE ARE TALKING</p><h2 className="h2">Trending discussions</h2></div></div>
-        <div className="community-trending-list">{trendingPosts.map((post) => <button type="button" key={post.id} className="community-trending-item" onClick={() => document.getElementById('post-' + post.id)?.scrollIntoView({ behavior: 'smooth', block: 'center' })}><span className="community-trending-category">{LABELS[post.category] || 'General Lounge'}</span><b>{post.body.length > 105 ? post.body.slice(0, 105).trim() + '…' : post.body}</b><span className="fine">{post.commentCount} replies · {post.likeCount} likes</span></button>)}</div>
+        <div className="community-trending-list cm-trend">{trendingPosts.map((post) => <button type="button" key={post.id} className="community-trending-item cm-trend-card" onClick={() => document.getElementById('post-' + post.id)?.scrollIntoView({ behavior: 'smooth', block: 'center' })}><span className="community-trending-category">{LABELS[post.category] || 'General Lounge'}</span><b>{post.body.length > 105 ? post.body.slice(0, 105).trim() + '…' : post.body}</b><span className="fine">{post.commentCount} replies · {post.likeCount} likes</span></button>)}</div>
       </section>}
       <section className="stack" id="community-feed">
-        <div className="community-feed-head">
+        <div className="community-feed-head cm-head">
           <h2 className="h2">Community feed</h2>
           <span className="fine">{visiblePosts.length} {visiblePosts.length === 1 ? 'post' : 'posts'}</span>
         </div>
@@ -400,14 +399,14 @@ export default function CommunityPage() {
           const mine = user && post.user_id === user.id;
           const topComments = (comments[post.id] || []).filter((c) => !c.parent_id);
           return (
-            <article className="community-post" id={"post-" + post.id} key={post.id}>
+            <article className="community-post cm-post" id={"post-" + post.id} key={post.id}>
               <div className="community-post-head">
                 <Avatar src={post.profiles && post.profiles.avatar_url} name={post.profiles ? post.profiles.name : 'Reader'} size="2.7rem" />
                 <div className="community-post-by">
                   <b>{post.profiles ? post.profiles.name : 'Reader'}</b>
                   <span className="fine">{post.profiles ? '@' + post.profiles.username + ' · ' : ''}{timeLabel(post.created_at)}</span>
                 </div>
-                <span className="community-category">{LABELS[post.category] || 'General Lounge'}</span>
+                <span className="community-category cm-tag" style={{ '--c': ({ 'reading-room':'#b89cf8', 'writers-corner':'#f28bb4', 'share-your-work':'#5fd0c5', 'comics-art':'#f5b75c', announcements:'#7fb2ff', general:'#8ed68a' })[post.category] || '#8ed68a' }}>{LABELS[post.category] || 'General Lounge'}</span>
               </div>
               {post.pinned_at && <div className="community-pinned-badge" aria-label="Pinned by Palixia">📌 <span>Pinned by Palixia</span></div>}
               {editingPost === post.id ? (
@@ -419,11 +418,11 @@ export default function CommunityPage() {
               ) : (
                 <div className="community-post-copy">
                   {post.topic && <h3 className="community-post-topic">{post.topic}</h3>}
-                  <p className={'community-post-body' + (post.body.length > 280 && !expandedPosts[post.id] ? ' community-post-body-collapsed' : '')}>{post.body}</p>
+                  <p className={'community-post-body cm-clamp' + (post.body.length > 280 && !expandedPosts[post.id] ? ' community-post-body-collapsed' : '')}>{post.body}</p>
                   {post.body.length > 280 && (
                     <button
                       type="button"
-                      className="linkbtn community-read-more"
+                      className="linkbtn community-read-more cm-more"
                       aria-expanded={Boolean(expandedPosts[post.id])}
                       onClick={() => setExpandedPosts((old) => ({ ...old, [post.id]: !old[post.id] }))}
                     >
@@ -433,8 +432,8 @@ export default function CommunityPage() {
                 </div>
               )}
               {post.image_url && <a className="community-post-image-link" href={post.image_url} target="_blank" rel="noreferrer" aria-label="Open attached image in full size"><img className="community-post-image" src={post.image_url} alt={'Image shared by ' + (post.profiles ? post.profiles.name : 'a community member')} loading="lazy" /></a>}
-              {post.books && <Link className="community-book-link" href={'/book/' + post.books.id}>📚 {formatBookTitle(post.books.title)}{post.books.book_type === 'comic' ? ' · Comic' : ''} <span>Open story →</span></Link>}
-              <div className="community-post-actions">
+              {post.books && <Link className="community-book-link cm-book" href={'/book/' + post.books.id}><span className="cm-book-icon">📚</span><b>{formatBookTitle(post.books.title)}{post.books.book_type === 'comic' ? ' · Comic' : ''}</b><span>Open story →</span></Link>}
+              <div className="community-post-actions cm-actions">
                 <button className={'linkbtn' + (post.liked ? ' community-liked' : '')} type="button" onClick={() => toggleLike(post)} aria-pressed={post.liked}>♥ {post.likeCount} {post.likeCount === 1 ? 'like' : 'likes'}</button>
                 <button className="linkbtn" type="button" onClick={() => openComments[post.id] ? setOpenComments((old) => ({ ...old, [post.id]: false })) : loadComments(post.id)}>💬 {post.commentCount} replies</button>
                 <button className="linkbtn" type="button" onClick={() => sharePost(post.id)} aria-label="Share post link" title="Share post link">
