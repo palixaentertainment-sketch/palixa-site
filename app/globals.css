@@ -6776,3 +6776,39 @@ body:has(.login-page) .auth-page-shell {
 .cm .cm-avatar {
   align-self:start;
 }
+
+
+/* Community posting popup — taller dropdowns and an always-reachable Post action. */
+.cm .cm-sheet {
+  max-height:85vh;
+  overflow-y:auto;
+}
+.cm .cm-sheet form {
+  display:flex;
+  flex-direction:column;
+  gap:12px;
+  height:auto;
+}
+.cm .cm-sheet select {
+  flex:0 0 auto !important;
+  height:48px !important;
+  min-height:48px !important;
+  padding-block:0 !important;
+  border-radius:24px;
+}
+.cm .cm-sheet textarea {
+  flex:0 0 auto;
+  height:130px;
+  min-height:0;
+}
+.cm .cm-sheet .cm-top {
+  position:sticky;
+  top:0;
+  z-index:3;
+  padding-bottom:8px;
+  background:var(--cm-card);
+}
+.cm .cm-sheet .cm-solid {
+  flex:0 0 auto;
+  min-height:48px;
+}
