@@ -17,6 +17,7 @@ function ProfileForm() {
   const [bio, setBio] = useState('');
   const [country, setCountry] = useState('');
   const [file, setFile] = useState(null);
+  const [removeAvatar, setRemoveAvatar] = useState(false);
   const [preview, setPreview] = useState('');
   const [counts, setCounts] = useState({ followers: 0, following: 0 });
   const [formOpen, setFormOpen] = useState(false);
@@ -71,6 +72,7 @@ function ProfileForm() {
       }
     }
     setFile(selected);
+    setRemoveAvatar(false);
     setDirty(true);
   }
 
@@ -81,6 +83,20 @@ function ProfileForm() {
       setErr('');
       setOk('');
     };
+  }
+
+  function getOwnAvatarPath(url) {
+    if (!url || !user?.id) return null;
+    try {
+      const pathname = new URL(url).pathname;
+      const marker = '/storage/v1/object/public/avatars/';
+      const markerIndex = pathname.indexOf(marker);
+      if (markerIndex < 0) return null;
+      const path = decodeURIComponent(pathname.slice(markerIndex + marker.length));
+      return path.startsWith(user.id + '/') ? path : null;
+    } catch {
+      return null;
+    }
   }
 
   async function save(event) {
@@ -95,8 +111,11 @@ function ProfileForm() {
     }
     setBusy(true);
     try {
-      let avatar_url = profile.avatar_url || null;
+      const previousAvatarUrl = profile.avatar_url || null;
+      let avatar_url = previousAvatarUrl;
       if (file) avatar_url = await uploadImage('avatars', user.id, file);
+      else if (removeAvatar) avatar_url = null;
+
       const { error } = await supabase.from('profiles').update({
         name: name.trim(),
         username: cleanUsername,
@@ -104,11 +123,27 @@ function ProfileForm() {
         country: country.trim() || null,
         avatar_url,
       }).eq('id', user.id);
-      if (error) throw error;
+
+      if (error) {
+        if (file) {
+          const uploadedPath = getOwnAvatarPath(avatar_url);
+          if (uploadedPath) await supabase.storage.from('avatars').remove([uploadedPath]);
+        }
+        throw error;
+      }
+
       setFile(null);
+      setRemoveAvatar(false);
+      if (previousAvatarUrl && previousAvatarUrl !== avatar_url) {
+        const previousPath = getOwnAvatarPath(previousAvatarUrl);
+        if (previousPath) {
+          const { error: cleanupError } = await supabase.storage.from('avatars').remove([previousPath]);
+          if (cleanupError) setOk('Profile saved, but the previous picture could not be cleaned up.');
+        }
+      }
       await refresh();
       setDirty(false);
-      setOk('Your profile has been updated.');
+      setOk((current) => current || 'Your profile has been updated.');
     } catch (error) {
       setErr(error?.code === '23505'
         ? 'That username is taken. Try another.'
@@ -144,9 +179,21 @@ function ProfileForm() {
       <section className="p-top">
         <div className="p-id">
           <button className="p-avatar" type="button" onClick={() => document.getElementById('p-photo')?.click()} aria-label="Change profile photo">
-            <Avatar src={preview || profile.avatar_url} name={displayName} size="74px" />
+            <Avatar src={removeAvatar ? null : preview || profile.avatar_url} name={displayName} size="74px" />
           </button>
           <input id="p-photo" type="file" accept="image/png,image/jpeg,image/webp" hidden onChange={pickPhoto} />
+          {profile.avatar_url && !removeAvatar && (
+            <button className="p-btn secondary" type="button" onClick={() => {
+              setFile(null);
+              setRemoveAvatar(true);
+              setDirty(true);
+              setErr('');
+              setOk('');
+            }}>
+              Remove profile picture
+            </button>
+          )}
+          {removeAvatar && <span className="p-bio">Your picture will be removed when you save your profile.</span>}
           <div className="p-name">
             <h1>{displayName}</h1>
             <div className="p-handle-row">
