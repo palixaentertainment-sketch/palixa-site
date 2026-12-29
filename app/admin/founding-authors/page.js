@@ -185,7 +185,7 @@ function FoundingAuthorsAdmin() {
                         <tr key={entry.id}>
                           <td><b>{author?.name || 'Author unavailable'}</b><br/><span className="fine">@{author?.username || 'unknown'}</span></td>
                           <td>{book?.title || 'Published story unavailable'}</td>
-                          <td><span className="fine">8-week publishing: {entry.weekly_chapter_commitment_verified ? 'Verified' : 'Not verified'}<br/>Reader replies: {entry.reader_replies_verified ? 'Verified' : 'Not verified'}</span></td>
+                          <td><span className="fine">3-week publishing: {entry.weekly_chapter_commitment_verified ? 'Verified' : 'Not verified'}<br/>Reader replies: {entry.reader_replies_verified ? 'Verified' : 'Not verified'}</span></td>
                           <td><span className="badge">{entry.is_published ? 'Published' : 'Draft'}</span></td>
                           <td><div className="row" style={{gap:'.35rem',flexWrap:'wrap'}}><button className="btn ghost small" type="button" onClick={() => author && chooseAuthor(author)}>Manage</button><button className="btn ghost small" type="button" disabled={busy} onClick={() => removeAuthor(entry.author_id)}>Remove</button></div></td>
                         </tr>
@@ -247,10 +247,10 @@ function FoundingAuthorsAdmin() {
                 </div>
                 <div className="panel stack" style={{padding:'1rem',border:'1px solid var(--border, #ddd)',borderRadius:'.75rem'}}>
                   <h3 className="h2">Eligibility review</h3>
-                  <p className="fine">The public programme asks authors to publish one chapter each week for eight weeks and reply to their readers. Review the author's actual publishing history and reader interactions before confirming these checks.</p>
+                  <p className="fine">The public programme asks authors to publish one chapter each week for three consecutive weeks and reply to their readers. Review the author's actual publishing history and reader interactions before confirming these checks.</p>
                   <label className="row" style={{alignItems:'flex-start',gap:'.6rem'}}><input type="checkbox" checked={weeklyVerified} onChange={(event) => setWeeklyVerified(event.target.checked)}/><span>I've verified at least one chapter was published each week for 3 consecutive weeks.</span></label>
                   <label className="row" style={{alignItems:'flex-start',gap:'.6rem'}}><input type="checkbox" checked={repliesVerified} onChange={(event) => setRepliesVerified(event.target.checked)}/><span>I've verified the author replies to readers.</span></label>
-                  <p className="fine">Palixia shows published book and chapter totals above, but does not infer an three-week publishing streak from chapter creation dates. This review is confirmed manually.</p>
+                  <p className="fine">Palixia shows published book and chapter totals above, but does not infer a three-week publishing streak from chapter creation dates. This review is confirmed manually.</p>
                 </div>
                 <label className="row" style={{alignItems:'center',gap:'.6rem'}}><input type="checkbox" checked={isPublished} onChange={(event) => setIsPublished(event.target.checked)}/><span>Publish this author on the public Founding Authors page</span></label>
                 <div className="row" style={{gap:'.5rem',flexWrap:'wrap'}}>
