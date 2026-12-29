@@ -1,9 +1,12 @@
 import Link from 'next/link';
 
-export const metadata = {
+import { createPageMetadata } from '@/lib/seo';
+
+export const metadata = createPageMetadata({
   title: 'Help Centre',
   description: 'Find answers to common questions about reading, publishing and using Palixia.',
-};
+  path: '/help',
+});
 
 const faqs = [
   {
