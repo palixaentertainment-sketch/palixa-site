@@ -45,7 +45,7 @@ export default function Providers({ children }) {
             <nav className="foot-nav" aria-label="Footer">
               <div className="foot-nav-row">
                 <Link href="/about">About Palixia</Link>
-                <Link href="/authors">Writers</Link>
+                <Link href="/authors">Writers</Link>\n                <Link href="/founding-authors">Founding Authors</Link>
                 <Link href="/help">Help</Link>
                 <Link href="/contact">Contact</Link>
                 <Link href="/publisher-partnerships">Publisher Partnerships</Link>
