@@ -3,9 +3,13 @@
 -- Existing text-only posts remain unchanged.
 
 alter table public.community_posts
+  add column if not exists topic text;
+
+alter table public.community_posts
   add column if not exists image_url text;
 
-grant insert (user_id, category, body, image_url, book_id)
+-- Image posts also submit the optional topic field.
+grant insert (user_id, category, topic, body, image_url, book_id)
   on public.community_posts to authenticated;
 
 insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
