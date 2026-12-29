@@ -1,7 +1,10 @@
-export const metadata = {
+import { createPageMetadata } from '@/lib/seo';
+
+export const metadata = createPageMetadata({
   title: 'Privacy Policy',
   description: 'How Palixia collects, uses, stores and shares personal information when you use the platform.',
-};
+  path: '/privacy',
+});
 
 export default function Privacy() {
   return (
