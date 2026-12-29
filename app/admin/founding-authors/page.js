@@ -52,6 +52,13 @@ function FoundingAuthorsAdmin() {
 
   useEffect(() => { load(); }, [load]);
 
+  // Bring the editor into view after an author is selected, especially on mobile
+  // where the editor sits below the author list.
+  useEffect(() => {
+    if (!selectedAuthorId) return;
+    document.getElementById('founding-author-editor')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }, [selectedAuthorId]);
+
   const bookCounts = useMemo(() => books.reduce((map, book) => {
     map[book.author_id] = (map[book.author_id] || 0) + 1;
     return map;
