@@ -1,7 +1,10 @@
-export const metadata = {
+import { createPageMetadata } from '@/lib/seo';
+
+export const metadata = createPageMetadata({
   title: 'Copyright Policy',
   description: 'How authors retain rights to their work and how to report copyright concerns on Palixia.',
-};
+  path: '/copyright',
+});
 
 export default function CopyrightPolicy() {
   return (

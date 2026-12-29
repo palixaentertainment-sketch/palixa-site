@@ -1,7 +1,10 @@
-export const metadata = {
+import { createPageMetadata } from '@/lib/seo';
+
+export const metadata = createPageMetadata({
   title: 'Community Guidelines',
   description: 'Standards for respectful reading, publishing and participation in the Palixia community.',
-};
+  path: '/community-guidelines',
+});
 
 export default function CommunityGuidelines() {
   return (

@@ -1,7 +1,10 @@
-export const metadata = {
+import { createPageMetadata } from '@/lib/seo';
+
+export const metadata = createPageMetadata({
   title: 'Reader Payment & Refund Policy',
   description: 'How Palixia handles Sparks purchases, author tips and eligible refund requests.',
-};
+  path: '/refund-policy',
+});
 
 export default function RefundPolicy() {
   return (
