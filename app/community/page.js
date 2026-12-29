@@ -140,7 +140,12 @@ export default function CommunityPage() {
       console.error('Community post could not be published:', insertError);
       if (uploadedPath) await supabase.storage.from('community-images').remove([uploadedPath]);
       setBusy(false);
-      setError('Your post could not be published. Please check the Community image setup and try again.');
+      const publishMessage = insertError.code === '23514'
+        ? 'This post uses a Community category that is not available yet. Please refresh and try again.'
+        : insertError.code === '42501'
+          ? 'Palixia could not confirm your permission to publish this post. Please refresh the page and try again.'
+          : 'Your post could not be published. Please try again. If the problem continues, contact info@palixia.com.';
+      setError(publishMessage);
       return;
     }
     setBusy(false);
