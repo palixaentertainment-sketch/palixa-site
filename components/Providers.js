@@ -26,10 +26,11 @@ export default function Providers({ children }) {
   const pathname = usePathname() || '/';
   const reading = pathname.startsWith('/read/');
   const signingIn = pathname.startsWith('/login') || pathname.startsWith('/signup');
+  const standaloneFoundingAuthors = pathname === '/founding-authors';
   return (
     <AuthProvider>
-      {!signingIn && !reading && <><InstallAppPrompt /><CommunityAnnouncement /></>}
-      {reading ? children : signingIn ? (
+      {!signingIn && !reading && !standaloneFoundingAuthors && <><InstallAppPrompt /><CommunityAnnouncement /></>}
+      {reading || standaloneFoundingAuthors ? children : signingIn ? (
         <div className="auth-experience">
           <main className="auth-page-shell">{children}</main>
         </div>
@@ -44,7 +45,7 @@ export default function Providers({ children }) {
             <nav className="foot-nav" aria-label="Footer">
               <div className="foot-nav-row">
                 <Link href="/about">About Palixia</Link>
-                <Link href="/authors">Writers</Link>
+                <Link href="/authors">Writers</Link>\n                <Link href="/founding-authors">Founding Authors</Link>
                 <Link href="/help">Help</Link>
                 <Link href="/contact">Contact</Link>
                 <Link href="/publisher-partnerships">Publisher Partnerships</Link>
