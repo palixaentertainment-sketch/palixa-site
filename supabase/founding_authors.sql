@@ -70,7 +70,7 @@ begin
     where b.id = new.featured_book_id
       and b.author_id = new.author_id
       and b.status = 'published'
-      and p.role = 'author'
+      and p.role in ('author', 'admin')
       and p.status = 'active'
   ) then
     raise exception 'Choose a published book belonging to this active author.';
