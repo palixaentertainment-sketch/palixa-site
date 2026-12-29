@@ -3,7 +3,7 @@
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { supabase, configured } from '@/lib/supabase';
-import './founding-authors.css';
+import '../founding-authors.css';
 
 function FoundingBadge() {
   return (
