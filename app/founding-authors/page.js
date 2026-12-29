@@ -41,7 +41,7 @@ export default function FoundingAuthorsPage() {
       const authorIds = entries.map((entry) => entry.author_id);
       const bookIds = entries.map((entry) => entry.featured_book_id);
       const [profileResult, bookResult] = await Promise.all([
-        supabase.from('profiles').select('id,name,username,avatar_url,bio').in('id', authorIds),
+        supabase.from('profiles').select('id,name,username,avatar_url,bio,role,status').in('id', authorIds),
         supabase.from('books').select('id,title,genre_id,author_id,status').in('id', bookIds).eq('status', 'published'),
       ]);
 
@@ -56,7 +56,7 @@ export default function FoundingAuthorsPage() {
       const rows = entries.map((entry) => {
         const profile = profiles.get(entry.author_id);
         const book = books.get(entry.featured_book_id);
-        if (!profile || !book || book.author_id !== profile.id) return null;
+        if (!profile || !book || book.author_id !== profile.id || profile.status !== 'active' || !['author', 'admin'].includes(profile.role)) return null;
         return {
           ...entry,
           name: profile.name,
