@@ -1,9 +1,12 @@
 import Link from 'next/link';
 
-export const metadata = {
+import { createPageMetadata } from '@/lib/seo';
+
+export const metadata = createPageMetadata({
   title: 'Palixia Roadmap',
   description: 'Explore what is available on Palixia, the initiatives bringing our community together, what we are improving, and what we hope to build next.',
-};
+  path: '/roadmap',
+});
 
 const sections = [
   {
