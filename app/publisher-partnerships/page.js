@@ -1,10 +1,13 @@
 import Link from 'next/link';
 import './publisher-partnerships.css';
 
-export const metadata = {
+import { createPageMetadata } from '@/lib/seo';
+
+export const metadata = createPageMetadata({
   title: 'Publisher Partnerships | Palixia',
   description: 'Introduce selected titles from your publishing catalogue to readers on Palixia.',
-};
+  path: '/publisher-partnerships',
+});
 
 const Check = () => <span className="pp-check-icon" aria-hidden="true">✓</span>;
 const Arrow = () => <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" /></svg>;
