@@ -41,6 +41,7 @@ export default function Providers({ children }) {
           <Link href="/help">Help</Link>
           <Link href="/contact">Contact</Link>
           <Link href="/publisher-partnerships">Publisher Partnerships</Link>
+          <a href="https://chat.whatsapp.com/F4wFtJh2jrPIuBstzi4Zcs" target="_blank" rel="noopener noreferrer">WhatsApp Community</a>
         </div>
         <div className="foot-policy-row">
           <Link href="/terms">Terms of Service</Link>
