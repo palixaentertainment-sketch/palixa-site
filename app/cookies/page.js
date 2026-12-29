@@ -1,7 +1,10 @@
-export const metadata = {
+import { createPageMetadata } from '@/lib/seo';
+
+export const metadata = createPageMetadata({
   title: 'Cookie Policy',
   description: 'How Palixia uses cookies and browser storage for sign-in, site operation and analytics.',
-};
+  path: '/cookies',
+});
 
 export default function CookiePolicy() {
   return (
