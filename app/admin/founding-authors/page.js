@@ -31,7 +31,7 @@ function FoundingAuthorsAdmin() {
     setLoading(true);
     setError('');
     const [authorResult, bookResult, chapterResult, genreResult, entryResult] = await Promise.all([
-      supabase.from('profiles').select('id,name,username,avatar_url,bio,created_at,status').eq('role', 'author').eq('status', 'active').order('created_at', { ascending: true }).limit(1000),
+      supabase.from('profiles').select('id,name,username,avatar_url,bio,created_at,status').in('role', ['author', 'admin']).order('created_at', { ascending: true }).limit(1000),
       supabase.from('books').select('id,title,author_id,genre_id,cover_url,status').eq('status', 'published').order('created_at', { ascending: false }).limit(2000),
       supabase.from('chapters').select('id,book_id,status').eq('status', 'published').limit(10000),
       supabase.from('genres').select('id,name').order('sort', { ascending: true }),
@@ -72,7 +72,7 @@ function FoundingAuthorsAdmin() {
     return authors.filter((author) => {
       const hasPublishedBook = (bookCounts[author.id] || 0) > 0;
       const matches = [author.name, author.username].some((value) => String(value || '').toLowerCase().includes(q));
-      return hasPublishedBook && matches;
+      return author.status === 'active' && hasPublishedBook && matches;
     });
   }, [authors, bookCounts, search]);
 
@@ -160,7 +160,7 @@ function FoundingAuthorsAdmin() {
       </div>
 
       <div className="stats">
-        <div className="stat"><span className="mono">Authors available</span><b>{authors.length}</b></div>
+        <div className="stat"><span className="mono">Authors available</span><b>{authors.filter((author) => author.status === 'active').length}</b></div>
         <div className="stat"><span className="mono">Selected</span><b>{entries.length}</b></div>
         <div className="stat"><span className="mono">Published</span><b>{entries.filter((entry) => entry.is_published).length}</b></div>
         <div className="stat"><span className="mono">Draft selections</span><b>{entries.filter((entry) => !entry.is_published).length}</b></div>
