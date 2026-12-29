@@ -26,10 +26,11 @@ export default function Providers({ children }) {
   const pathname = usePathname() || '/';
   const reading = pathname.startsWith('/read/');
   const signingIn = pathname.startsWith('/login') || pathname.startsWith('/signup');
+  const standaloneFoundingAuthors = pathname === '/founding-authors';
   return (
     <AuthProvider>
-      {!signingIn && !reading && <><InstallAppPrompt /><CommunityAnnouncement /></>}
-      {reading ? children : signingIn ? (
+      {!signingIn && !reading && !standaloneFoundingAuthors && <><InstallAppPrompt /><CommunityAnnouncement /></>}
+      {reading || standaloneFoundingAuthors ? children : signingIn ? (
         <div className="auth-experience">
           <main className="auth-page-shell">{children}</main>
         </div>
