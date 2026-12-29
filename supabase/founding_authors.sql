@@ -4,7 +4,7 @@
 create table if not exists public.founding_authors (
   id uuid primary key default gen_random_uuid(),
   author_id uuid not null unique references public.profiles(id) on delete cascade,
-  featured_book_id uuid not null references public.books(id) on delete restrict,
+  featured_book_id uuid not null references public.books(id) on delete cascade,
   bio_override text check (char_length(bio_override) <= 500),
   genre_label text check (char_length(genre_label) <= 80),
   position integer not null default 0,
