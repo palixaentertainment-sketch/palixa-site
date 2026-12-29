@@ -1,10 +1,13 @@
 import PublisherApplicationForm from '@/components/PublisherApplicationForm';
 import './application.css';
 
-export const metadata = {
+import { createPageMetadata } from '@/lib/seo';
+
+export const metadata = createPageMetadata({
   title: 'Publisher Application | Palixia',
   description: 'Apply to become a Palixia publishing partner.',
-};
+  path: '/publisher-partnerships/apply',
+});
 
 export default function PublisherApplicationPage() {
   return (
