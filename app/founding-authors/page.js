@@ -74,7 +74,7 @@ export default function FoundingAuthorsPage() {
     return () => { active = false; };
   }, []);
 
-  const applicationHref = 'mailto:info@palixia.com?subject=Founding%20Author%20Application&body=Hello%20Palixia%2C%0A%0AI%20would%20like%20to%20apply%20to%20become%20a%20Founding%20Author.%0A%0APalixia%20username%3A%20%0AStory%20link%3A%20%0A%0AI%20understand%20the%20programme%20requires%20one%20chapter%20each%20week%20for%20eight%20weeks%20and%20engagement%20with%20readers.%0A';
+  const applicationHref = 'mailto:info@palixia.com?subject=Founding%20Author%20Application&body=Hello%20Palixia%2C%0A%0AI%20would%20like%20to%20apply%20to%20become%20a%20Founding%20Author.%0A%0APalixia%20username%3A%20%0AStory%20link%3A%20%0A%0AI%20understand%20the%20programme%20requires%20one%20chapter%20each%20week%20for%20three%20consecutive%20weeks%20and%20engagement%20with%20readers.%0A';
 
   return (
     <div className="fa-page">
@@ -115,7 +115,7 @@ export default function FoundingAuthorsPage() {
 
         <section className="fa-join">
           <h2>Become a founding author</h2>
-          <p>Bring your own story, post one chapter a week for 8 weeks and reply to your readers. Your work remains yours.</p>
+          <p>Bring your own story, post one chapter a week for 3 consecutive weeks and reply to your readers. Your work remains yours.</p>
           <a className="fa-apply" href={applicationHref}>Apply now</a>
         </section>
       </main>
