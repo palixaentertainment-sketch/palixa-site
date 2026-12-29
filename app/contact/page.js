@@ -1,7 +1,10 @@
-export const metadata = {
+import { createPageMetadata } from '@/lib/seo';
+
+export const metadata = createPageMetadata({
   title: 'Contact Us',
   description: 'Contact Palixia for reader support, author help, privacy requests, copyright reports and business enquiries.',
-};
+  path: '/contact',
+});
 
 const contacts = [
   { title: 'Reader support', description: 'Help with reading, your library, account access or general feedback.', subject: 'Reader support' },
