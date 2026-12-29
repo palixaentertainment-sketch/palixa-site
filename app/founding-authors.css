@@ -21,7 +21,7 @@
   --fa-soft: #1a1429;
   --fa-link: #b99bff;
 }
-.fa-page * { box-sizing: border-box; }
+.fa-page * { box-sizing: border-box; margin: 0; padding: 0; }
 .fa-main { max-width: 560px; margin: 0 auto; padding: 40px 28px; }
 .fa-page h1, .fa-page h2 { font-family: 'Source Serif 4', Georgia, serif; color: var(--fa-ink); line-height: 1.2; }
 .fa-page h1 { font-size: 38px; margin-bottom: 12px; }
