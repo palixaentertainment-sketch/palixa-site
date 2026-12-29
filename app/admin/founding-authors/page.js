@@ -103,7 +103,7 @@ function FoundingAuthorsAdmin() {
       return;
     }
     if (isPublished && (!weeklyVerified || !repliesVerified)) {
-      setError('Verify the eight-week publishing commitment and reader replies before publishing this author.');
+      setError('Verify the three-week publishing commitment and reader replies before publishing this author.');
       return;
     }
     setBusy(true);
@@ -248,9 +248,9 @@ function FoundingAuthorsAdmin() {
                 <div className="panel stack" style={{padding:'1rem',border:'1px solid var(--border, #ddd)',borderRadius:'.75rem'}}>
                   <h3 className="h2">Eligibility review</h3>
                   <p className="fine">The public programme asks authors to publish one chapter each week for eight weeks and reply to their readers. Review the author's actual publishing history and reader interactions before confirming these checks.</p>
-                  <label className="row" style={{alignItems:'flex-start',gap:'.6rem'}}><input type="checkbox" checked={weeklyVerified} onChange={(event) => setWeeklyVerified(event.target.checked)}/><span>I've verified one chapter was published each week for 8 weeks.</span></label>
+                  <label className="row" style={{alignItems:'flex-start',gap:'.6rem'}}><input type="checkbox" checked={weeklyVerified} onChange={(event) => setWeeklyVerified(event.target.checked)}/><span>I've verified at least one chapter was published each week for 3 consecutive weeks.</span></label>
                   <label className="row" style={{alignItems:'flex-start',gap:'.6rem'}}><input type="checkbox" checked={repliesVerified} onChange={(event) => setRepliesVerified(event.target.checked)}/><span>I've verified the author replies to readers.</span></label>
-                  <p className="fine">Palixia shows published book and chapter totals above, but does not infer an eight-week publishing streak from chapter creation dates. This review is confirmed manually.</p>
+                  <p className="fine">Palixia shows published book and chapter totals above, but does not infer an three-week publishing streak from chapter creation dates. This review is confirmed manually.</p>
                 </div>
                 <label className="row" style={{alignItems:'center',gap:'.6rem'}}><input type="checkbox" checked={isPublished} onChange={(event) => setIsPublished(event.target.checked)}/><span>Publish this author on the public Founding Authors page</span></label>
                 <div className="row" style={{gap:'.5rem',flexWrap:'wrap'}}>
