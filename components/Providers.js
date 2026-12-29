@@ -26,41 +26,54 @@ export default function Providers({ children }) {
   const pathname = usePathname() || '/';
   const reading = pathname.startsWith('/read/');
   const signingIn = pathname.startsWith('/login') || pathname.startsWith('/signup');
-  const standaloneFoundingAuthors = pathname === '/founding-authors';
+  const foundingAuthors = pathname === '/founding-authors';
+
+  const siteFooter = (
+    <footer className="foot">
+      <div className="foot-social-row">
+        <SocialLinks compact />
+      </div>
+      <nav className="foot-nav" aria-label="Footer">
+        <div className="foot-nav-row">
+          <Link href="/about">About Palixia</Link>
+          <Link href="/authors">Writers</Link>
+          <Link href="/founding-authors">Founding Authors</Link>
+          <Link href="/help">Help</Link>
+          <Link href="/contact">Contact</Link>
+          <Link href="/publisher-partnerships">Publisher Partnerships</Link>
+        </div>
+        <div className="foot-policy-row">
+          <Link href="/terms">Terms of Service</Link>
+          <Link href="/privacy">Privacy Policy</Link>
+          <Link href="/community-guidelines">Community Guidelines</Link>
+          <Link href="/copyright">Copyright Policy</Link>
+        </div>
+      </nav>
+      <div className="foot-bottom">
+        <p className="fine">&copy; {new Date().getFullYear()} Palixia. All rights reserved.</p>
+      </div>
+    </footer>
+  );
+
   return (
     <AuthProvider>
-      {!signingIn && !reading && !standaloneFoundingAuthors && <><InstallAppPrompt /><CommunityAnnouncement /></>}
-      {reading || standaloneFoundingAuthors ? children : signingIn ? (
+      {!signingIn && !reading && <><InstallAppPrompt /><CommunityAnnouncement /></>}
+      {reading ? children : signingIn ? (
         <div className="auth-experience">
           <main className="auth-page-shell">{children}</main>
         </div>
+      ) : foundingAuthors ? (
+        <>
+          <Header />
+          {children}
+          {siteFooter}
+          <MobileNav />
+        </>
       ) : (
         <>
           <Header />
           <main className="wrap page">{children}</main>
-          <footer className="foot">
-            <div className="foot-social-row">
-              <SocialLinks compact />
-            </div>
-            <nav className="foot-nav" aria-label="Footer">
-              <div className="foot-nav-row">
-                <Link href="/about">About Palixia</Link>
-                <Link href="/authors">Writers</Link>\n                <Link href="/founding-authors">Founding Authors</Link>
-                <Link href="/help">Help</Link>
-                <Link href="/contact">Contact</Link>
-                <Link href="/publisher-partnerships">Publisher Partnerships</Link>
-              </div>
-              <div className="foot-policy-row">
-                <Link href="/terms">Terms of Service</Link>
-                <Link href="/privacy">Privacy Policy</Link>
-                <Link href="/community-guidelines">Community Guidelines</Link>
-                <Link href="/copyright">Copyright Policy</Link>
-              </div>
-            </nav>
-            <div className="foot-bottom">
-              <p className="fine">&copy; {new Date().getFullYear()} Palixia. All rights reserved.</p>
-            </div>
-          </footer>
+          {siteFooter}
           <MobileNav />
         </>
       )}
