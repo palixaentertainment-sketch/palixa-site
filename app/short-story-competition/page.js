@@ -117,7 +117,17 @@ export default function ShortStoryCompetitionPage() {
         <section id="prize">
           <h2>Prize and judging</h2>
           <details><summary>Your story stays yours</summary><p>You keep full rights to your story. Entering doesn't transfer ownership to Palixia.</p></details>
-          <details><summary>How we judge</summary><p>Eligible stories will be judged by the Palixia judging team on originality, storytelling, character and development, writing quality, and how effectively the story concludes. Reads, likes, comments and follower counts will not determine the winner.</p></details>
+          <details><summary>How we judge</summary>
+            <p>Eligible stories will be assessed using the same five qualities:</p>
+            <ul className="cp-rule-list">
+              <li><b>Originality</b><span>A fresh idea, perspective or approach, and how creatively it is carried through.</span></li>
+              <li><b>Storytelling</b><span>How well the story is structured, paced and developed, and how clearly its events fit together.</span></li>
+              <li><b>Character and development</b><span>Believable characters, meaningful choices and relationships, and how they develop within the story.</span></li>
+              <li><b>Writing quality</b><span>Clear, engaging prose, effective dialogue and thoughtful use of language.</span></li>
+              <li><b>Conclusion</b><span>How effectively the ending brings the story together and leaves an impression.</span></li>
+            </ul>
+            <p>Every eligible entry will be considered against these same qualities. The winner will be selected based on the overall strength of the story. Reads, likes, comments and follower counts will not determine the winner.</p>
+          </details>
           <details><summary>Community participation</summary><p>We encourage contestants to join the Palixia Community, introduce themselves, take part in writing discussions and connect with other writers. This is optional and has no influence on judging or the final result.</p><p>You are also welcome to share your participation and invite friends to explore Palixia and discover stories by other writers. Sharing is optional and is not a condition of entry or winning.</p></details>
           <details><summary>Respectful participation</summary><p>All contestants and community members are expected to treat one another respectfully. Harassment, insults, plagiarism, fake accounts or attempts to manipulate engagement or improperly influence the judges may result in disqualification.</p></details>
           <details><summary>The prize</summary><p>There will be one winning story, and its writer will receive the $100 prize. The winner will be announced on 14 February 2027.</p></details>
