@@ -1,7 +1,10 @@
-export const metadata = {
+import { createPageMetadata } from '@/lib/seo';
+
+export const metadata = createPageMetadata({
   title: 'Terms of Service',
   description: 'The terms that apply when you use Palixia to read, publish and participate in the community.',
-};
+  path: '/terms',
+});
 
 export default function Terms() {
   return (
