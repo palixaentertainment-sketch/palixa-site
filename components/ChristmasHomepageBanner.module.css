@@ -2,20 +2,20 @@
   position: relative;
   overflow: hidden;
   box-sizing: border-box;
-  height: 76px;
+  min-height: 76px;
   margin: 16px 13px;
   border: 1px solid #c9b8f5;
   border-radius: 14px;
-  background: linear-gradient(#f7f5ff, #e5ddff);
+  background: linear-gradient(135deg, #f7f5ff 0%, #e5ddff 100%);
   text-align: center;
   color: #3d1a8e;
 }
 
-
 .text {
   position: relative;
-  padding-top: 13px;
-  text-shadow: 0 0 6px #fff;
+  z-index: 1;
+  padding: 13px 8px 10px;
+  text-shadow: 0 0 6px rgba(255, 255, 255, .9);
 }
 
 .title {
@@ -26,4 +26,15 @@
 .sub {
   margin: 0;
   font: 13px / 20px system-ui, sans-serif;
+}
+
+/* Match Palixia's active theme instead of forcing a light banner. */
+:global(:root[data-theme="dark"]) .banner {
+  border-color: #49365e;
+  background: linear-gradient(135deg, #21172f 0%, #302044 100%);
+  color: #f3ecfc;
+}
+
+:global(:root[data-theme="dark"]) .text {
+  text-shadow: 0 1px 8px rgba(10, 5, 18, .65);
 }
