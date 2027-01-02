@@ -97,18 +97,6 @@ export default function HomepagePromotionalBanners() {
           )}
         </div>
       </div>
-      <div className="promo-banner-dots" role="group" aria-label="Choose promotion slide" style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', gap: 8, padding: '10px 0 12px' }}>
-        {slides.map((item, index) => (
-          <button
-            key={item.id}
-            type="button"
-            aria-label={index === 0 ? 'January Short Story Competition' : 'Promotion ' + (index + 1)}
-            aria-pressed={index === activeIndex}
-            onClick={() => setActiveIndex(index)}
-            style={{ width: 8, height: 8, minWidth: 8, minHeight: 8, padding: 0, border: 0, borderRadius: 999, background: index === activeIndex ? 'var(--accent)' : 'var(--muted)', opacity: index === activeIndex ? 1 : .45, cursor: 'pointer' }}
-          />
-        ))}
-      </div>
     </section>
   );
 }
