@@ -1833,80 +1833,6 @@ html.palixia-standalone .get-app-trigger, html.palixia-standalone .get-app-mobil
 @media (max-width: 38rem) { .discover-shelf .sechead .btn { padding:.45rem .7rem; font-size:.78rem; } }
 
 
-/* Stable full-width promotional banner: preserve the artwork's natural wide presentation. */
-.promo-banner-carousel {
-  position:relative;
-  width:100%;
-  margin:0 0 1.25rem;
-  overflow:hidden;
-  border:1px solid var(--line);
-  border-radius:16px;
-  background:var(--surface);
-  box-shadow:0 8px 24px rgba(46,16,101,.045);
-}
-.promo-banner-stage {
-  position:relative;
-  width:100%;
-  aspect-ratio:16 / 9;
-  overflow:hidden;
-  display:block;
-  background:var(--surface);
-  contain:layout paint;
-}
-.promo-banner-slide {
-  position:absolute;
-  inset:0;
-  display:block;
-  width:100%;
-  height:100%;
-  animation:promo-banner-fade-in 220ms ease both;
-}
-.promo-banner-slide > img,
-.promo-banner-image-link,
-.promo-banner-image-link img {
-  display:block;
-  width:100%;
-  height:100%;
-}
-.promo-banner-slide > img,
-.promo-banner-image-link img {
-  object-fit:cover;
-  object-position:center;
-}
-.promo-banner-image-link { overflow:hidden; }
-.promo-banner-wrapped-slide {
-  width:100% !important;
-  height:100% !important;
-  min-height:0;
-  margin:0 !important;
-  padding:clamp(.85rem,3.5vw,1.7rem) !important;
-  border:0 !important;
-  border-radius:0 !important;
-  box-shadow:none !important;
-}
-.promo-banner-wrapped-slide .wrapped-home-copy { max-width:70%; }
-.promo-banner-wrapped-slide .wrapped-home-copy h2 { font-size:clamp(1.05rem,3.5vw,2rem); }
-.promo-banner-wrapped-slide .wrapped-home-copy p { font-size:clamp(.68rem,1.5vw,.9rem); line-height:1.4; }
-.promo-banner-wrapped-slide .wrapped-home-button { min-height:2.1rem !important; padding:.45rem .75rem !important; font-size:.75rem; }
-@keyframes promo-banner-fade-in { from { opacity:.72; } to { opacity:1; } }
-@media(max-width:38rem) {
-  .promo-banner-carousel { margin:0 0 1rem; border-radius:12px; }
-  .promo-banner-stage { aspect-ratio:16 / 9; }
-  .promo-banner-wrapped-slide { gap:.45rem !important; padding:.85rem !important; }
-  .promo-banner-wrapped-slide .wrapped-home-copy { max-width:78%; }
-  .promo-banner-wrapped-slide .wrapped-home-copy h2 { font-size:1.12rem; }
-  .promo-banner-wrapped-slide .wrapped-home-copy p { font-size:.68rem; }
-  .promo-banner-wrapped-slide .wrapped-home-button { min-height:1.9rem !important; padding:.4rem .65rem !important; font-size:.7rem; }
-}
-@media(prefers-reduced-motion:reduce) { .promo-banner-slide { animation:none; } }
-
-/* Compact mobile homepage banner: remove carousel dots and reclaim vertical space. */
-.promo-banner-dots { display:none !important; }
-.promo-banner-carousel { margin-bottom:.35rem; }
-.home-discovery { gap:1rem; padding-top:.35rem; }
-.home-discovery > .promo-banner-carousel { margin-top:0; }
-.home-featured-wrap { margin-bottom:.45rem; }
-
 /* Keep the Send a Spark control compact on narrow book pages. */
 .tip-author-section .tip-author-wrap {
   width: fit-content;
@@ -3298,8 +3224,6 @@ html.palixia-standalone .get-app-trigger, html.palixia-standalone .get-app-mobil
 
 
 /* Installed PWA home: compact, reading-first layout. Website homepage is unchanged. */
-/* Keep the promotional carousel closer to Creator of the Week in the installed PWA. */
-.pwa-home > .promo-banner-carousel { margin-bottom:.25rem; }
 .pwa-home { gap:1.35rem; padding-top:1rem; }
 .pwa-welcome { display:grid; gap:.35rem; padding:.35rem 0 .5rem; }
 .pwa-welcome .home-eyebrow { color:var(--accent); font-size:.67rem; font-weight:750; letter-spacing:.11em; }
@@ -3849,40 +3773,6 @@ html.palixia-standalone .get-app-trigger, html.palixia-standalone .get-app-mobil
   .book-action-tools { gap:.28rem; }
   .book-action-tool { min-height:3.05rem; font-size:.68rem; }
   .book-detail-page .tip-author-section { padding:.85rem; }
-}
-
-
-/* Palixia Wrapped is a native slide in the existing promotional banner carousel. */
-.promo-banner-stage > .promo-banner-wrapped-slide {
-  width:100% !important;
-  min-height:clamp(11rem, 31.25vw, 16rem);
-  aspect-ratio:16 / 5;
-  margin:0 !important;
-  padding:clamp(1.1rem, 4vw, 2.1rem) !important;
-  border:0 !important;
-  border-radius:0 !important;
-  box-shadow:none !important;
-  text-decoration:none !important;
-}
-.promo-banner-wrapped-slide .wrapped-home-copy { max-width:48rem; }
-.promo-banner-wrapped-slide .wrapped-home-copy h2 { font-size:clamp(1.55rem, 4vw, 2.55rem); }
-.promo-banner-wrapped-slide .wrapped-home-button { width:max-content !important; }
-.promo-banner-wrapped-slide .wrapped-home-orbit { right:14%; top:-3.5rem; }
-@media(max-width:38rem) {
-  .promo-banner-stage > .promo-banner-wrapped-slide {
-    min-height:10rem;
-    aspect-ratio:16 / 7;
-    align-items:flex-start !important;
-    flex-direction:column !important;
-    justify-content:center !important;
-    gap:.65rem !important;
-    padding:1rem !important;
-  }
-  .promo-banner-wrapped-slide .wrapped-home-copy { max-width:calc(100% - 1.5rem); }
-  .promo-banner-wrapped-slide .wrapped-home-copy h2 { font-size:1.5rem; }
-  .promo-banner-wrapped-slide .wrapped-home-copy p { font-size:.82rem; line-height:1.45; }
-  .promo-banner-wrapped-slide .wrapped-home-button { width:max-content !important; min-height:2.5rem !important; padding:.55rem .85rem !important; }
-  .promo-banner-wrapped-slide .wrapped-home-orbit { right:-3rem; top:-3.5rem; }
 }
 
 
