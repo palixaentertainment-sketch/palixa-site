@@ -1900,6 +1900,13 @@ html.palixia-standalone .get-app-trigger, html.palixia-standalone .get-app-mobil
 }
 @media(prefers-reduced-motion:reduce) { .promo-banner-slide { animation:none; } }
 
+/* Compact mobile homepage banner: remove carousel dots and reclaim vertical space. */
+.promo-banner-dots { display:none !important; }
+.promo-banner-carousel { margin-bottom:.35rem; }
+.home-discovery { gap:1rem; padding-top:.35rem; }
+.home-discovery > .promo-banner-carousel { margin-top:0; }
+.home-featured-wrap { margin-bottom:.45rem; }
+
 /* Keep the Send a Spark control compact on narrow book pages. */
 .tip-author-section .tip-author-wrap {
   width: fit-content;
